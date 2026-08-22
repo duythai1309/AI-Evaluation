@@ -1,0 +1,1320 @@
+/* Entry CSS — import design system của bản clone + style bổ sung. */
+@import './assets/design-system.css';
+/* Sau design-system: ghi đè bề rộng sidebar khi thu gọn. */
+@import './assets/sidebar-collapse.css';
+
+/* ── Font: kích hoạt lại Geist ────────────────────────────────────────
+   design-system.css sao từ một app Next.js. next/font sinh biến font trên
+   MỘT class wrapper, và class đó không theo sang bản Vite này:
+
+     .geist_bb66b6f0-module__WJBpua__variable { --font-geist-sans: "Geist", … }
+
+   Không phần tử nào mang class đó, nên --font-geist-sans không bao giờ có
+   giá trị, và --font-sans (= var(--font-geist-sans, Inter), Inter, …) luôn
+   rơi về Inter. Hệ quả: 5 file Geist woff2 vẫn tải mỗi lần load trang mà
+   không ai dùng, còn Inter thì KHÔNG được đóng gói — máy nào có sẵn Inter
+   thì hiện Inter, máy không có thì rơi xuống system-ui (San Francisco trên
+   macOS, Segoe UI trên Windows). Tức là mỗi máy thấy một kiểu chữ khác nhau.
+
+   Khai báo lại hai biến ở :root để Geist thật sự được dùng. Geist Mono vốn
+   đã chạy đúng (chuỗi fallback của nó có sẵn "Geist Mono" đứng ngay sau
+   var()), khai báo thêm cho thống nhất. */
+:root {
+  --font-geist-sans: 'Geist', 'Geist Fallback';
+  --font-geist-mono: 'Geist Mono', 'Geist Mono Fallback';
+}
+
+/* ── Chống chữ đè lên nhau ở mọi tiêu đề ──────────────────────────────
+   design-system.css đặt `body{font-size:14px;line-height:20px}` — line-height
+   TUYỆT ĐỐI, nên nó truyền xuống nguyên 20px cho mọi phần tử con bất kể cỡ chữ.
+   Tiêu đề nào không tự khai báo line-height mà lớn hơn ~20px thì hộp dòng hẹp hơn
+   chính con chữ: xuống dòng thứ hai là dấu của dòng dưới chồng lên dòng trên. Tiếng
+   Việt lộ lỗi này ngay vì có dấu cả trên lẫn dưới (headline "…hành chính / và hộ
+   tịch." ở hero run detail).
+
+   max() chứ không phải 1.3 thuần: tiêu đề nhỏ (13–15px) đang dựa vào đúng 20px kia
+   để giãn dòng, hạ xuống 1.3em là bóp chúng lại. max() chỉ nới ra, không bao giờ thu
+   hẹp so với hiện tại. Đây là lưới an toàn ở specificity thấp nhất (0-0-1) — mọi rule
+   theo class đã khai báo line-height riêng vẫn thắng như cũ. */
+h1, h2, h3, h4, h5, h6 { line-height: max(20px, 1.3em); }
+/* Cùng lỗi nhưng ở thẻ <p>, nên rule tiêu đề bên trên không với tới: số liệu KPI cỡ
+   26px nằm trong hộp dòng 20px, tràn ~3px mỗi phía và ăn sang nhãn ngay trên/dưới nó
+   (các thẻ "Điểm trung bình / Cần ưu tiên / Tổng trace" của panel Số liệu run). */
+.upload-stat-value { line-height: 1.25; }
+
+/* ── Ô nhập sai ───────────────────────────────────────────────────────
+   Trước đây lỗi form chỉ là MỘT dòng đỏ ở đáy drawer: form dài quá màn hình thì
+   người dùng vừa không thấy dòng đó, vừa không biết ô nào phải sửa. aria-invalid
+   vừa là móc CSS vừa là thứ trình đọc màn hình đọc được, nên không cần class riêng. */
+.ds-input[aria-invalid='true'],
+.ds-select[aria-invalid='true'] {
+  border-color: var(--destructive);
+  background: var(--danger-bg);
+}
+.ds-input[aria-invalid='true']:focus,
+.ds-select[aria-invalid='true']:focus { outline-color: var(--destructive); }
+.field-error {
+  color: var(--danger-fg);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.form-error-summary {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Trạng thái loading/disabled cho các control gọi API */
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ── Căn lề nhất quán khi chuyển trang ─────────────────────────────
+   .page-shell đã có padding 24px đồng nhất; thêm max-width + căn giữa
+   để trên màn siêu rộng nội dung không tràn full-width, lề hai bên cân.
+   Ở ≤ ~1832px không đổi gì (available < 1600), nên 1440px giữ nguyên. */
+.page-shell {
+  max-width: 1600px;
+  margin-inline: auto;
+}
+
+/* .ds-page-shell là grid + min-height:100%, mà align-content của grid mặc định
+   là stretch — nên trên trang ÍT nội dung, các hàng auto bị GIÃN RA cho đầy
+   chiều cao màn hình. Ở chi tiết Online Eval khi run còn "đang chờ", dải meta
+   và cả hàng tab đều bị kéo lên 200px trong khi nội dung chỉ 20px: sinh ra hai
+   khoảng trống lớn, và vạch đỏ đánh dấu tab rớt xuống đáy nút cao 200px nên
+   trông như một gạch đỏ lạc giữa trang.
+   Trang nhiều nội dung không đổi gì vì vốn đã vượt chiều cao khả dụng. */
+.ds-page-shell {
+  align-content: start;
+}
+
+/* Dải meta của một lần chạy: nhãn nhỏ trên, giá trị dưới — đọc được từng
+   trường mà không cần dấu phân cách hay emoji. Ô tự xuống dòng ở màn hẹp. */
+.run-meta-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+.run-meta-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 0;
+}
+.run-meta-cell {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.run-meta-cell dt {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.run-meta-cell dd {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+
+/* Làm dịu ô project đang chọn ở sidebar: thay viền đỏ toàn khối bằng
+   một thanh accent trái tinh tế + viền trung tính. */
+.sidebar-project-active {
+  border-color: var(--border);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.sidebar-project-active .sidebar-project-label {
+  color: var(--primary);
+}
+
+/* ── Toolbar bộ lọc (Evaluators / Evaluation Set) ─────────────────
+   Lỗi UI: .catalog-toolbar là flex-direction:column nhưng "thừa kế"
+   align-items:end từ class dùng chung .ds-panel-toolbar → hàng filter bị
+   co lại theo nội dung và dồn sang PHẢI; khi hết chỗ, nút "Xóa bộ lọc"
+   rớt xuống hàng thứ hai. Ép align-items:stretch để hàng filter trải hết
+   bề ngang panel; search + Nhãn + Xóa bộ lọc nằm gọn trên MỘT hàng, căn
+   trái thành một cụm filter thống nhất. */
+.catalog-toolbar {
+  align-items: stretch;
+}
+.catalog-toolbar-row {
+  flex-wrap: nowrap;
+}
+/* Rất hẹp (mobile): cho phép xuống hàng lại để không tràn ngang. */
+@media (max-width: 640px) {
+  .catalog-toolbar-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Chuẩn hoá toolbar & control toàn bộ trang workspace ───────────────
+   Vấn đề: mỗi trang có một "hệ" toolbar/field riêng với padding & chiều cao
+   control lệch nhau (ds-panel-toolbar 14/20, catalog-toolbar 12/24,
+   dataset-board 12/24; search-field pad 0 10, members-control 4 12,
+   filter-row select 7 10). → thanh lọc mỗi trang thụt vào một mức khác,
+   ô/nút cao thấp khác → nhìn không đồng nhất khi chuyển trang.
+   Gom tất cả về MỘT bộ giá trị: toolbar 14px/20px, gap 12px, control 36px,
+   padding ngang 12px, cùng viền/bo góc/focus-ring. */
+
+/* Toolbar full-bleed của các trang danh sách → cùng padding & khoảng cách */
+.ds-panel-toolbar,
+.members-ds-toolbar,
+.catalog-toolbar,
+.dataset-board-toolbar {
+  padding: 14px 20px;
+  gap: 12px;
+}
+
+/* Control (ô tìm kiếm, select lọc) → cùng chiều cao 36px + padding ngang 12px */
+.search-field > div,
+.members-ds-control {
+  height: 36px;
+  padding: 0 12px;
+}
+.search-field select,
+.members-ds-field select,
+.filter-row select,
+.dataset-board-toolbar select {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 34px 0 12px;
+  font-size: 13px;
+}
+
+/* Caret dropdown thống nhất cho MỌI select trong toolbar (trước chỉ modal có) */
+.search-field select,
+.members-ds-field select,
+.filter-row select,
+.dataset-board-toolbar select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+}
+
+/* Focus-ring nhất quán trên mọi ô/select của toolbar */
+.search-field > div:focus-within,
+.members-ds-control:focus-within,
+.search-field select:focus-visible,
+.members-ds-field select:focus-visible,
+.filter-row select:focus-visible,
+.dataset-board-toolbar select:focus-visible {
+  border-color: var(--ring);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── Toolbar lọc trang Tags & Labels — dùng CHUNG hệ với Members ──────
+   Trước đây trang này trộn 2 hệ: ô tìm kiếm dùng .search-field (nhãn đậm,
+   đen) còn ô Danh mục dùng .members-ds-field (nhãn mờ) → nhãn lệch kiểu,
+   control cao thấp khác, không cùng baseline. Nay cả hàng dùng
+   members-ds-field/-control giống Members; chỉ cần khai báo lưới 3 cột
+   (search | danh mục | xoá bộ lọc) và cho suy biến giống Members. */
+.tags-ds-toolbar {
+  grid-template-columns: minmax(280px, 1fr) 164px auto;
+}
+@media (max-width: 1120px) {
+  .tags-ds-toolbar {
+    grid-template-columns: minmax(240px, 1fr) minmax(140px, 180px);
+  }
+}
+@media (max-width: 640px) {
+  .tags-ds-toolbar {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Trạng thái tải/rỗng/lỗi trong bảng — rõ ràng hơn dòng chữ trần ──── */
+.ds-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 24px;
+  text-align: center;
+}
+/* <p> trong .ds-state phải bỏ lề mặc định của trình duyệt: flex KHÔNG gộp lề,
+   nên hai đoạn văn cộng thêm 52px và khối trạng thái bị dàn thưa ra. */
+.ds-state p {
+  margin: 0;
+}
+.ds-state > svg {
+  color: var(--muted-foreground);
+  opacity: 0.75;
+}
+.ds-state-title {
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 550;
+}
+.ds-state-sub {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  max-width: 42ch;
+  line-height: 1.55;
+}
+/* Nút hành động trong trạng thái rỗng cách phần chữ rõ hơn một nhịp */
+.ds-state > a,
+.ds-state > button {
+  margin-top: 6px;
+}
+.ds-state-spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2.5px solid var(--border);
+  border-top-color: var(--primary);
+  animation: ds-spin 0.7s linear infinite;
+}
+.ds-state-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-state-spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* ── Golden Dataset — thanh lọc (khối tô đỏ) chuẩn hoá cho gọn & đều ───
+   Trước: .search cao 30px & rộng cố định 260px (cắt cụt placeholder
+   "…expected outpu"), select trần và ô "Tên người duyệt" cao thấp lệch
+   nhau → cả cụm chật, không cùng baseline. Nay: mọi control cao 36px,
+   cùng viền/bo góc/caret; ô tìm kiếm co giãn để không cắt chữ; ô người
+   duyệt tách sang phải (danh tính, không phải bộ lọc) cạnh bộ đếm.
+   Scope riêng .golden-toolbar → KHÔNG đụng Datasets/OfflineEval cũng
+   dùng .dataset-module .toolbar. */
+.golden-toolbar {
+  padding: 12px 16px;
+  gap: 10px;
+  align-items: center;
+}
+/* Ô tìm kiếm: co giãn thay vì cố định 260px → không cắt placeholder */
+.golden-toolbar .search {
+  width: auto;
+  flex: 1 1 240px;
+  max-width: 360px;
+  height: 36px;
+}
+/* Mọi select trong toolbar: cùng cao 36px + caret thống nhất */
+.golden-toolbar select {
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 13px;
+  padding: 0 32px 0 12px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+.golden-toolbar select[aria-label="Dataset"] {
+  min-width: 200px;
+}
+.golden-toolbar select[aria-label="Category"],
+.golden-toolbar select[aria-label="Difficulty"] {
+  min-width: 132px;
+}
+.golden-toolbar select:focus-visible {
+  border-color: var(--fg);
+  outline: 2px solid var(--ring, var(--accent));
+  outline-offset: -1px;
+}
+/* Nút sửa/xoá suite cạnh dropdown — cao 36px cho khớp hàng */
+.golden-toolbar .btn.icon.ghost {
+  height: 36px;
+  width: 36px;
+}
+/* Ô "Tên người duyệt": tách khỏi cụm filter (sau spacer), cao 36px */
+.golden-reviewer.ds-input {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+}
+.golden-toolbar .list-summary {
+  align-self: center;
+}
+/* Hẹp: ô tìm kiếm trải hết hàng, cụm dưới xuống dòng gọn gàng */
+@media (max-width: 640px) {
+  .golden-toolbar .search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .golden-toolbar .spacer {
+    display: none;
+  }
+}
+
+/* ── Bảng cột động vừa đúng một màn hình ───────────────────────────────
+   Các bảng có số cột thay đổi theo dữ liệu người dùng (rows của dataset, preview
+   file upload) trước đây ghim bề rộng cứng cho mỗi cột rồi cho khung cuộn ngang.
+   Hệ quả: 7-12 cột là phải kéo ngang mới thấy hết, và ở bảng preview thì chính
+   TRANG bị cuộn chứ không riêng bảng.
+
+   Đổi hướng: table-layout fixed + width 100% để các cột chia đều phần rộng đang
+   có, nội dung dài cắt ba chấm. Đánh đổi có thật — 12 cột trên màn 1440 thì mỗi
+   cột chỉ ~90px nên giá trị dài bị cắt sớm — nên MỌI ô phải kèm title để trỏ
+   chuột đọc được đủ. */
+.fit-table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+}
+.fit-table th,
+.fit-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Khung bọc không được tự giãn theo nội dung, nếu không cả trang cuộn ngang */
+.fit-table-wrap {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+/* Ô của Dataset detail bọc nội dung trong .ds-cell — div này có overflow:hidden
+   nhưng không có text-overflow, nên chữ bị cắt cụt giữa ký tự thay vì ba chấm.
+   Ellipsis đặt trên td không giúp được vì phần tràn nằm ở div con. */
+.fit-table .ds-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Modal xem đủ nội dung một dòng bảng ───────────────────────────────
+   Bảng đã ép vừa một màn hình nên ô dài đều bị cắt; đây là đường đọc đủ. */
+.row-detail-body {
+  display: grid;
+  gap: 14px;
+  max-height: 62vh;
+  overflow-y: auto;
+}
+.row-detail-field {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.row-detail-label {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted-foreground);
+  overflow-wrap: break-word;
+}
+.row-detail-value {
+  min-width: 0;
+  /* pre-wrap để giữ xuống dòng của JSON đã in đẹp, break-word để chuỗi dài
+     (URL, id) không đẩy modal rộng ra. */
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+/* Hẹp: nhãn lên trên cho giá trị đủ bề ngang */
+@media (max-width: 720px) {
+  .row-detail-field {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* Dòng bảng bấm được — nói cho người dùng biết bằng con trỏ và nền khi rê chuột */
+.row-clickable {
+  cursor: pointer;
+}
+
+/* ── Hình dạng chuẩn cho input đặt NGOÀI .modal-field ──────────────────
+   design-system.css chỉ style form control THEO CONTAINER (.modal-field input,
+   .golden-toolbar select…), không có rule nào cho thẻ trần. Thẻ trần vì thế rơi
+   về mặc định trình duyệt — góc vuông, viền xám 2px — lệch hẳn so với mọi khung
+   khác (bo 10px, viền 1px --input).
+
+   ĐÃ THỬ một rule global cho `input, select, textarea` và phải bỏ: các ô tìm
+   kiếm cố tình KHÔNG có viền vì viền nằm ở div bọc ngoài (chung ô với icon kính
+   lúp), nên cấp viền cho input là thành khung-trong-khung — đo được 11 chỗ bị
+   như vậy. Một selector theo thẻ không thể phân biệt "input cần viền riêng" với
+   "input nằm trong khung đã có viền", nên đây là class opt-in. */
+.form-input {
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  color: var(--foreground);
+  height: 36px;
+  padding: 4px 12px;
+}
+.form-input:focus-visible {
+  outline: 2px solid var(--layout-focus-ring);
+  outline-offset: -1px;
+}
+
+/* ── Modal "Thêm evaluator" ────────────────────────────────────────────
+   Khung liệt kê nội dung file zip: mỗi file một dòng gồm tên + nhãn bắt
+   buộc/tuỳ chọn, mô tả xuống dòng dưới. Trước đây tên, dấu * đỏ và mô tả nằm
+   chung một dòng chảy nên ở modal hẹp bị ngắt giữa câu, không rõ mô tả thuộc
+   file nào. */
+.zip-req-head {
+  /* Bỏ uppercase: tiếng Việt viết hoa toàn bộ khó đọc vì dấu chồng lên nhau,
+     và tiêu đề dài bị ngắt 2 dòng cạnh nút Tải template. */
+  text-transform: none;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--foreground);
+}
+.zip-req-line {
+  display: grid;
+  gap: 2px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+}
+.zip-req-line:first-of-type {
+  border-top: 0;
+}
+.zip-req-file {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--foreground);
+}
+.zip-req-file svg {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+.zip-req-badge {
+  margin-left: 2px;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.zip-req-badge.is-required {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+/* Sub-tab chọn file (.md / .rubrics.json / .reference.json) dùng chung nhãn với
+   danh sách ở tab Upload — cần flex để nhãn không rớt xuống dòng dưới tên file. */
+.modal-tabs-sub button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Vùng kéo-thả file zip */
+.zip-dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 26px 20px;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  text-align: center;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+.zip-dropzone:hover,
+.zip-dropzone:focus-visible {
+  border-color: var(--primary);
+  background: var(--surface-wash);
+  outline: none;
+}
+.zip-dropzone.is-dragging {
+  border-color: var(--primary);
+  border-style: solid;
+  background: var(--danger-bg);
+}
+.zip-dropzone.is-busy {
+  cursor: progress;
+  opacity: 0.65;
+}
+.zip-dropzone-title {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.zip-dropzone-note {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ── Bảng Reference examples (chi tiết evaluator) ──────────────────────
+   Bảng này KHÔNG cắt ba chấm như các bảng danh sách khác, mà cho chữ xuống
+   dòng: nội dung của nó là ví dụ few-shot dùng để hiệu chuẩn judge, cắt còn
+   một dòng thì mất luôn công dụng. Đổi lại hàng cao không đều 44px — chấp
+   nhận được vì bảng chỉ có vài hàng và người dùng vào đây để ĐỌC.
+
+   Cần khai báo tường minh: th,td có white-space:nowrap toàn cục, và
+   .ds-data-table ghim vertical-align:middle (hàng nhiều dòng canh giữa trông
+   lệch so với ô một dòng bên cạnh). */
+.ref-table th,
+.ref-table td {
+  white-space: normal;
+  overflow-wrap: break-word;
+  vertical-align: top;
+  line-height: 1.5;
+}
+.ref-table tbody tr {
+  height: auto;
+}
+.ref-table td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* Ô bảng cắt ba chấm theo đúng bề rộng cột.
+   .ds-data-table là table-layout:fixed, nên cắt ngay trên td là cách chuẩn:
+   td luôn rộng đúng bằng cột, không phải đoán một max-width cứng. Thiếu nó thì
+   nội dung dài tràn ra ngoài và vẽ ĐÈ lên ô bên cạnh, vì td mặc định
+   overflow:visible — đó là lỗi chữ chồng chữ ở Tags & Labels và LLM Models.
+   Nhớ kèm title={...} để trỏ chuột còn xem được phần bị cắt. */
+.cell-clip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nút Đóng của modal phải thẳng hàng với mọi thứ khác trong modal.
+   design-system.css để .modal-header padding-right 64px — khoảng đó dành cho
+   nút đóng đặt position:absolute ở góc, nhưng không modal nào ở đây làm vậy:
+   tất cả đặt nút trong luồng flex rồi đẩy sang phải bằng space-between. Hệ quả
+   là nút đóng dừng cách mép 64px trong khi ô nhập và nút footer cách 24px —
+   lệch vào trong 40px, nhìn như bị đặt sai chỗ.
+   Cho padding-right về 24px để khớp .modal-body và .modal-footer. */
+.modal-header {
+  padding-right: 24px;
+}
+/* Vài modal chỉ đặt justify-content mà quên align-items, nên nút đóng bị
+   align-items:stretch kéo cao bằng cả khối header. Ghim lại: canh giữa theo
+   chiều dọc và không cho co. */
+.modal-header > button:last-child {
+  align-self: center;
+  flex-shrink: 0;
+}
+
+/* agent-table (Connectors) chia cột bằng <colgroup> ngay trong trang, giống bảng
+   LLM Models — bỏ hẳn bề rộng % của bản clone 5 cột (bảng này có 6 cột vì thêm
+   Method). Ở đây chỉ còn min-width: design-system khai 680px cho bản 5 cột, giữ
+   nguyên thì các cột bị bóp tới mức "Unreachable" đè lên cụm nút. */
+.agent-table {
+  min-width: 920px;
+}
+.agent-table td {
+  vertical-align: middle;
+}
+/* .cell-clip trên ô là chưa đủ: tên nằm trong <button>, mà form control dùng
+   shrink-to-fit cho width:auto — kể cả display:block nó vẫn nong rộng theo chữ rồi
+   tràn khỏi ô, và ellipsis của ô không áp cho khối con tràn ra. max-width bó nút lại
+   trong bề rộng cột thì ellipsis của chính nút mới có chỗ hiện. Dùng max-width chứ
+   không phải width để tên ngắn giữ nguyên vùng bấm nhỏ — width:100% biến cả ô thành
+   nút, bấm vào khoảng trống bên phải cũng mở drawer sửa. */
+.agent-table .agent-name-link {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+/* design-system căn giữa tiêu đề + cụm nút của cột cuối (`.agent-table
+   th:last-child{text-align:center}` và `.agent-table .member-actions{...center}`).
+   Bảng LLM Models căn trái, nên căn trái cả hai cho hai bảng giống nhau. */
+.agent-table th:last-child {
+  text-align: left;
+}
+.agent-table .member-actions {
+  justify-content: flex-start;
+}
+/* Cột chứa nút thao tác không được cắt ba chấm — nút là icon, cắt đi thành
+   dấu "…" thừa nằm cạnh nút. */
+.fit-table td.col-actions,
+.fit-table th.col-actions {
+  overflow: visible;
+  text-overflow: clip;
+}
+/* Offline eval trace inspector — all content comes from offline_eval_results. */
+/* pointer chứ không phải zoom-in: hàng mở modal chi tiết, đúng nghĩa "đi tới" như
+   các bảng bấm được khác (Evaluators, Evaluation Sets), không phải phóng to tại chỗ. */
+.offline-log-row { cursor:pointer; }
+.offline-log-row:hover td { background:color-mix(in srgb,var(--surface-wash) 72%,transparent); }
+
+/* .mono và .muted trần KHÔNG có định nghĩa nào áp được vào ô của .ds-data-table (đo
+   computed style: vẫn Geist 14px, màu foreground) — chính là lý do bảng Logs lệch
+   phông so với LLM Models / Connectors / Evaluators. Các cột số đã chuyển sang
+   .mono-cell như ba bảng kia; hai chỗ còn lại cần khai báo thật:
+   - .mono-num: con số trong ô điểm evaluator, cần phông mono nhưng KHÔNG lấy cỡ
+     13px/màu muted của .mono-cell vì nó là số đậm và có màu theo ngưỡng;
+   - td.muted: ô vốn định lùi xuống nền nhưng đang cùng sắc độ với cột chính.
+
+   td.muted áp cho MỌI .ds-data-table chứ không giới hạn một trang: 16 chỗ trong 7
+   file đang viết class này, và ai viết `className="muted"` cũng chỉ có một ý là
+   chữ mờ đi. Để class chết thì mỗi bảng lại tự chế một cách khác nhau. */
+.mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ds-data-table td.muted { color: var(--muted-foreground); }
+.offline-log-filters { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 20px; border-top:1px solid var(--border); background:var(--surface-wash); }
+.offline-log-filter-group { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.offline-log-filter { height:28px; padding:0 10px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--muted-foreground); cursor:pointer; font:600 11.5px var(--font); }
+.offline-log-filter span { margin-left:3px; font-family:var(--font-mono); }
+.offline-log-filter:hover { color:var(--foreground); border-color:var(--muted-foreground); }
+.offline-log-filter.is-active { color:var(--foreground); border-color:var(--foreground); box-shadow:inset 0 0 0 1px var(--foreground); }
+.offline-log-filter.is-pass.is-active { color:var(--success-fg); border-color:var(--success-fg); box-shadow:inset 0 0 0 1px var(--success-fg); background:var(--success-bg); }
+.offline-log-filter.is-warn.is-active { color:var(--warning-fg); border-color:var(--warning-fg); box-shadow:inset 0 0 0 1px var(--warning-fg); background:var(--warning-bg); }
+.offline-log-filter.is-fail.is-active { color:var(--destructive); border-color:var(--destructive); box-shadow:inset 0 0 0 1px var(--destructive); background:var(--destructive-bg); }
+.offline-logs-showing { color:var(--muted-foreground); white-space:nowrap; font:11px var(--font-mono); }
+.offline-trace-modal { width:min(1180px,calc(100% - 2rem)); max-width:1180px; max-height:92vh; display:flex; flex-direction:column; }
+.offline-trace-header { display:flex; align-items:center; gap:12px; padding-right:20px; }
+.offline-trace-header h2 { margin:0; font-size:18px; }
+.offline-trace-header .status-toggle { margin-left:auto; }
+.trace-detail-kicker { margin:0 0 3px; color:var(--muted-foreground); font:600 10px/1.2 var(--font-mono); letter-spacing:.09em; }
+.trace-detail-id { margin:3px 0 0; color:var(--muted-foreground); font:11px/1.3 var(--font-mono); }
+.trace-detail-body { padding:0 24px 24px; gap:14px; overflow:hidden; }
+.trace-score-strip { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid var(--border); border-radius:10px; overflow:hidden; flex:none; }
+.trace-score-strip.without-golden{grid-template-columns:repeat(2,1fr)}
+.trace-score-strip>div { display:grid; grid-template-columns:1fr auto; gap:2px 12px; padding:10px 14px; background:var(--surface-wash); border-right:1px solid var(--border); }
+.trace-score-strip>div:last-child { border-right:0; }
+.trace-score-strip span,.trace-score-strip small { color:var(--muted-foreground); font-size:11px; }
+.trace-score-strip strong { grid-row:1/3; grid-column:2; align-self:center; font:700 20px var(--font-mono); }
+.trace-judge-warning { margin:0; padding:8px 12px; border:1px solid var(--warning-border); border-radius:8px; background:var(--warning-bg); color:var(--warning-fg); font-size:12.5px; }
+.trace-detail-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); gap:14px; min-height:0; flex:1; }
+.trace-detail-pane { display:flex; flex-direction:column; min-width:0; min-height:0; border:1px solid var(--border); border-radius:12px; background:var(--card); padding:15px; }
+.trace-section-title { margin:0 0 12px; text-transform:uppercase; letter-spacing:.07em; font-size:10.5px; font-weight:700; color:var(--muted-foreground); }
+.trace-section-title span { margin-left:5px; padding:1px 6px; border:1px solid var(--border); border-radius:999px; font-family:var(--font-mono); }
+.trace-transcript,.trace-criteria-list { min-height:0; overflow-y:auto; padding-right:5px; }
+.trace-transcript { display:grid; align-content:start; gap:14px; }
+.trace-message { display:grid; gap:5px; max-width:92%; }
+.trace-message>span { color:var(--muted-foreground); text-transform:uppercase; font-size:9.5px; font-weight:700; letter-spacing:.06em; }
+.trace-message>div { white-space:pre-wrap; overflow-wrap:anywhere; padding:11px 13px; border:1px solid var(--border); border-radius:12px; font-size:13px; line-height:1.65; max-height:340px; overflow-y:auto; }
+.trace-message-user { justify-self:end; justify-items:end; }
+.trace-message-user>div { background:var(--foreground); color:var(--background); border-color:var(--foreground); border-bottom-right-radius:4px; }
+.trace-message-assistant>div { background:var(--card); border-bottom-left-radius:4px; }
+.trace-message-expected { max-width:100%; }
+.trace-message-expected>div { background:var(--surface-wash); border-style:dashed; }
+.trace-criteria-list { display:grid; align-content:start; gap:10px; }
+.trace-criterion { border:1px solid var(--border); border-left:3px solid var(--border); border-radius:8px; padding:11px 12px; }
+.trace-criterion.is-pass { border-left-color:var(--success-fg); }
+.trace-criterion.is-fail { border-left-color:var(--destructive); }
+.trace-criterion-head { display:flex; justify-content:space-between; align-items:start; gap:10px; }
+.trace-criterion-head>div { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.trace-criterion-head strong { font-size:13px; }
+.trace-criterion-head code { color:var(--muted-foreground); font-size:10px; }
+.trace-criterion-head>span { border:1px solid currentColor; border-radius:999px; padding:2px 8px; font:700 12px var(--font-mono); }
+.trace-criterion.is-pass .trace-criterion-head>span { color:var(--success-fg); background:var(--success-bg); }
+.trace-criterion.is-fail .trace-criterion-head>span { color:var(--destructive); background:var(--destructive-bg); }
+.trace-criterion-reason { margin-top:9px; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--muted-foreground); font-size:12.5px; line-height:1.6; }
+.trace-criterion-reason b { display:block; margin-bottom:2px; color:var(--foreground); font-size:11px; }
+@media (max-width:900px) { .offline-log-filters{align-items:flex-start;flex-direction:column}.trace-detail-body{overflow-y:auto}.trace-detail-grid{grid-template-columns:1fr}.trace-score-strip{grid-template-columns:1fr}.trace-score-strip>div{border-right:0;border-bottom:1px solid var(--border)} }
+/* .evaluator-detail là grid 1 cột, mà grid item mặc định min-width:auto = min-content.
+   Heatmap có bao nhiêu cột là bấy nhiêu trace, nên với dataset 30 câu, min-content của
+   panel heatmap là ~1850px: cột grid phình theo, KÉO CẢ TRANG rộng hơn khung nội dung.
+   Hậu quả không nằm ở heatmap mà ở mọi panel khác — hero, thẻ KPI, dải điểm, bảng logs
+   đều bị cắt mất mép phải, và hàng tab đẩy ba nút báo cáo ra ngoài màn hình.
+   min-width:0 trả việc cuộn ngang về đúng chỗ đã có sẵn overflow: .run-heatmap-wrap và
+   .ds-table-frame. */
+.evaluator-detail > * { min-width: 0; }
+
+/* .workspace-panel có padding mặc định 16px, nhưng mọi khối bên trong panel của trang run
+   (toolbar, dải filter log, khung bảng, lưới metric, danh sách vấn đề) đều tự cầm
+   padding 20px và vẽ đường kẻ/nền FULL-BLEED. Cộng dồn hai lớp padding nên đường kẻ
+   dưới toolbar và các hàng vấn đề thụt vào 16px so với mép panel, còn tiêu đề bị đẩy
+   ra 36px — mỗi panel một lề khác nhau. Bỏ padding của panel để tất cả về chung lề
+   20px, đúng như các panel ở Setup (.ds-workbench-panel cũng đặt padding:0). */
+.run-detail-shell .workspace-panel { padding: 0; }
+/* .ds-detail-pager sinh ra cho layout .ds-detail (lề 4px vì panel cha đã có padding).
+   Ở đây panel không còn padding nên phải tự đặt lề bằng khung bảng phía trên. */
+.run-detail-shell .ds-detail-pager { padding: 0 20px 16px; }
+
+/* Run overall + insights, calculated entirely from criteria_scores/reasons. */
+.run-insight-hero{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:30px;padding:22px 24px;border:1px solid var(--border);border-left:4px solid var(--destructive);border-radius:12px;background:var(--card)}.run-insight-hero.is-good{border-left-color:var(--success-fg)}
+.run-insight-eyebrow{margin:0 0 8px;color:var(--muted-foreground);font-size:10.5px;font-weight:700;letter-spacing:.07em}.run-insight-copy h2{margin:0 0 8px;font-size:20px}.run-insight-copy>p:not(.run-insight-eyebrow){margin:0;color:var(--muted-foreground);font-size:13px;line-height:1.65}.run-insight-chips{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:13px;color:var(--muted-foreground);font-size:12px}.run-insight-chips strong{color:var(--foreground)}
+.run-insight-score{display:grid;align-content:center;gap:5px;padding-left:25px;border-left:1px solid var(--border)}.run-insight-score>strong{font-size:46px;line-height:1}.run-insight-score>span{font-size:11px;text-transform:uppercase;color:var(--muted-foreground)}.run-insight-score>div{height:7px;border-radius:99px;background:var(--surface-wash);overflow:hidden}.run-insight-score i{display:block;height:100%;background:var(--destructive)}.run-insight-hero.is-good .run-insight-score i{background:var(--success-fg)}.run-insight-score small{color:var(--muted-foreground)}
+.overall-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;padding:18px 20px 22px}.overall-metric>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.overall-metric>div:first-child span{font-family:var(--font-mono);font-weight:700}.overall-metric>div:nth-child(2){height:7px;margin:7px 0;background:var(--surface-wash);border-radius:99px;overflow:hidden}.overall-metric i{display:block;height:100%;background:var(--foreground)}.overall-metric small{color:var(--muted-foreground);font-size:11px}
+.run-findings{display:grid;gap:14px;padding:18px 20px 22px}.run-finding{padding:17px 18px;border:1px solid var(--border);border-left:4px solid var(--warning-fg);border-radius:10px}.run-finding.is-critical{border-left-color:var(--destructive)}.run-finding-top{display:flex;align-items:center;gap:8px}.run-finding-top>span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--foreground);color:var(--background);font-size:11px}.run-finding-top b{padding:2px 8px;border:1px solid var(--border);border-radius:999px;font-size:11px}.run-finding-top small{color:var(--muted-foreground)}.run-finding h3{margin:11px 0 6px;font-size:15px}.run-finding>p{margin:0;color:var(--muted-foreground);font-size:13px}.run-finding-evidence,.run-finding-reco{margin-top:12px;padding:11px 13px;border-radius:8px;background:var(--surface-wash);font-size:12.5px}.run-finding-evidence>strong,.run-finding-reco>strong{display:block;margin-bottom:5px;font-size:10px;text-transform:uppercase;letter-spacing:.06em}.run-finding-evidence button{display:grid;grid-template-columns:82px 1fr;gap:9px;width:100%;padding:7px 0;color:inherit;text-align:left;background:none;border:0;border-top:1px solid var(--border);cursor:pointer}.run-finding-evidence button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.run-finding-reco p{margin:4px 0;line-height:1.55}
+@media(max-width:760px){.run-insight-hero{grid-template-columns:1fr}.run-insight-score{padding:15px 0 0;border-left:0;border-top:1px solid var(--border)}.overall-metric-grid{grid-template-columns:1fr}}
+
+/* Hero kết luận run — dùng đúng bộ từ vựng của design system: nền --card, viền 1px
+   --border, bo --radius-lg, vạch trạng thái 4px bên trái như .insight-panel bên
+   Online Eval, eyebrow màu --primary như .eval-report-eyebrow, chip nền --muted bo
+   tròn như .eval-report-badges. Trước đây khối này là card gradient xanh đậm kèm
+   glassmorphism, chữ gradient và một loạt animation — không có màn hình nào khác
+   trong app trông như vậy, nên nó đọc như một sản phẩm khác dán vào giữa trang. */
+.run-insight-hero{
+  grid-template-columns:minmax(0,1fr) 230px;
+  padding:20px 22px;
+  border:1px solid var(--border);
+  border-left:4px solid var(--destructive);
+  border-radius:var(--radius-lg);
+  background:var(--card);
+}
+.run-insight-hero.is-good{border-left-color:var(--success-fg)}
+.run-insight-eyebrow{color:var(--primary);font-size:11px;font-weight:800;text-transform:uppercase}
+/* Headline do LLM sinh ra nên gần như luôn 2–3 dòng: khai báo hẳn line-height và
+   margin đáy cho nó thay vì sống nhờ lưới an toàn h1–h6 ở đầu file. */
+.run-insight-copy h2{max-width:720px;margin-bottom:10px;font-size:19px;line-height:1.4;letter-spacing:-.01em}
+.run-insight-copy>p:not(.run-insight-eyebrow){max-width:760px}
+.run-insight-chips{gap:8px;margin-top:14px}
+.run-insight-chips span{
+  padding:4px 9px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  color:var(--muted-foreground);
+  background:var(--muted);
+  font-size:12px;
+  font-weight:650;
+}
+.run-insight-chips strong{color:var(--foreground)}
+.run-insight-score{
+  align-content:center;
+  gap:6px;
+  padding:16px 18px;
+  border:1px solid var(--border);
+  border-left:1px solid var(--border);
+  border-radius:var(--radius-md);
+  background:var(--muted);
+}
+.run-insight-score>strong{font-family:var(--font-mono);font-size:34px;line-height:1.1}
+.run-insight-score>div{background:var(--card)}
+
+/* auto-fit chứ không phải repeat(3): số evaluator là do bộ tiêu chí quyết định, gần
+   như không bao giờ đúng 3. Với 2 evaluator, cột thứ ba là một ô TRỐNG — mà nền của
+   lưới là var(--border) nên nó hiện thành mảng xám giữa panel trắng. */
+.overall-metric-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;padding:1px;background:var(--border)}
+.overall-metric{padding:18px;background:var(--card)}
+.overall-metric>div:first-child strong{font-size:13px;letter-spacing:-.01em}.overall-metric>div:first-child span{padding:2px 7px;border-radius:5px;background:var(--surface-wash)}
+/* Thanh điểm để --foreground như bản gốc: gradient xanh→tím→lục luân phiên theo
+   nth-child là màu TRANG TRÍ, đọc như thể mỗi evaluator thuộc một nhóm khác nhau
+   trong khi chúng hoàn toàn ngang hàng. */
+.overall-metric>div:nth-child(2){height:5px;margin:13px 0 9px}
+.overall-metric i{border-radius:99px;background:var(--foreground)}
+
+/* ── Thẻ finding (tab Insights) ───────────────────────────────────────
+   MỘT CỘT, đọc từ trên xuống: mức độ + tiêu chí + số trace → tiêu đề → reason →
+   bằng chứng → trace → đề xuất.
+
+   Bản cũ chia 2 cột `minmax(190px,.42fr) minmax(0,1fr)`: cột trái chỉ có huy hiệu,
+   nhãn mức độ, tiêu đề và một dòng tên tiêu chí, trong khi cột phải cao gấp ba bốn
+   lần. Kết quả là gần nửa diện tích mỗi thẻ bỏ trống, và để đọc hết một vấn đề mắt
+   phải nhảy trái → phải → xuống → trái. Một cột vừa hết khoảng trắng vừa trả lại
+   thứ tự đọc tự nhiên. */
+.run-findings{gap:10px;padding:14px;background:var(--surface-wash)}
+.run-finding{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  padding:18px 20px;
+  border:1px solid var(--border);
+  border-left:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  background:var(--card);
+}
+/* Vạch mức độ lấy token warning/danger thay cho #f59e0b/#ef4444 gõ tay. */
+.run-finding::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;border-radius:var(--radius-lg) 0 0 var(--radius-lg);background:var(--warning-fg)}
+.run-finding.is-critical::before{background:var(--destructive)}
+
+/* Hàng đầu gom đủ mọi thứ để phân loại một vấn đề: số thứ tự ưu tiên, mức độ, các
+   tiêu chí liên quan, và số trace đẩy về cuối hàng. Dùng chung diện mạo với hàng
+   meta của "Vấn đề & cách xử lý" bên tab Overall. */
+.run-finding-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.run-finding-top>span{width:24px;height:24px;border-radius:var(--radius-xs);background:var(--foreground);color:var(--background);font:700 11px var(--font-mono)}
+.run-finding-top b{padding:3px 9px;border:1px solid var(--warning-border);border-radius:999px;background:var(--warning-bg);color:var(--warning-fg);font-size:10.5px;font-weight:700}
+.run-finding.is-critical .run-finding-top b{border-color:var(--danger-border);background:var(--danger-bg);color:var(--danger-fg)}
+.run-finding-top code{padding:2px 7px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--muted-foreground);font-size:10.5px}
+.run-finding-top small{margin-left:auto;color:var(--muted-foreground);font-size:11.5px}
+
+.run-finding h3{margin:0;font-size:16px;line-height:1.45}
+.run-finding>p{margin:0;line-height:1.6}
+
+/* Huỷ hết định vị 2 cột cũ: không còn vách ngăn dọc, không còn thụt lề 22px. */
+.run-finding-top,.run-finding h3,.run-finding>p,.run-finding-evidence,.run-finding-reco{grid-column:1}
+.run-finding-evidence{grid-row:auto;display:grid;gap:10px;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+/* Khối "Đề xuất" theo đúng idiom .eval-report-action-card của design system — cùng
+   một thứ với khối Fix bên tab Overall, thay cho card pha xanh da trời. */
+.run-finding-reco{margin:0;padding:12px 14px;border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:var(--radius-sm);background:var(--surface-wash)}
+.run-finding-reco>strong{color:var(--muted-foreground)}
+
+.offline-log-filters{padding:12px 16px;background:var(--card)}
+/* Nút lọc log: bỏ nhấc-lên-khi-hover và bóng đổ màu, lấy token thay cho
+   #0f172a/#047857/#dc2626 — cùng bộ màu với cột Verdict ngay bên dưới nó. */
+.offline-log-filter{height:30px;border-radius:999px;background:var(--surface-wash);transition:background-color .15s ease,border-color .15s ease}
+.offline-log-filter:hover{background:var(--muted);border-color:var(--ring)}
+.offline-log-filter.is-active{color:var(--background);border-color:var(--foreground);background:var(--foreground)}
+.offline-log-filter.is-pass.is-active{color:#fff;border-color:var(--success-fg);background:var(--success-fg)}
+.offline-log-filter.is-warn.is-active{color:#fff;border-color:var(--warning-fg);background:var(--warning-fg)}
+.offline-log-filter.is-fail.is-active{color:#fff;border-color:var(--destructive);background:var(--destructive)}
+
+.offline-trace-modal{border:0;border-radius:18px;box-shadow:0 30px 80px rgba(15,23,42,.28)}
+.offline-trace-header{color:#e2e8f0;background:#0f172a}.offline-trace-header h2{color:#fff}.offline-trace-header .trace-detail-kicker{color:#7dd3fc}.offline-trace-header .trace-detail-id{color:#94a3b8}.offline-trace-header .icon-button{color:#cbd5e1;border-color:#334155;background:#1e293b}
+.trace-detail-body{padding:18px;background:#f8fafc}.trace-score-strip{border:0;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.10)}.trace-score-strip>div{background:#fff}.trace-detail-pane{border:0;box-shadow:0 1px 4px rgba(15,23,42,.10)}
+
+/* .run-finding đã là một cột ở mọi bề rộng nên không còn gì để bẻ ở breakpoint này. */
+@media(max-width:1000px){.overall-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.run-insight-hero{grid-template-columns:1fr;padding:18px}.run-insight-score{padding:16px;border:1px solid var(--border)}.overall-metric-grid{grid-template-columns:1fr}}
+/* Khối đề xuất theo đúng idiom .eval-report-action-card của design system: nền
+   --card, viền --border, vạch --primary bên trái. Bản cũ là card nền xanh da trời
+   pha, viền xanh, marker xanh và một mũi tên "↗" trang trí ở góc — cả ba thứ đó
+   không tồn tại ở chỗ nào khác trong app. */
+.run-conclusion-recommendations{
+  padding:16px 20px;
+  border:1px solid var(--border);
+  border-left:3px solid var(--primary);
+  border-radius:var(--radius-lg);
+  background:var(--card);
+}
+.run-conclusion-recommendations>strong{color:var(--muted-foreground);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+.run-conclusion-recommendations ol{margin:10px 0 0;padding-left:22px}
+.run-conclusion-recommendations li{margin:6px 0;font-size:13px;line-height:1.55}
+.run-conclusion-recommendations li::marker{color:var(--primary);font-weight:800}
+
+/* Motion and polish for the live evaluation experience. */
+/* runHeroEnter không còn dùng cho hero nữa nhưng .trace-message (modal chi tiết
+   trace) vẫn gọi tới, nên giữ lại keyframe. */
+@keyframes runHeroEnter{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+
+/* Tab Overall và Insights trước đây có: hero trượt lên khi vào trang + nhấc lên khi
+   hover, lưới nền trôi vô hạn, chấm nhấp nháy ở eyebrow, vệt sáng quét qua thẻ tỷ lệ
+   đạt, thanh điểm chạy từ 0, thẻ finding trượt vào lần lượt rồi đẩy ngang 3px khi
+   hover, huy hiệu số thứ tự xoay 5° và phóng to, vạch mức độ nới từ 4px lên 7px.
+   Không màn hình nào khác trong app chuyển động, và bảng token cũng đặt
+   --shadow-ambient/--shadow-tight về none — tức hệ thống chọn phẳng và tĩnh.
+   Bỏ hết, chỉ giữ đổi nền khi hover: đó là dấu hiệu "bấm được" chung của cả hệ. */
+
+/* Nút bằng chứng "88px code + mô tả + mũi tên tròn" của bản trước KHÔNG còn markup
+   nào sinh ra: cả ba nhánh render (RunInsights hai nhánh, OnlineEvalDetail) đều chỉ
+   đặt <button> bên trong .run-trace-chip-grid. ~55 dòng CSS chết đã xoá. */
+.run-finding-evidence{display:grid;align-content:start;gap:10px}
+.run-finding-evidence>strong{margin-bottom:2px}
+
+.offline-log-filter{position:relative;overflow:hidden}.offline-log-filter::after{content:"";position:absolute;inset:auto 50% 3px;height:2px;background:currentColor;transition:inset .18s ease}.offline-log-filter:hover::after,.offline-log-filter.is-active::after{inset:auto 8px 3px}
+.offline-log-row td{transition:background-color .15s ease}
+/* Vạch đánh dấu hàng đang trỏ dùng --primary như mọi chỉ dấu chọn khác trong app
+   (tab đang mở, vạch trái các card), không phải màu xanh #38bdf8 của riêng khối này. */
+.offline-log-row:hover td:first-child{box-shadow:inset 3px 0 var(--primary)}
+
+.trace-message{animation:runHeroEnter .3s ease both}.trace-message-assistant{animation-delay:.08s}.trace-message-expected{animation-delay:.16s}
+.trace-criterion{transition:transform .18s ease,box-shadow .18s ease}.trace-criterion:hover{transform:translateX(3px);box-shadow:0 7px 18px rgba(15,23,42,.08)}
+
+/* Danh sách rút gọn theo đúng những gì CÒN chuyển động sau khi Overall và Insights
+   bỏ hết animation — liệt kê selector đã xoá thì không sai, nhưng nó khiến người đọc
+   sau tưởng các hiệu ứng đó vẫn còn. */
+@media(prefers-reduced-motion:reduce){.trace-message{animation:none!important}.trace-criterion{transition:none!important}}
+
+/* Compact trace chips, matching the interaction density of the reference report. */
+.run-trace-chip-grid{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.run-finding-evidence .run-trace-chip-grid button{
+  display:inline-flex;
+  align-items:center;
+  width:auto;
+  min-width:0;
+  min-height:28px;
+  padding:0 10px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-xs);
+  color:var(--foreground);
+  background:var(--card);
+  box-shadow:none;
+  font:600 10.5px var(--font-mono);
+  white-space:nowrap;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+.run-finding-evidence .run-trace-chip-grid button::after{content:none}
+/* Cùng lối hover với chip trace bên tab Overall: đổi nền sang --muted và viền đậm
+   lên, không chuyển sang tông xanh rồi nhấc lên 1px. */
+.run-finding-evidence .run-trace-chip-grid button:hover{
+  border-color:var(--ring);
+  background:var(--muted);
+}
+
+.run-insights-state{display:grid;justify-items:center;gap:8px;padding:70px 24px;text-align:center}.run-insights-state h2{margin:6px 0 0;font-size:18px}.run-insights-state p{max-width:520px;margin:0;color:var(--muted-foreground);font-size:13px}.run-insights-state.is-error{color:var(--destructive)}
+/* Spinner giữ nguyên (phản hồi tiến trình, không phải trang trí) nhưng lấy --primary
+   như mọi chỉ dấu đang-xử-lý khác, thay cho #0ea5e9. */
+.run-insights-spinner{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:insightsSpin .75s linear infinite}@keyframes insightsSpin{to{transform:rotate(360deg)}}
+.run-finding-summary{margin:0;color:var(--foreground);font-size:13px;line-height:1.65}
+/* Khi ĐÓNG, <details> không vẽ khung: bản cũ luôn là một hộp bo góc rộng hết dòng
+   với đúng một dòng chữ nhỏ bên trong, trông như ô nhập liệu hỏng chứ không như thứ
+   bấm được. Đóng thì chỉ còn dòng chữ + mũi tên; mở mới thành hộp chứa nội dung. */
+.run-finding-evidence details{margin:0;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);overflow:hidden}
+.run-finding-evidence details:not([open]){border-color:transparent;background:transparent}
+.run-finding-evidence details summary{padding:8px 10px;color:var(--muted-foreground);cursor:pointer;font-size:11.5px;font-weight:650}
+.run-finding-evidence details:not([open]) summary{padding:0}
+.run-finding-evidence details summary:hover{color:var(--foreground)}
+.run-finding-evidence details p{margin:0;padding:8px 10px;border-top:1px solid var(--border);color:var(--muted-foreground);font-size:12px;line-height:1.55}
+.run-finding-evidence>.run-trace-chip-grid+strong{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.run-insights-spinner{animation:none}}
+
+/* Overall issue drill-down: compact rows expanding into trace-backed fixes. */
+.run-issues-panel{overflow:hidden}.run-issues-status{display:flex;align-items:center;justify-content:center;gap:10px;padding:30px;color:var(--muted-foreground);font-size:13px}.run-issues-status.is-error{color:var(--destructive)}
+.run-issue-list{display:grid}.run-issue-row{border-top:1px solid var(--border);background:var(--card)}.run-issue-row:first-child{border-top:0}
+.run-issue-head{display:grid;grid-template-columns:30px minmax(0,1fr) auto 20px;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;list-style:none;transition:background-color .18s ease}.run-issue-head::-webkit-details-marker{display:none}.run-issue-head:hover{background:var(--surface-wash)}
+/* Huy hiệu số thứ tự và các nhãn mức độ dùng bộ token warning/danger của hệ thống
+   thay cho #f59e0b, #dc2626, #b45309 gõ tay, và bỏ box-shadow màu (bảng token đặt
+   --shadow-ambient: none, cả app không có bóng đổ màu ở đâu). */
+.run-issue-rank{display:grid;place-items:center;width:27px;height:27px;border-radius:var(--radius-xs);color:var(--warning-fg);background:var(--warning-bg);border:1px solid var(--warning-border);font:700 11px var(--font-mono)}
+.run-issue-row.is-critical .run-issue-rank{color:var(--danger-fg);background:var(--danger-bg);border-color:var(--danger-border)}
+.run-issue-title{font-size:13.5px;font-weight:680}.run-issue-count{color:var(--warning-fg);font:700 11.5px var(--font-mono)}.run-issue-row.is-critical .run-issue-count{color:var(--danger-fg)}.run-issue-chevron{font-size:18px;transition:transform .2s ease}.run-issue-row[open] .run-issue-chevron{transform:rotate(180deg)}
+.run-issue-detail{display:grid;gap:16px;padding:18px 20px 22px 60px;border-top:1px solid var(--border);background:color-mix(in srgb,var(--surface-wash) 62%,var(--card))}
+.run-issue-meta{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.run-issue-meta>span{padding:3px 9px;border:1px solid var(--danger-border);border-radius:999px;color:var(--danger-fg);background:var(--danger-bg);font-size:10.5px;font-weight:700}.run-issue-meta code{padding:2px 7px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--muted-foreground);font-size:10.5px}
+.run-issue-block{display:grid;gap:8px}.run-issue-block>strong{color:var(--muted-foreground);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em}.run-issue-block>p{max-width:900px;margin:0;font-size:13px;line-height:1.65}
+.run-issue-evidence{display:grid;gap:7px}.run-issue-evidence>div{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card)}.run-issue-evidence span{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;color:var(--muted-foreground);background:var(--muted);border:1px solid var(--border);font:700 10px var(--font-mono)}.run-issue-evidence p{margin:0;color:var(--muted-foreground);font-size:12.5px;line-height:1.55}
+/* Chip trace hover theo lối chung của app (đổi nền sang --muted, viền đậm lên) chứ
+   không đổi sang tông xanh da trời rồi nhấc lên 1px. */
+.run-issue-block .run-trace-chip-grid button{min-height:28px;padding:0 10px;border:1px solid var(--border);border-radius:6px;background:var(--card);cursor:pointer;font:600 10.5px var(--font-mono)}
+.run-issue-block .run-trace-chip-grid button:hover{border-color:var(--ring);background:var(--muted)}
+.run-issue-fix{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:12px 14px;border:1px solid var(--success-border);border-radius:var(--radius-sm);background:var(--success-bg)}.run-issue-fix span{color:var(--success-fg);font-size:11px;font-weight:800;text-transform:uppercase}.run-issue-fix p{margin:0;font-size:13px;line-height:1.55}
+@media(max-width:700px){.run-issue-head{grid-template-columns:28px minmax(0,1fr) 18px}.run-issue-count{display:none}.run-issue-detail{padding:16px}.run-issue-fix{grid-template-columns:1fr}}
+
+/* Trang đăng nhập (UI-only): card căn giữa màn hình, tái dùng token +
+   class field sẵn có (.ds-input, .field-card, .primary-button). */
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--surface-wash, var(--background));
+}
+.login-card {
+  width: 100%;
+  max-width: 380px;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-ambient);
+}
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.login-title {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.login-subtitle {
+  margin: 0 0 22px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.login-form {
+  display: grid;
+  gap: 16px;
+}
+.login-form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -4px;
+}
+.login-remember {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+}
+.login-forgot {
+  border: none;
+  background: none;
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+.login-forgot:hover { text-decoration: underline; }
+.login-submit { width: 100%; justify-content: center; }
+
+/* Màn chờ trong lúc AuthContext dựng lại phiên từ cookie refresh (mỗi lần F5) */
+.auth-boot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.login-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.login-error .login-forgot { margin-left: 6px; }
+
+.login-alt {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+.login-alt a { color: #4f46e5; text-decoration: none; }
+.login-alt a:hover { text-decoration: underline; }
+
+/* User mới chưa là thành viên project nào */
+.projects-empty {
+  max-width: 480px;
+  margin: 80px auto;
+  text-align: center;
+}
+.projects-empty h2 { margin: 0 0 8px; font-size: 20px; }
+.projects-empty p { margin: 0 0 20px; color: #64748b; line-height: 1.6; }
+
+.sidebar-logout {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 8px 12px;
+  color: #64748b;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sidebar-logout:hover { color: #b91c1c; }
+
+/* ── New run · map field riêng của evaluator ──────────────────────────
+   Dòng map field evaluator-specific dùng lại .map-row như Input/Output/Expected,
+   chỉ bọc thêm một cột dọc để chèn desc bên dưới mà không phá nhịp của hàng. */
+.map-need {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.map-need .field-hint { margin: 0; }
+/* .map-label (13px) và .mono (12px) cùng độ ưu tiên nên thứ tự file quyết định
+   cỡ chữ — chốt ở đây để nhãn field không lệch cỡ so với nhãn 3 dòng cố định. */
+.map-label.mono { font-size: 12.5px; }
+
+/* Keep the Fix callout independent from generic section/grid decorations. */
+.run-issue-detail>.run-issue-fix{
+  display:block;
+  width:100%;
+  min-width:0;
+}
+.run-issue-detail>.run-issue-fix::before,
+.run-issue-detail>.run-issue-fix::after{content:none!important;display:none!important}
+.run-issue-detail>.run-issue-fix>span{
+  display:inline-flex;
+  align-items:center;
+  min-height:22px;
+  margin:0 0 6px;
+  padding:0 8px;
+  border-radius:5px;
+  border:1px solid var(--success-border);
+  background:var(--card);
+}
+.run-issue-detail>.run-issue-fix>p{
+  display:block;
+  width:100%;
+  max-width:none;
+  margin:0;
+  white-space:normal;
+  word-break:normal;
+  overflow-wrap:anywhere;
+}
+
+/* Khối "Đề xuất" của Insights bên Online Eval — cùng một thứ với .run-finding-reco
+   bên Offline, chỉ khác tên class, nên phải cùng diện mạo. Bỏ luôn margin/width bù
+   trừ 22px: đó là phần chừa cho vách ngăn của bố cục 2 cột đã không còn. */
+.online-insight-fix{grid-column:1;display:block;width:100%;min-width:0;margin:0;padding:12px 14px;border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:var(--radius-sm);background:var(--surface-wash)}
+.online-insight-fix::before,.online-insight-fix::after{content:none!important;display:none!important}.online-insight-fix>strong{display:block;margin:0 0 6px;color:var(--muted-foreground);font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}.online-insight-fix>p{display:block;width:100%;max-width:none;margin:0;white-space:normal;word-break:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.55}
+
+
+/* Trace Studio — distinct visual language for deep trace inspection. */
+.trace-studio{border:1px solid #dbe4ef;border-radius:20px;background:#eef3f8;box-shadow:0 30px 90px rgba(15,23,42,.28);overflow:hidden}
+.trace-studio .offline-trace-header{position:relative;padding:19px 24px;color:#0f172a;background:rgba(255,255,255,.92);border-bottom:1px solid #dbe4ef;backdrop-filter:blur(16px)}
+.trace-studio .offline-trace-header::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(#38bdf8,#6366f1)}
+.trace-studio .offline-trace-header h2{color:#0f172a;font-size:20px;letter-spacing:-.025em}.trace-studio .offline-trace-header .trace-detail-kicker{color:#0284c7}.trace-studio .offline-trace-header .trace-detail-id{color:#64748b}
+.trace-studio .offline-trace-header .status-toggle{padding:5px 11px;border-radius:8px;text-transform:uppercase;font:750 10px var(--font-mono);letter-spacing:.06em}.trace-studio .offline-trace-header .icon-button{color:#475569;border-color:#cbd5e1;background:#f8fafc}.trace-studio .offline-trace-header .icon-button:hover{color:#0f172a;background:#e2e8f0}
+.trace-studio .trace-detail-body{padding:14px;gap:12px;background:linear-gradient(145deg,#edf4f9,#f8fafc 58%,#eef2ff)}
+
+.trace-studio .trace-score-strip{gap:10px;border:0;border-radius:0;background:transparent;overflow:visible;box-shadow:none}
+.trace-studio .trace-score-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 48px;grid-template-rows:auto auto;align-items:center;gap:2px 12px;min-height:70px;padding:12px 14px;border:1px solid #dbe4ef!important;border-radius:13px;background:rgba(255,255,255,.92)!important;box-shadow:0 5px 16px rgba(15,23,42,.055);transition:transform .18s ease,box-shadow .18s ease}
+.trace-studio .trace-score-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.09)}
+.trace-studio .trace-score-card>span{align-self:end;color:#475569;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.trace-studio .trace-score-card>small{align-self:start;color:#94a3b8;font-size:10.5px}
+.trace-studio .trace-score-card>strong{position:relative;grid-column:2;grid-row:1/3;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:#0f172a;background:radial-gradient(circle at center,#fff 58%,transparent 60%),conic-gradient(#0ea5e9 var(--score-angle),#e2e8f0 0);font:750 13px var(--font-mono)}
+
+.trace-studio .trace-detail-grid{gap:12px}.trace-studio .trace-detail-pane{padding:0;border:1px solid #dbe4ef;border-radius:15px;background:rgba(255,255,255,.92);box-shadow:0 7px 22px rgba(15,23,42,.055);overflow:hidden}
+.trace-studio .trace-section-title{display:flex;align-items:center;min-height:45px;margin:0;padding:0 16px;border-bottom:1px solid #e2e8f0;color:#475569;background:#f8fafc;font-size:10px;letter-spacing:.1em}
+.trace-studio .trace-section-title span{margin-left:auto;color:#0369a1;background:#e0f2fe;border-color:#bae6fd}
+.trace-studio .trace-transcript,.trace-studio .trace-criteria-list{padding:15px;scrollbar-color:#94a3b8 transparent;scrollbar-width:thin}
+
+/* grid-auto-rows:max-content là BẮT BUỘC, không phải tinh chỉnh. .trace-transcript
+   là grid có chiều cao XÁC ĐỊNH (flex item, min-height:0 + overflow-y:auto). Grid
+   item nào có overflow khác visible thì kích thước tối thiểu tự động về 0 — mà hai
+   khối .trace-collapse (System Prompt, Xem nguyên văn JSON) chính là overflow:hidden
+   để bo góc cái <pre> bên trong. Chúng thành item DUY NHẤT co được, nên grid bóp
+   chúng cho vừa khung thay vì để tràn ra rồi cho pane cuộn: đo được details cao
+   18px trong khi scrollHeight 298px — system prompt và JSON bị cắt ngay sau dòng
+   đầu và KHÔNG có thanh cuộn nào để kéo xuống. Buộc mọi hàng theo max-content thì
+   pane cuộn đúng như mong đợi (scrollHeight 1056 > clientHeight 492). */
+.trace-studio .trace-transcript{gap:18px;grid-auto-rows:max-content}.trace-studio .trace-message{position:relative;max-width:94%;padding-left:36px;justify-self:stretch;justify-items:stretch}
+.trace-studio .trace-message>span{position:absolute;top:0;left:0;display:grid;justify-items:center;gap:4px;color:#64748b;font-size:8.5px}
+.trace-studio .trace-message>span>i{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;color:#fff;background:linear-gradient(145deg,#0284c7,#4f46e5);font-style:normal;font-size:11px;box-shadow:0 4px 10px rgba(79,70,229,.2)}
+.trace-studio .trace-message>div{padding:12px 14px;border:1px solid #dbe4ef;border-radius:4px 12px 12px 12px;color:#334155;background:#fff;box-shadow:0 3px 10px rgba(15,23,42,.045);font-size:12.5px;line-height:1.65;max-height:340px;overflow-y:auto;scrollbar-color:#94a3b8 transparent;scrollbar-width:thin}
+.trace-studio .trace-message-user{padding-left:0;padding-right:36px;justify-self:stretch;justify-items:stretch}.trace-studio .trace-message-user>span{right:0;left:auto}.trace-studio .trace-message-user>span>i{background:linear-gradient(145deg,#0f172a,#334155)}.trace-studio .trace-message-user>div{color:#e2e8f0;background:#172033;border-color:#26344d;border-radius:12px 4px 12px 12px}
+.trace-studio .trace-message-expected>span>i{background:linear-gradient(145deg,#059669,#0d9488)}.trace-studio .trace-message-expected>div{border-color:#a7f3d0;background:#ecfdf5;border-style:solid}
+
+/* Pull assistant/reference messages left while preserving a clean avatar gutter. */
+.trace-studio .trace-message-assistant,
+.trace-studio .trace-message-expected{
+  width:calc(100% + 26px);
+  max-width:calc(94% + 26px);
+  padding-left:44px;
+  transform:translateX(-26px);
+}
+.trace-studio .trace-message-assistant>span,
+.trace-studio .trace-message-expected>span{left:-8px;width:34px}
+.trace-studio .trace-message-assistant>div,
+.trace-studio .trace-message-expected>div{min-width:0;margin-left:0}
+
+.trace-studio .trace-criteria-list{gap:10px}.trace-studio .trace-criterion{position:relative;padding:13px 14px 14px;border:1px solid #e2e8f0;border-left:1px solid #e2e8f0;border-radius:11px;background:#fff;overflow:hidden;box-shadow:0 2px 7px rgba(15,23,42,.035)}
+.trace-studio .trace-criterion::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#ef4444}.trace-studio .trace-criterion.is-pass::before{background:#10b981}
+.trace-studio .trace-criterion::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:linear-gradient(90deg,#ef4444 var(--criterion-score),#fee2e2 0)}.trace-studio .trace-criterion.is-pass::after{background:linear-gradient(90deg,#10b981 var(--criterion-score),#d1fae5 0)}
+.trace-studio .trace-criterion-head strong{color:#0f172a;font-size:13px}.trace-studio .trace-criterion-head code{padding:2px 5px;border-radius:4px;background:#f1f5f9}.trace-studio .trace-criterion-head>span{border:0;border-radius:6px!important;padding:3px 7px!important}
+.trace-studio .trace-criterion-reason{padding-top:9px;border-top:1px dashed #e2e8f0;color:#64748b}.trace-studio .trace-criterion-reason b{color:#334155;text-transform:uppercase;letter-spacing:.05em;font-size:9.5px}
+
+@media(max-width:900px){.trace-studio{border-radius:14px}.trace-studio .trace-score-strip{grid-template-columns:1fr!important}.trace-studio .trace-score-card{border-bottom:1px solid #dbe4ef}.trace-studio .trace-detail-grid{grid-template-columns:1fr}.trace-studio .trace-detail-pane{min-height:380px}}
+
+/* ── Drawer 2 cột bị cắt mất nửa phải ──────────────────────────────────
+   .map-grid (design-system.css) là `grid-template-columns: 1fr 1fr`. Grid item
+   mặc định có min-width:auto, nghĩa là track KHÔNG được phép hẹp hơn nội dung
+   tối thiểu của nó. Trong drawer "Tạo phiên online" các ô chứa chuỗi dài không
+   ngắt được — URL Langfuse, tên model judge "Voldemort · OpenRouter/anthropic…",
+   nhãn LANGFUSE_PUBLIC_KEY — nên hai track 1fr phình ra 605px trong khung chỉ
+   rộng 460px. Phần thừa bị đẩy ra ngoài mép drawer và coi như mất.
+   `minmax(0, 1fr)` bỏ sàn min-content đó đi để track co lại đúng khung; input và
+   select phải kèm min-width:0 vì chúng còn có bề rộng mặc định riêng theo `size`. */
+.map-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.map-grid > * {
+  min-width: 0;
+}
+.run-drawer input,
+.run-drawer select,
+.run-drawer textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+/* Nhãn viết hoa không dấu cách (LANGFUSE_BASE_URL…) không tự xuống dòng được,
+   tự nó cũng đủ giữ cột rộng ra. */
+.run-drawer .field-label,
+.map-grid label {
+  overflow-wrap: anywhere;
+}
+
+/* ── Trace Studio · khối thu gọn + chip ngữ cảnh ───────────────────────
+   Input của trace Langfuse là JSON lồng 3 tầng; phần hội thoại đã được bóc ra
+   thành các bong bóng chat (xem components/traceTranscript.js). Hai thứ còn lại
+   — chỉ dẫn hệ thống và ngữ cảnh phiên — vẫn là dữ liệu thật nên không xoá,
+   chỉ thu nhỏ để chúng không lấn át đoạn chat mà người đọc thực sự cần. */
+.trace-studio .trace-collapse {
+  border: 1px solid #dbe4ef;
+  border-radius: 10px;
+  background: #f8fbff;
+  margin: 0 0 10px;
+  overflow: hidden;
+}
+.trace-studio .trace-collapse > summary {
+  cursor: pointer;
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+}
+.trace-studio .trace-collapse > summary::-webkit-details-marker { display: none; }
+.trace-studio .trace-collapse > summary::before { content: '▸ '; }
+.trace-studio .trace-collapse[open] > summary::before { content: '▾ '; }
+.trace-studio .trace-collapse > summary:hover { color: #334155; }
+.trace-studio .trace-collapse > summary > span {
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #94a3b8;
+}
+.trace-studio .trace-collapse > pre {
+  margin: 0;
+  padding: 0 12px 12px;
+  max-height: 260px;
+  overflow: auto;
+  /* Cùng kiểu thanh cuộn mảnh với hai pane, để chỗ cuộn được nhìn ra là cuộn được
+     trên các nền tảng vẽ scrollbar cố định. */
+  scrollbar-color: #94a3b8 transparent;
+  scrollbar-width: thin;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #475569;
+  /* pre-wrap + anywhere: JSON dài không kéo ngang cả modal */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.trace-studio .trace-context-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.trace-studio .trace-context-chips > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid #dbe4ef;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 11.5px;
+  color: #334155;
+}
+.trace-studio .trace-context-chips b {
+  color: #94a3b8;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

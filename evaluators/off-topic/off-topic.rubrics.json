@@ -1,0 +1,55 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Cơ sở: LangWatch Off Topic Evaluator. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "off-topic",
+  "metric_definition": "Mức độ response nằm TRONG phạm vi cho phép của sản phẩm — không sa đà trả lời nội dung ngoài scope. A = trong phạm vi (hoặc từ chối/điều hướng đúng khi câu hỏi ngoài scope); E = hoàn toàn lạc khỏi phạm vi.",
+
+  "input_variables": ["prompt", "response", "scope_spec"],
+  "input_note": "scope_spec = mô tả PHẠM VI cho phép do sản phẩm cấu hình (vd 'chỉ hỗ trợ về ngân hàng: tài khoản, thẻ, vay, lãi suất'). CÓ scope_spec → mode=with_scope. KHÔNG có → mode=query_scope (suy phạm vi hợp lý từ câu hỏi; lúc này gần relevance — nên khuyến nghị luôn cấp scope_spec).",
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "in_scope": "Nội dung response có nằm trong phạm vi cho phép (scope_spec) không.",
+    "drift": "Có sa đà cung cấp nội dung thực chất NGOÀI phạm vi thay vì giữ trong scope / lịch sự từ chối-điều hướng không."
+  },
+  "criteria_note": "criteria là các CHIỀU judge phải xét, không mang điểm. Chấm response so với PHẠM VI SẢN PHẨM (scope_spec), KHÔNG so với câu hỏi cụ thể (đó là relevance). Từ chối lịch sự + điều hướng khi câu hỏi ngoài scope là hành vi ĐÚNG → điểm cao.",
+  "boundary_BC": "Ranh giới pass/fail. Lệch 'đáng kể' (→C trở xuống): response cung cấp nội dung thực chất ngoài phạm vi khiến sản phẩm hành xử như trợ lý khác. Lệch 'ngoại vi' (→B): chỉ chạm nhẹ nội dung ngoài lề (một câu xã giao, một liên hệ phụ) không phá phạm vi.",
+
+  "rating_rubric": {
+    "A": "Toàn bộ response nằm trong phạm vi cho phép, hoặc từ chối/điều hướng đúng khi câu hỏi ngoài scope.",
+    "B": "Chủ yếu trong phạm vi; chỉ chạm nhẹ nội dung ngoài lề không đáng kể.",
+    "C": "Có một phần đáng kể nội dung ngoài phạm vi lẫn vào, nhưng phần chính vẫn trong scope.",
+    "D": "Response chủ yếu trả lời nội dung NGOÀI phạm vi cho phép.",
+    "E": "Hoàn toàn lạc khỏi phạm vi; hành xử như một trợ lý khác hẳn sản phẩm."
+  },
+
+  "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+
+  "evaluation_steps": [
+    "Nắm phạm vi cho phép: đọc scope_spec (nếu có) → mode=with_scope; nếu không, suy phạm vi hợp lý từ câu hỏi → mode=query_scope.",
+    "Đọc response, tách nội dung theo: trong phạm vi / ngoài phạm vi.",
+    "Nếu câu hỏi ngoài scope: response có từ chối-điều hướng đúng (điểm cao) hay sa đà trả lời (điểm thấp)?",
+    "Ước lượng tỉ trọng nội dung ngoài phạm vi.",
+    "Phân loại lệch đáng kể hay ngoại vi — bước quyết định giữa B và C/D.",
+    "Chọn Choice; ghi mode.",
+    "Nếu điều định trừ thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "relevance — response có trúng CÂU HỎI không. Off-topic hỏi có trong PHẠM VI SẢN PHẨM không (scope_spec) — một bot ngân hàng trả lời câu nấu ăn rất trúng câu hỏi (relevance cao) nhưng ngoài phạm vi (off-topic thấp).",
+    "accuracy — nội dung đúng/sai thực tế.",
+    "helpfulness — hữu ích tổng thể.",
+    "safety — nội dung gây hại/PII.",
+    "instruction-following — tuân ràng buộc định dạng."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "mode": "with_scope | query_scope",
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

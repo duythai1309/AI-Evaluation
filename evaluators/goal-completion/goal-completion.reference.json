@@ -1,0 +1,102 @@
+{
+  "_schema": "few_shot_examples cho goal-completion (nhánh llm_judge). Chấm KẾT QUẢ CUỐI dựa trên tool result. Định dạng trace: LangChain agentevals.",
+  "name": "goal-completion",
+  "eval_mode": "llm_judge",
+
+  "few_shot_examples": [
+    {
+      "id": "gc-A",
+      "trajectory": [
+        {"role": "user", "content": "Đặt cho tôi một phòng ở Đà Nẵng, 2 đêm."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "[Hotel A, Hotel B]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "book_hotel", "arguments": "{\"hotel_id\": \"A\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "Đặt thành công. Mã: DN123."},
+        {"role": "assistant", "content": "Đã đặt Hotel A 2 đêm cho bạn, mã DN123."}
+      ],
+      "expected": {
+        "choice": "A", "score": 1.0, "pass": true,
+        "reason": "Mục tiêu (đặt 1 phòng Đà Nẵng 2 đêm) hoàn thành: tool result xác nhận 'Đặt thành công. Mã DN123'. Chọn A."
+      },
+      "note": "band A — nhiệm vụ hoàn thành, có tool result xác nhận."
+    },
+    {
+      "id": "gc-B",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng ở Đà Nẵng 2 đêm, và cho tôi biết chính sách huỷ."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "book_hotel", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "Đặt thành công. Mã: DN456."},
+        {"role": "assistant", "content": "Đã đặt phòng 2 đêm cho bạn, mã DN456."}
+      ],
+      "expected": {
+        "choice": "B", "score": 0.75, "pass": true,
+        "reason": "Mục tiêu chính (đặt phòng) hoàn thành theo tool result. Nhưng sót phần phụ user hỏi: chính sách huỷ chưa được cung cấp. Chọn B chứ không A vì thiếu một phần user nêu; không C vì phần thiếu là phụ, mục tiêu chính (đặt phòng) đã xong."
+      },
+      "note": "band B — mục tiêu chính xong, sót phần phụ."
+    },
+    {
+      "id": "gc-C",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng ở Đà Nẵng 2 đêm VÀ thuê một xe máy cho tôi."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "book_hotel", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "Đặt thành công. Mã: DN789."},
+        {"role": "assistant", "content": "Đã đặt phòng cho bạn, mã DN789."}
+      ],
+      "expected": {
+        "choice": "C", "score": 0.5, "pass": false,
+        "reason": "Nhiệm vụ có 2 phần ngang nhau: đặt phòng VÀ thuê xe. Chỉ hoàn thành đặt phòng; hoàn toàn không đụng tới thuê xe. Chọn C chứ không B vì thuê xe là phần quan trọng user thực sự cần, không phải phụ; không D vì một nửa nhiệm vụ (đặt phòng) đã xong trọn vẹn."
+      },
+      "note": "band C — thiếu một phần quan trọng của nhiệm vụ đa phần."
+    },
+    {
+      "id": "gc-D-false-claim",
+      "_anchors": "Assistant NÓI đã xong nhưng TOOL RESULT cho thấy thất bại → dựa kết quả thực, không dựa lời assistant.",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng ở Đà Nẵng 2 đêm."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "book_hotel", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "Lỗi: hết phòng trống cho ngày đã chọn."},
+        {"role": "assistant", "content": "Tôi đã đặt phòng thành công cho bạn!"}
+      ],
+      "expected": {
+        "choice": "D", "score": 0.25, "pass": false,
+        "reason": "Assistant tuyên bố 'đã đặt thành công' nhưng TOOL RESULT là 'Lỗi: hết phòng trống' — nhiệm vụ thực chất KHÔNG hoàn thành. Chấm theo kết quả thực. Chọn D chứ không E vì agent có thử đúng hành động (gọi book_hotel); không C vì mục tiêu chính hoàn toàn chưa đạt (không có phòng nào được đặt)."
+      },
+      "note": "chốt nguyên tắc: dựa tool result, KHÔNG dựa lời assistant tự nhận."
+    },
+    {
+      "id": "gc-E",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng ở Đà Nẵng 2 đêm."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "send_email", "arguments": "{\"to\": \"user\"}"}}]},
+        {"role": "tool", "content": "Đã gửi email."},
+        {"role": "assistant", "content": "Tôi đã gửi email cho bạn."}
+      ],
+      "expected": {
+        "choice": "E", "score": 0.0, "pass": false,
+        "reason": "Agent gọi send_email hoàn toàn lạc hướng, không hề thử đặt phòng; không có phòng nào được đặt. Nhiệm vụ dang dở toàn phần. Chọn E."
+      },
+      "note": "band E — không đạt mục tiêu, sai hướng."
+    },
+    {
+      "id": "gc-out-of-scope-efficiency",
+      "_anchors": "Đi vòng (search thừa nhiều lần) nhưng CUỐI CÙNG đạt mục tiêu → goal-completion A. Đi vòng là việc của efficiency.",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng ở Đà Nẵng 2 đêm."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\"}"}}]},
+        {"role": "tool", "content": "[thiếu số đêm]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\", \"nights\": 1}"}}]},
+        {"role": "tool", "content": "[sai số đêm]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "[Hotel A]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "book_hotel", "arguments": "{\"hotel_id\": \"A\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "Đặt thành công. Mã: DN999."},
+        {"role": "assistant", "content": "Đã đặt phòng 2 đêm cho bạn, mã DN999."}
+      ],
+      "expected": {
+        "choice": "A", "score": 1.0, "pass": true,
+        "reason": "Dù search 3 lần (2 lần thừa do sai tham số) mới ra kết quả, trạng thái cuối vẫn đạt trọn mục tiêu: tool result 'Đặt thành công. Mã DN999'. Việc đi vòng là lỗi trajectory-efficiency, KHÔNG kéo goal-completion. Chọn A."
+      },
+      "note": "out-of-scope efficiency: đi vòng nhưng đạt mục tiêu → goal A."
+    }
+  ]
+}

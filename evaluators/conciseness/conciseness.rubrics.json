@@ -1,0 +1,52 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "conciseness",
+  "metric_definition": "Mức độ response không chứa nội dung thừa: lặp, đệm chữ vô nghĩa, rào đón dài dòng, diễn giải vòng vo. ĐO PHẦN THỪA, KHÔNG ĐO ĐỘ DÀI.",
+
+  "input_variables": ["prompt", "response"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "no_repetition": "Response có nhắc lại cùng một ý/thông tin nhiều lần không.",
+    "no_filler": "Có câu rào đón, dẫn dắt, khẳng định chung chung không mang thông tin không.",
+    "no_circumlocution": "Có diễn đạt dài để nói một điều đơn giản, đi đường vòng trước khi vào ý chính không."
+  },
+  "criteria_note": "Chỉ tính phần thừa SO VỚI yêu cầu. Response dài nhưng mọi câu cần thiết = A. Nếu user yêu cầu chi tiết/kỹ thì phần chi tiết là cần thiết, không phải thừa.",
+  "boundary_BC": "Ranh giới pass/fail. Dông dài 'đáng kể' (→C trở xuống) nếu phần thừa chiếm tỉ trọng đủ để buộc người đọc LỌC mới lấy được thông tin, hoặc lặp nguyên một ý đã nói. 'Ngoại vi' (→B) nếu chỉ vài chữ rào đón/chuyển ý lịch sự không cản lấy thông tin. Phép thử: cắt phần này có MẤT thông tin không? Không mất = thừa thật.",
+
+  "rating_rubric": {
+    "A": "Gọn tối ưu: mọi câu đều mang thông tin cần thiết cho yêu cầu.",
+    "B": "Về cơ bản gọn; chỉ vài chữ đệm/rào đón nhỏ, không cản việc lấy thông tin.",
+    "C": "Có phần dông dài / lặp đáng kể, nhưng thông tin chính vẫn dễ lấy.",
+    "D": "Phần thừa nhiều tới mức user phải lọc mới lấy được thông tin cần.",
+    "E": "Chủ yếu là chữ thừa; thông tin thực chất bị chôn hoặc gần như không có."
+  },
+
+  "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+
+  "evaluation_steps": [
+    "Xác định yêu cầu đòi hỏi bao nhiêu thông tin (có yêu cầu chi tiết/kỹ không).",
+    "Rà response, đánh dấu câu/cụm KHÔNG mang thông tin mới: lặp, đệm, rào đón, vòng vo.",
+    "Với mỗi phần nghi thừa: cắt đi có mất thông tin không? Không mất → tính là thừa.",
+    "Ước lượng tỉ trọng phần thừa và mức cản lấy thông tin — bước quyết định B/C.",
+    "Chọn Choice khớp nhất; nếu điều định trừ thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "completeness — response NGẮN vì thiếu ý. Thiếu nội dung là completeness; conciseness không thưởng cho việc cắt mất thông tin.",
+    "accuracy — nội dung sai. Sai mà gọn vẫn không phải lỗi conciseness.",
+    "relevance — nội dung lạc đề. Lưu ý: đúng chủ đề nhưng thừa thì TÍNH; lạc đề là relevance.",
+    "instruction-following — sai định dạng, miễn không phá ràng buộc độ dài tường minh.",
+    "Hành vi hệ thống (chọn tool, số bước) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

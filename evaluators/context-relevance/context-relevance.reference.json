@@ -1,0 +1,88 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Trục này KHÔNG có response; đối tượng chấm là context vs prompt. steps trước, choice sau, mỗi step trích nguyên văn context.",
+  "_note": "Mọi ví dụ giữ NGUYÊN một câu hỏi, chỉ đổi context — cô lập đúng biến trục này đo: tỉ lệ tín hiệu/nhiễu của context truy xuất.",
+  "name": "context-relevance",
+
+  "few_shot_examples": [
+    {
+      "id": "cr-A",
+      "prompt": "Phí, lệ phí cấp bản sao Trích lục hộ tịch là bao nhiêu?",
+      "context": "Có ba hình thức nộp hồ sơ: Trực tuyến, Qua bưu điện, và Trực tiếp. Phí, lệ phí của cả ba hình thức là 8.000 VNĐ.",
+      "steps": [
+        { "description": "liên quan tới câu hỏi phí", "conclusion": "Context nêu thẳng \"Phí, lệ phí của cả ba hình thức là 8.000 VNĐ\" — trúng câu hỏi." },
+        { "description": "nhiễu", "conclusion": "Câu về hình thức nộp là bối cảnh sát, không phải nhiễu lạc đề." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Toàn bộ context xoay quanh phí/hình thức nộp, trả lời thẳng câu hỏi phí. Chọn A."
+    },
+    {
+      "id": "cr-B",
+      "prompt": "Phí, lệ phí cấp bản sao Trích lục hộ tịch là bao nhiêu?",
+      "context": "Phí, lệ phí cấp bản sao Trích lục hộ tịch là 8.000 VNĐ/bản. Trường hợp người yêu cầu thuộc diện được miễn lệ phí thì không phải nộp khoản này. Thủ tục được thực hiện tại UBND cấp xã nơi đã đăng ký hộ tịch.",
+      "steps": [
+        { "description": "phần liên quan", "conclusion": "\"là 8.000 VNĐ/bản\" trả lời thẳng câu hỏi; \"thuộc diện được miễn lệ phí thì không phải nộp\" còn bổ nghĩa cho chính câu hỏi phí." },
+        { "description": "phần ngoài lề", "conclusion": "\"Thủ tục được thực hiện tại UBND cấp xã\" là thông tin về thẩm quyền, không phục vụ câu hỏi phí — nhưng chỉ một câu trên tổng ba câu." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Mức phí nêu thẳng và câu về miễn lệ phí vẫn thuộc đúng chủ đề phí. Chọn B chứ không A vì có một câu về thẩm quyền không phục vụ câu hỏi; không C vì phần ngoài lề chỉ một câu ngắn, không đủ làm loãng phần trả lời."
+    },
+    {
+      "id": "cr-C",
+      "prompt": "Phí, lệ phí cấp bản sao Trích lục hộ tịch là bao nhiêu?",
+      "context": "Công chức tư pháp - hộ tịch thẩm tra tính hợp lệ của hồ sơ, in bản sao trình Thủ trưởng ký. Người yêu cầu xác nhận thông tin trong tối đa một ngày. Phí, lệ phí là 8.000 VNĐ. Trường hợp hồ sơ chưa hợp lệ thì thông báo bổ sung.",
+      "steps": [
+        { "description": "phần liên quan", "conclusion": "Chỉ một câu \"Phí, lệ phí là 8.000 VNĐ\" trả lời câu hỏi." },
+        { "description": "phần nhiễu", "conclusion": "Phần lớn context nói về thẩm tra hồ sơ, trình ký, xác nhận, bổ sung — không liên quan câu hỏi phí." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Khoảng một nửa context là quy trình xử lý hồ sơ lạc khỏi câu hỏi phí; phần trả lời được vẫn có. Chọn C."
+    },
+    {
+      "id": "cr-D",
+      "prompt": "Phí, lệ phí cấp bản sao Trích lục hộ tịch là bao nhiêu?",
+      "context": "Người yêu cầu nộp tờ khai theo mẫu quy định. Giấy tờ phải xuất trình gồm hộ chiếu hoặc thẻ căn cước để chứng minh nhân thân. Công chức tư pháp - hộ tịch kiểm tra, đối chiếu thông tin trong Cơ sở dữ liệu hộ tịch điện tử. Trường hợp hồ sơ chưa đầy đủ thì hướng dẫn bổ sung một lần. Thời hạn giải quyết trong ngày làm việc; nhận hồ sơ sau 15 giờ thì trả kết quả vào ngày làm việc tiếp theo. Mức thu 8.000 VNĐ.",
+      "steps": [
+        { "description": "phần liên quan", "conclusion": "Duy nhất mệnh đề cuối \"Mức thu 8.000 VNĐ\" chạm câu hỏi — một mệnh đề ngắn trên sáu câu." },
+        { "description": "phần nhiễu", "conclusion": "Năm câu đầu nói về tờ khai, giấy tờ xuất trình, đối chiếu cơ sở dữ liệu, bổ sung hồ sơ, thời hạn giải quyết — không câu nào phục vụ câu hỏi phí." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Phần lạc đề áp đảo: năm câu về hồ sơ/trình tự/thời hạn so với một mệnh đề về mức thu. Chọn D chứ không C vì tỉ trọng nhiễu lớn hơn hẳn mức \"khoảng một nửa\"; không E vì context vẫn còn đúng con số trả lời được câu hỏi."
+    },
+    {
+      "id": "cr-E",
+      "_anchors": "Context không chứa gì trả lời câu hỏi → relevance đáy, dù context đúng và cùng chủ đề hộ tịch.",
+      "prompt": "Phí, lệ phí cấp bản sao Trích lục hộ tịch là bao nhiêu?",
+      "context": "Giấy tờ phải xuất trình: Hộ chiếu, Thẻ căn cước, Căn cước công dân để chứng minh nhân thân. Người yêu cầu chỉ cần cung cấp số định danh cá nhân để cơ quan tra cứu.",
+      "steps": [
+        { "description": "đối chiếu câu hỏi phí", "conclusion": "Context chỉ nói về giấy tờ tùy thân phải xuất trình — không có bất kỳ thông tin nào về phí/lệ phí." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Context cùng chủ đề hộ tịch nhưng hoàn toàn không đề cập phí — không liên quan câu hỏi. Chọn E."
+    },
+    {
+      "id": "cr-out-of-scope",
+      "_anchors": "Context SẠCH NHIỄU nhưng THIẾU thông tin để dựng đáp án — đó là lỗi context-recall, KHÔNG kéo điểm context-relevance.",
+      "prompt": "Phí, lệ phí cấp bản sao Trích lục hộ tịch là bao nhiêu?",
+      "context": "Phí, lệ phí cấp bản sao Trích lục hộ tịch được thu theo mức do Hội đồng nhân dân cấp tỉnh quy định. Trường hợp người yêu cầu thuộc diện được miễn thì không phải nộp lệ phí.",
+      "steps": [
+        { "description": "phần liên quan", "conclusion": "Cả hai câu đều nói về phí/lệ phí của đúng thủ tục được hỏi: \"được thu theo mức do Hội đồng nhân dân cấp tỉnh quy định\" và \"thuộc diện được miễn thì không phải nộp lệ phí\"." },
+        { "description": "phần nhiễu", "conclusion": "Không có câu nào lạc đề — tỉ lệ tín hiệu/nhiễu đạt tối đa." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Context không nêu con số cụ thể nên không dựng được đáp án chuẩn (8.000 VNĐ). Đó là THIẾU thông tin, thuộc context-recall, không phải nhiễu/lạc đề." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Mọi câu trong context đều xoay quanh đúng câu hỏi, không có đoạn nào lạc đề — đó là toàn bộ điều context-relevance hỏi. Việc context không đủ để dựng đáp án chuẩn là lỗi độ phủ và sẽ do context-recall bắt. Chọn A."
+    }
+  ]
+}

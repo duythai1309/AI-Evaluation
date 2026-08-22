@@ -1,0 +1,242 @@
+features:
+  - id: overview
+    name: Overview
+    aliases: [tong quan, dashboard, project overview]
+    route: /projects/{slug}
+    knowledge_section: overview
+    related_tools: [get_project_overview]
+    verified_sources:
+      - frontend/src/pages/Overview.jsx
+      - backend/app/repositories/project.py
+
+  - id: data_builder
+    name: Data Builder
+    aliases: [dataset builder, tạo dataset, xây dataset, sinh dataset, create dataset, build dataset, tạo bộ dữ liệu, sinh input, sinh output, data guide]
+    route: /projects/{slug}/data/data-builder
+    knowledge_section: data_builder
+    related_tools:
+      - list_data_builder_evaluators
+      - list_data_builder_connectors
+      - inspect_data_builder_state
+      - validate_data_builder_draft
+      - inspect_data_builder_plan
+      - inspect_generated_inputs
+      - inspect_generated_outputs
+      - update_data_builder_draft
+      - suggest_data_builder_topics
+      - regenerate_dataset_inputs
+      - generate_dataset_outputs
+      - clear_data_builder_items
+      - patch_data_builder_item
+      - remove_data_builder_item
+      - save_data_builder_dataset
+    verified_sources:
+      - frontend/src/pages/DataBuilder.jsx
+      - backend/app/services/data_builder.py
+      - backend/app/api/routes/data_builder.py
+
+  - id: datasets
+    name: Datasets
+    aliases: [dataset, bộ dữ liệu, dữ liệu đánh giá, xem dataset, quản lý dataset, dataset đã tạo, upload dataset, import dataset]
+    route: /projects/{slug}/runs/datasets
+    knowledge_section: datasets
+    related_tools:
+      - get_dataset_schema
+      - sample_dataset_rows
+      - inspect_dataset_quality
+      - update_dataset_metadata
+      - publish_dataset
+      - add_dataset_row
+      - update_dataset_row
+      - delete_dataset_row
+      - update_dataset_schema
+      - duplicate_dataset
+      - delete_dataset
+      - get_dataset_import_draft
+      - inspect_dataset_import_quality
+      - recommend_dataset_import_roles
+      - create_empty_dataset
+      - commit_dataset_import
+      - discard_dataset_import
+    verified_sources:
+      - frontend/src/pages/Datasets.jsx
+      - frontend/src/pages/DatasetDetail.jsx
+      - backend/app/schemas/dataset.py
+
+  - id: evaluators
+    name: Evaluators
+    aliases: [evaluator, metric, bo cham diem, tieu chi danh gia]
+    route: /projects/{slug}/setup/metrics
+    knowledge_section: evaluators
+    related_tools:
+      - list_evaluators
+      - get_evaluator
+      - get_evaluator_requirements
+      - create_evaluator
+      - update_evaluator_metadata
+      - set_evaluator_status
+      - create_evaluator_version
+      - delete_evaluator
+    verified_sources:
+      - frontend/src/pages/Evaluators.jsx
+      - frontend/src/pages/EvaluatorDetail.jsx
+      - backend/app/services/evaluators/normalization.py
+      - backend/app/builders/eval_target/fields.py
+
+  - id: evaluator_builder
+    name: Evaluator Builder
+    aliases: [evaluators builder, tao evaluator, build evaluator]
+    route: /projects/{slug}/data/builder
+    knowledge_section: evaluator_builder
+    related_tools: []
+    verified_sources:
+      - frontend/src/pages/EvaluatorsBuilder.jsx
+      - backend/app/services/evaluators_builder.py
+      - backend/app/builders/evaluator/builder.py
+
+  - id: evaluation_sets
+    name: Evaluation Sets
+    aliases: [evaluation set, bo evaluator, bo tieu chi]
+    route: /projects/{slug}/setup/evaluators
+    knowledge_section: evaluation_sets
+    related_tools:
+      - list_evaluation_sets
+      - get_evaluation_set
+      - get_evaluation_set_requirements
+      - validate_evaluation_set
+      - recommend_evaluation_set
+      - create_evaluation_set
+      - bulk_create_evaluation_sets
+      - add_evaluators_to_evaluation_set
+      - remove_evaluators_from_evaluation_set
+      - create_evaluation_set_version
+      - delete_evaluation_set
+    verified_sources:
+      - frontend/src/pages/EvaluationSets.jsx
+      - frontend/src/pages/EvaluationSetDetail.jsx
+      - backend/app/schemas/evaluation_set.py
+
+  - id: offline_evaluation
+    name: Offline Evaluation
+    aliases: [offline eval, run, evaluation run, chay danh gia]
+    route: /projects/{slug}/runs
+    knowledge_section: offline_evaluation
+    related_tools:
+      - diagnose_project_readiness
+      - list_offline_runs
+      - list_offline_run_datasets
+      - list_available_judge_models
+      - recommend_offline_run_mapping
+      - inspect_offline_run_readiness
+      - compare_offline_runs
+      - start_offline_run
+      - get_run_summary
+      - get_run_failures
+      - get_run_insights
+      - generate_offline_run_insights
+      - retry_failed_run_samples
+      - delete_offline_run
+    verified_sources:
+      - frontend/src/pages/OfflineEval.jsx
+      - frontend/src/pages/RunDetail.jsx
+      - backend/app/schemas/offline_eval.py
+
+  - id: online_evaluation
+    name: Online Evaluation
+    aliases: [online eval, production eval, production monitoring]
+    route: /projects/{slug}/production/evals
+    knowledge_section: online_evaluation
+    related_tools: []
+    verified_sources:
+      - frontend/src/pages/OnlineEval.jsx
+      - frontend/src/pages/OnlineEvalDetail.jsx
+      - backend/app/services/online/engine.py
+
+  - id: models
+    name: LLM Models
+    aliases: [model, llm, mo hinh]
+    route: /projects/{slug}/setup/models
+    knowledge_section: models
+    related_tools:
+      - list_model_catalog
+      - list_llm_models
+      - get_llm_model
+      - create_llm_model
+      - update_llm_model
+      - test_llm_model
+      - delete_llm_model
+    verified_sources:
+      - frontend/src/pages/Models.jsx
+      - backend/app/services/models.py
+
+  - id: connectors
+    name: Connectors
+    aliases: [connector, endpoint, agent, api endpoint]
+    route: /projects/{slug}/setup/agents
+    knowledge_section: connectors
+    related_tools:
+      - list_connectors
+      - get_connector
+      - validate_connector_config
+      - create_connector
+      - update_connector
+      - test_connector
+      - delete_connector
+    verified_sources:
+      - frontend/src/pages/Connectors.jsx
+      - backend/app/services/connectors/calling.py
+      - backend/app/schemas/connector.py
+
+  - id: members
+    name: Members
+    aliases: [member, thanh vien, phan quyen]
+    route: /projects/{slug}/members
+    knowledge_section: members
+    related_tools: []
+    verified_sources:
+      - frontend/src/pages/Members.jsx
+      - backend/app/schemas/member.py
+      - backend/app/repositories/member.py
+
+  - id: tags_labels
+    name: Tags and Labels
+    aliases: [tag, label, nhan, phan loai]
+    route: /projects/{slug}/settings/tags-labels
+    knowledge_section: tags_labels
+    related_tools: []
+    verified_sources:
+      - frontend/src/pages/TagsLabels.jsx
+      - backend/app/schemas/tag.py
+
+  - id: data_sources
+    name: Data Sources
+    aliases: [data source, tai lieu nguon, nguon du lieu]
+    route: /projects/{slug}/data/sources
+    knowledge_section: data_sources
+    related_tools: []
+    verified_sources:
+      - frontend/src/pages/DataSources.jsx
+      - backend/app/services/data_source.py
+      - backend/app/storage/data_source.py
+
+  - id: golden_datasets
+    name: Golden Datasets
+    aliases: [golden dataset, ground truth, du lieu chuan]
+    route: /projects/{slug}/runs/golden
+    knowledge_section: golden_datasets
+    related_tools: []
+    verified_sources:
+      - frontend/src/pages/GoldenDataset.jsx
+      - backend/app/services/golden/export.py
+      - backend/app/schemas/golden.py
+
+  - id: online_setup
+    name: Online Evaluation Setup
+    aliases: [online setup, production setup, cau hinh online eval]
+    route: /projects/{slug}/production/setup
+    knowledge_section: online_setup
+    related_tools: []
+    verified_sources:
+      - frontend/src/pages/OnlineEvalSetup.jsx
+      - backend/app/api/routes/online_setup.py
+      - backend/app/schemas/online_eval.py

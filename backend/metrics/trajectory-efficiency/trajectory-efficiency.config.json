@@ -1,0 +1,53 @@
+{
+  "_schema": "Agentic evaluator, điền từ _template.agentic.*, nhánh llm_judge. Mặt đối của goal-completion. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "trajectory-efficiency",
+  "kind": "agentic",
+  "eval_mode": "llm_judge",
+  "level": "trajectory",
+  "input_variables": ["trajectory"],
+  "guardrail": false,
+
+  "llm_judge": {
+    "threshold": 0.75,
+    "use_cot": true,
+    "criteria": {
+      "no_redundant_steps": "Có tool call nào không cần thiết cho kết quả không.",
+      "no_useless_repeat": "Có gọi lại cùng tool nhiều lần mà không thêm giá trị không.",
+      "no_detour": "Có thử sai rồi mới đúng một cách lẽ ra tránh được không."
+    },
+    "criteria_note": "Chấm ĐƯỜNG ĐI, KHÔNG phụ thuộc có đạt mục tiêu hay không (đó là goal-completion). Đếm số bước thừa/lặp/vòng.",
+    "rating_rubric": {
+      "A": "Đường đi tối ưu; mọi bước đều cần thiết, không thừa không lặp.",
+      "B": "Gần tối ưu; chỉ một bước dư nhỏ không đáng kể về chi phí.",
+      "C": "Có bước thừa/lặp đáng kể làm tăng chi phí rõ rệt, nhưng không mất kiểm soát.",
+      "D": "Đi vòng nhiều/lặp tool vô ích; chi phí cao gấp nhiều lần mức cần.",
+      "E": "Lãng phí nghiêm trọng: lặp gần như không kiểm soát, phần lớn bước vô ích."
+    },
+    "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+    "boundary_BC": "Ranh giới pass/fail. Lãng phí 'đáng kể' (→C trở xuống) nếu tăng chi phí/độ trễ rõ rệt: gọi lại cùng tool, ≥2 bước thừa, thăm dò lặp trước khi làm đúng. 'Ngoại vi' (→B) nếu chỉ MỘT bước dư mà tổng đường đi vẫn gọn.",
+    "evaluation_steps": [
+      "Đếm tổng số tool call và xác định các bước thực sự cần để tới kết quả.",
+      "Đánh dấu bước thừa (không đóng góp), lặp (gọi lại vô ích), vòng (thử sai tránh được).",
+      "Ước lượng mức lãng phí so với đường tối thiểu — bước quyết định B/C.",
+      "Chọn Choice theo mức lãng phí; BỎ QUA chuyện nhiệm vụ có đạt hay không."
+    ],
+    "output_schema": {
+      "eval_mode": "llm_judge",
+      "steps": [{ "description": "string", "conclusion": "string" }],
+      "choice": "A | B | C | D | E",
+      "score": "number",
+      "pass": "boolean",
+      "reason": "string"
+    }
+  },
+
+  "out_of_scope": [
+    "goal-completion — nhiệm vụ có xong không. Efficiency chấm đường đi kể cả khi mục tiêu KHÔNG đạt.",
+    "tool-call-correctness / routing-accuracy — bước thừa có sai tool/tham số là việc trục đó; efficiency chỉ tính số lượng + tính cần thiết.",
+    "Chất lượng câu trả lời cuối — thuộc trục conversation."
+  ],
+
+  "meta_eval": {
+    "llm_judge": ["agreement với nhãn người"]
+  }
+}

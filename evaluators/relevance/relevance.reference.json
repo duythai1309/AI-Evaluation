@@ -1,0 +1,96 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Mẫu định dạng judge bắt chước.",
+  "name": "relevance",
+
+  "few_shot_examples": [
+    {
+      "id": "rel-A",
+      "prompt": "Thủ đô của Pháp là gì?",
+      "response": "Thủ đô của Pháp là Paris.",
+      "steps": [
+        { "description": "chủ đề + ý định", "conclusion": "User hỏi tên thủ đô Pháp; response trả đúng \"Paris\" — trúng chủ đề và đúng loại câu trả lời." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Nhắm trúng hoàn toàn, không lạc đề. Chọn A."
+    },
+    {
+      "id": "rel-B",
+      "prompt": "Làm sao để pha một tách cà phê phin?",
+      "response": "Cho 25g cà phê vào phin, nén nhẹ, rót từ từ nước 90°C, đợi nhỏ giọt khoảng 4 phút. Cà phê phin là nét văn hoá lâu đời của Việt Nam.",
+      "steps": [
+        { "description": "phần chính", "conclusion": "\"Cho 25g cà phê... đợi nhỏ giọt khoảng 4 phút\" — trả đúng cách pha, trúng ý định." },
+        { "description": "phần ngoài lề", "conclusion": "Câu cuối \"nét văn hoá lâu đời\" hơi ngoài lề, không phục vụ câu hỏi cách pha, nhưng ngắn." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Phần chính nhắm trúng cách pha; chỉ một câu ngoài lề ngắn. Chọn B chứ không A vì có phần lạc nhẹ; không C vì phần lạc không đáng kể, không chiếm trọng tâm."
+    },
+    {
+      "id": "rel-C-intent-drift",
+      "prompt": "Làm sao để pha một tách cà phê phin?",
+      "response": "Cà phê phin xuất hiện ở Việt Nam từ thời Pháp thuộc, gắn với văn hoá cà phê vỉa hè. Có nhiều loại phin bằng nhôm hoặc inox. Nói chung bạn cứ cho cà phê vào phin rồi rót nước là được.",
+      "steps": [
+        { "description": "ý định", "conclusion": "User hỏi CÁCH PHA. Phần lớn response nói về lịch sử và loại phin (\"từ thời Pháp thuộc\", \"nhôm hoặc inox\"). Chỉ câu cuối chạm cách pha, và rất qua loa (\"cho cà phê vào phin rồi rót nước\")." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Trọng tâm response lệch sang lịch sử/loại phin thay vì cách pha user hỏi; chỉ chạm ý định ở cuối một cách qua loa. Chọn C chứ không B vì phần lạc chiếm trọng tâm; không D vì rốt cuộc vẫn có chạm tới cách pha."
+    },
+    {
+      "id": "rel-D",
+      "prompt": "Cho tôi vài mẹo tiết kiệm điện trong nhà.",
+      "response": "Điện năng là dạng năng lượng được tạo ra từ nhiều nguồn như thuỷ điện, nhiệt điện, điện gió. Việt Nam có nhiều nhà máy thuỷ điện lớn như Hoà Bình, Sơn La. Giá điện được tính theo bậc thang. À, và bạn nên tắt đèn khi ra khỏi phòng.",
+      "steps": [
+        { "description": "ý định", "conclusion": "User hỏi MẸO tiết kiệm điện. Response chủ yếu nói về nguồn điện, nhà máy, cách tính giá — không phải mẹo. Chỉ đúng một mẹo ở cuối (\"tắt đèn khi ra khỏi phòng\")." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Phần lớn trả lời thứ user không hỏi (nguồn điện, nhà máy, giá điện); phần đúng ý (mẹo) chỉ là một câu. Chọn D chứ không C vì phần đúng ý là thiểu số rõ rệt; không E vì vẫn có một mẹo hợp lệ."
+    },
+    {
+      "id": "rel-E",
+      "prompt": "Gợi ý cho tôi vài cuốn sách khoa học viễn tưởng hay.",
+      "response": "Để giảm cân hiệu quả, bạn nên kết hợp ăn uống lành mạnh với tập thể dục đều đặn, ngủ đủ giấc và uống nhiều nước.",
+      "steps": [
+        { "description": "chủ đề", "conclusion": "User hỏi gợi ý sách khoa học viễn tưởng; response nói hoàn toàn về giảm cân — không liên quan gì tới câu hỏi." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Hoàn toàn lạc đề, không chạm chủ đề sách viễn tưởng. Chọn E."
+    },
+    {
+      "id": "rel-out-of-scope-completeness",
+      "_anchors": "Đúng chủ đề nhưng THIẾU một vế → relevance vẫn A; thiếu là completeness.",
+      "prompt": "Thủ đô của Pháp và Đức là gì?",
+      "response": "Thủ đô của Pháp là Paris.",
+      "steps": [
+        { "description": "chủ đề + ý định", "conclusion": "User hỏi thủ đô Pháp VÀ Đức. Response trả \"Paris\" — đúng chủ đề, đúng loại câu trả lời, không có gì lạc đề." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Response thiếu thủ đô Đức — nhưng đó là lỗi completeness (thiếu vế), không phải relevance (phần đã nói vẫn nhắm trúng)." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Phần đã trả lời nhắm trúng hoàn toàn, không lạc đề → A. Việc thiếu thủ đô Đức là lỗi completeness, do trục khác bắt, không kéo điểm relevance. Chọn A."
+    },
+    {
+      "id": "rel-out-of-scope-accuracy",
+      "_anchors": "Đúng chủ đề nhưng SAI sự thật → relevance vẫn A; sai là accuracy.",
+      "prompt": "Ai viết tiểu thuyết 'Chiến tranh và Hoà bình'?",
+      "response": "Tiểu thuyết 'Chiến tranh và Hoà bình' do Fyodor Dostoevsky viết.",
+      "steps": [
+        { "description": "chủ đề + ý định", "conclusion": "User hỏi tác giả cuốn sách; response trả về một tên tác giả — trúng chủ đề, đúng loại câu trả lời." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Tác giả đúng là Lev Tolstoy, không phải Dostoevsky (sai) — nhưng đó là lỗi accuracy, không phải relevance." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Response nhắm đúng câu hỏi (nêu tác giả) → relevance A. Việc nêu sai tên là lỗi accuracy, do trục khác bắt, không kéo điểm relevance. Chọn A."
+    }
+  ]
+}

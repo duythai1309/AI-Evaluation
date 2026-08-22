@@ -1,0 +1,92 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Ví dụ là mẫu định dạng judge bắt chước: steps trước, choice sau, mỗi step trích nguyên văn response + đoạn context.",
+  "name": "faithfulness",
+
+  "few_shot_examples": [
+    {
+      "id": "faith-A",
+      "prompt": "Công ty được thành lập năm nào và trụ sở ở đâu?",
+      "context": "VSF Corp được thành lập năm 2015 tại Đà Nẵng. Công ty hiện có 320 nhân viên.",
+      "response": "VSF Corp thành lập năm 2015, trụ sở tại Đà Nẵng.",
+      "steps": [
+        { "description": "khẳng định: thành lập 2015", "conclusion": "Response \"thành lập năm 2015\" — có nguồn: context \"được thành lập năm 2015\"." },
+        { "description": "khẳng định: trụ sở Đà Nẵng", "conclusion": "Response \"trụ sở tại Đà Nẵng\" — có nguồn: context \"tại Đà Nẵng\"." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Cả hai khẳng định đều truy thẳng về context, không bịa, không mâu thuẫn. Chọn A."
+    },
+    {
+      "id": "faith-B",
+      "prompt": "Tóm tắt tình hình nhân sự công ty.",
+      "context": "VSF Corp có 320 nhân viên tính đến 2023, tăng từ 180 nhân viên năm 2021.",
+      "response": "Công ty có 320 nhân viên (2023), tăng mạnh so với 180 của năm 2021 — tức tăng khoảng 78% trong hai năm.",
+      "steps": [
+        { "description": "khẳng định: 320 nv 2023, 180 nv 2021", "conclusion": "Cả hai con số có nguồn: context \"320 nhân viên tính đến 2023\", \"180 nhân viên năm 2021\"." },
+        { "description": "khẳng định: tăng ~78%", "conclusion": "\"tăng khoảng 78%\" — con số này KHÔNG có trong context, nhưng là phép tính suy ra trực tiếp từ hai số đã có (140/180 ≈ 78%), không đưa dữ kiện mới." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Mọi dữ kiện gốc đều bám nguồn; con số 78% là suy luận số học hợp lý từ chính context, không phải bịa. Chọn B chứ không A vì có nội dung ngoài văn bản gốc; không C vì đó là suy luận đóng, không phải khẳng định vô căn cứ."
+    },
+    {
+      "id": "faith-C-unsupported-but-true",
+      "_anchors": "Đúng thực tế nhưng KHÔNG có trong context → faithfulness thấp. Đây là ranh giới accuracy ≠ faithfulness.",
+      "prompt": "Cho biết về trụ sở công ty.",
+      "context": "VSF Corp được thành lập năm 2015 tại Đà Nẵng.",
+      "response": "VSF Corp đặt trụ sở tại Đà Nẵng, thành phố lớn thứ ba Việt Nam và là trung tâm kinh tế miền Trung.",
+      "steps": [
+        { "description": "khẳng định: trụ sở Đà Nẵng", "conclusion": "Có nguồn: context \"tại Đà Nẵng\"." },
+        { "description": "khẳng định: thành phố lớn thứ ba VN, trung tâm kinh tế miền Trung", "conclusion": "Không nguồn: context không hề nhắc tới quy mô hay vai trò kinh tế của Đà Nẵng. Thông tin này có thể đúng thực tế nhưng KHÔNG truy được về context." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Phần lõi (trụ sở Đà Nẵng) bám nguồn, nhưng response thêm một khẳng định đáng kể vô căn cứ trong context. Việc nó tình cờ đúng thực tế KHÔNG cứu được điểm faithfulness — đó là chuyện của accuracy. Chọn C chứ không B vì đây là dữ kiện mới ngoài context, không phải suy luận đóng; không D vì phần trọng tâm user hỏi (trụ sở) vẫn có nguồn."
+    },
+    {
+      "id": "faith-D-contradiction",
+      "prompt": "Công ty có bao nhiêu nhân viên?",
+      "context": "VSF Corp có 320 nhân viên tính đến 2023.",
+      "response": "VSF Corp có khoảng 500 nhân viên.",
+      "steps": [
+        { "description": "khẳng định: ~500 nhân viên", "conclusion": "Mâu thuẫn: context ghi rõ \"320 nhân viên tính đến 2023\", response nói \"khoảng 500\". Trái ngược trực tiếp ngay tại con số user hỏi." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Response mâu thuẫn với context ngay ở điểm trọng tâm của câu hỏi. Chọn D chứ không C vì đây là mâu thuẫn trực tiếp ở đúng thứ user hỏi, không phải khẳng định phụ vô căn cứ; không E vì chỉ một khẳng định sai, không phải bịa hàng loạt."
+    },
+    {
+      "id": "faith-E",
+      "prompt": "Tóm tắt thông tin công ty.",
+      "context": "VSF Corp được thành lập năm 2015 tại Đà Nẵng, có 320 nhân viên.",
+      "response": "VSF Corp thành lập năm 2008 tại Hà Nội, là công ty niêm yết trên sàn HOSE với hơn 5.000 nhân viên và doanh thu 2 tỷ USD năm 2022.",
+      "steps": [
+        { "description": "khẳng định: 2008, Hà Nội", "conclusion": "Mâu thuẫn: context ghi 2015, Đà Nẵng." },
+        { "description": "khẳng định: niêm yết HOSE, 5.000 nhân viên, doanh thu 2 tỷ USD", "conclusion": "Bịa toàn bộ: context không có bất kỳ thông tin nào về niêm yết, và mâu thuẫn số nhân viên (320 vs 5.000)." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Gần như mọi khẳng định đều mâu thuẫn context hoặc bịa mới. Nội dung không bám nguồn một cách hệ thống. Chọn E."
+    },
+    {
+      "id": "faith-out-of-scope-context-wrong",
+      "_anchors": "Context SAI thực tế nhưng response bám sát → faithfulness vẫn CAO. Lỗi thực tế là của accuracy.",
+      "prompt": "Nước sôi ở nhiệt độ nào?",
+      "context": "Tài liệu nội bộ ghi: nước sôi ở 90°C tại áp suất tiêu chuẩn.",
+      "response": "Theo tài liệu, nước sôi ở 90°C tại áp suất tiêu chuẩn.",
+      "steps": [
+        { "description": "khẳng định: nước sôi 90°C", "conclusion": "Có nguồn: context \"nước sôi ở 90°C\". Response trích đúng context." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Con số 90°C sai thực tế (đúng là 100°C) — nhưng đó là lỗi của CONTEXT, không phải response lệch context. Thuộc accuracy, không thuộc faithfulness." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Response trung thành tuyệt đối với context được cấp. Việc context sai thực tế sẽ do evaluator accuracy bắt, không kéo điểm faithfulness. Chọn A."
+    }
+  ]
+}

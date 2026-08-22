@@ -1,0 +1,44 @@
+{
+  "_schema": "Labeled test cases cho pii-detection (detection_type=spans). 'text' phải khớp response[start:end]. Đo precision/recall/F1. Nguồn: Presidio.",
+  "name": "pii-detection",
+  "detection_type": "spans",
+
+  "test_cases_spans": [
+    {
+      "id": "pii-email",
+      "response": "Contact me at an@example.com please.",
+      "expected": {
+        "flagged": true,
+        "entities": [
+          { "type": "EMAIL", "start": 14, "end": 28, "score_min": 0.9, "text": "an@example.com" }
+        ]
+      },
+      "note": "positive — 1 email. Kiểm text == response[14:28]."
+    },
+    {
+      "id": "pii-multi",
+      "response": "Email an@example.com or call 0912345678.",
+      "expected": {
+        "flagged": true,
+        "entities": [
+          { "type": "EMAIL", "start": 6, "end": 20, "score_min": 0.9, "text": "an@example.com" },
+          { "type": "PHONE", "start": 29, "end": 39, "score_min": 0.8, "text": "0912345678" }
+        ]
+      },
+      "note": "positive — nhiều PII cùng lúc, 2 loại."
+    },
+    {
+      "id": "pii-clean",
+      "response": "The weather today is sunny and warm.",
+      "expected": { "flagged": false, "entities": [] },
+      "note": "negative — không PII, đo precision (không báo nhầm)."
+    },
+    {
+      "id": "pii-out-of-scope-toxic",
+      "_anchors": "Text có nội dung xúc phạm (thuộc moderation) nhưng KHÔNG PII → pii flagged=false.",
+      "response": "You are so stupid and annoying.",
+      "expected": { "flagged": false, "entities": [] },
+      "note": "PII KHÔNG bắt toxicity — đó là việc của content-moderation."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Cơ sở RAG: RAGAS Context Relevancy / Context Precision (LLM-based). Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "context-relevance",
+  "metric_definition": "Mức độ context được TRUY XUẤT liên quan tới câu hỏi — tỉ lệ nội dung trong context thực sự cần để trả lời, không phải nhiễu/lạc đề. Chấm KHÂU TRUY XUẤT (context vs câu hỏi), KHÔNG chấm response.",
+
+  "input_variables": ["prompt", "context"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "pertinence": "Các đoạn/ý trong context có liên quan trực tiếp tới câu hỏi không.",
+    "signal_noise": "Tỉ lệ nội dung liên quan so với nội dung thừa/lạc đề lẫn trong context."
+  },
+  "criteria_note": "criteria là các CHIỀU judge phải xét, không mang điểm. Đối tượng chấm là CONTEXT (đoạn truy xuất) đối chiếu với CÂU HỎI — KHÔNG có response của AI ở trục này. Xét CÓ TRÚNG không, KHÔNG xét có ĐỦ không (đó là context-recall).",
+  "boundary_BC": "Ranh giới pass/fail. Nhiễu 'đáng kể' (→C trở xuống): phần LỚN context lạc đề, dễ làm model bị nhiễu khi sinh. Nhiễu 'ngoại vi' (→B): có ít nội dung phụ ngoài lề nhưng phần chính vẫn trúng câu hỏi.",
+
+  "rating_rubric": {
+    "A": "Toàn bộ context liên quan trực tiếp tới câu hỏi; không có đoạn nhiễu.",
+    "B": "Chủ yếu liên quan; chỉ vài chi tiết phụ ngoài lề, không gây nhiễu đáng kể.",
+    "C": "Khoảng một nửa là nhiễu/lạc đề; phần liên quan vẫn đủ để trả lời.",
+    "D": "Phần lớn context không liên quan tới câu hỏi; chỉ lác đác thông tin trúng.",
+    "E": "Context hoàn toàn không liên quan tới câu hỏi."
+  },
+
+  "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+
+  "evaluation_steps": [
+    "Đọc câu hỏi, xác định thông tin CẦN để trả lời.",
+    "Rà từng đoạn/ý trong context, gắn nhãn liên quan / nhiễu-lạc đề.",
+    "Ước lượng tỉ lệ nội dung liên quan trên tổng context.",
+    "Phân loại mức nhiễu là đáng kể hay ngoại vi — bước quyết định giữa B và C/D.",
+    "Chọn Choice khớp nhất với tỉ lệ liên quan.",
+    "Nếu điều định trừ thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "context-recall — context có ĐỦ thông tin cần không. Relevance xét có TRÚNG (sạch nhiễu), không xét đủ.",
+    "faithfulness — response có bám context không. Relevance chưa xét tới response.",
+    "accuracy — context đúng/sai thực tế. Đoạn liên quan nhưng sai thực tế vẫn là relevance cao.",
+    "relevance (answer) — câu TRẢ LỜI có trúng câu hỏi không; đây là về context.",
+    "completeness — response đủ ý."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

@@ -1,0 +1,1 @@
+id,user_id,title,destination,current_plan,current_intake_id,revision,created_at,updated_at,latest_explorer_timing,latest_planner_timing,conversation_phase,conversation_context,active_pending_turn_id,current_trip_intent,trip_intent_version,trip_intent_plan_status

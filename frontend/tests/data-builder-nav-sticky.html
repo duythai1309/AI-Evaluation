@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="../src/assets/design-system.css" />
+    <style>
+      html, body { height: 100%; }
+      .test-header { height: 96px; }
+      .test-results { height: 620px; }
+    </style>
+  </head>
+  <body>
+    <main class="portal-main">
+      <div class="page-shell wiz-page">
+        <div class="test-header">Các bước của Data Builder</div>
+        <section class="workspace-panel wiz-panel">
+          <div class="test-results">Bảng kết quả dài sau khi chạy lại</div>
+        </section>
+        <div class="wiz-nav">
+          <button class="secondary-button" type="button">← Quay lại</button>
+          <button class="primary-button" type="button">Tiếp: Sinh đáp án →</button>
+        </div>
+      </div>
+    </main>
+    <script>
+      requestAnimationFrame(() => {
+        const viewport = document.querySelector('.portal-main').getBoundingClientRect();
+        const next = document.querySelector('.wiz-nav .primary-button').getBoundingClientRect();
+        const visible = next.top >= viewport.top && next.bottom <= viewport.bottom;
+        document.body.dataset.result = visible ? 'PASS' : 'FAIL';
+        document.body.dataset.measurement = JSON.stringify({
+          viewportBottom: Math.round(viewport.bottom),
+          nextTop: Math.round(next.top),
+          nextBottom: Math.round(next.bottom),
+        });
+      });
+    </script>
+  </body>
+</html>

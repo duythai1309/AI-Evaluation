@@ -1,0 +1,53 @@
+{
+  "_schema": "Heuristic/code evaluator — chấm bằng code, không LLM. Theo phần giao promptfoo deterministic + OpenAI graders. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "_note": "operation là THAM SỐ, cấu hình lúc dùng — không đẻ danh sách trục preset (khác classifier/judge/agentic). Chọn đúng một operation; nhóm similarity cần threshold, nhóm boolean thì không.",
+  "_operations": {
+    "boolean": {
+      "equals": "output khớp chính xác reference",
+      "contains": "output chứa reference (chuỗi con)",
+      "icontains": "như contains, bỏ qua hoa/thường",
+      "starts_with": "output bắt đầu bằng reference",
+      "regex": "output khớp mẫu reference",
+      "is_json": "output là JSON hợp lệ; reference = JSON schema (optional)",
+      "length": "độ dài output trong [min,max] của reference"
+    },
+    "similarity": {
+      "levenshtein": "khoảng cách sửa so reference → score; passed=score>=threshold",
+      "bleu": "trùng n-gram với reference (dịch) → score",
+      "rouge": "trùng n-gram với reference (tóm tắt) → score"
+    },
+    "detection": {
+      "blocklist": "response có chứa mục nào trong danh sách cấm không; reference = list từ cấm. passed=SẠCH (không dính). Dùng cho competitor-mention, brand cấm.",
+      "language_detect": "ngôn ngữ của response có khớp reference (mã ngôn ngữ, vd 'vi'/'en') không. passed=khớp. Dùng cho language-mismatch. Detector nhẹ vi/en/CJK; production nên dùng Lingua/fastText."
+    },
+    "custom": { "custom_code": "hàm khách viết, tự trả passed/score" }
+  },
+
+  "name": "heuristic",
+  "kind": "heuristic",
+  "operation": "<equals | contains | icontains | starts_with | regex | is_json | length | levenshtein | bleu | rouge | blocklist | language_detect | custom_code>",
+
+  "input_variables": ["response"],
+  "case_sensitive": true,
+  "reference": "<đáp án chuẩn / chuỗi tìm / mẫu regex / JSON schema / list từ cấm (blocklist) / mã ngôn ngữ (language_detect) — tuỳ operation; hoặc null nếu không cần>",
+  "threshold": null,
+
+  "out_of_scope": [
+    "Chất lượng chủ quan (đúng/đủ/hay) — thuộc LLM-judge.",
+    "Khớp NGỮ NGHĨA — contains khớp chuỗi, không hiểu ý ('SF' không khớp 'San Francisco'). Cần khớp ý → LLM-judge."
+  ],
+
+  "output_schema": {
+    "_note": "boolean ops: chỉ passed. similarity ops: passed + score + threshold.",
+    "passed": "boolean",
+    "score": "number 0..1 (chỉ similarity ops)",
+    "threshold": "number (chỉ similarity ops)",
+    "operation": "string",
+    "detail": "string"
+  },
+
+  "meta_eval": {
+    "_note": "Hàm xác định → chỉ cần unit test (input,reference,expected_passed) trong reference.json. Không precision/recall/agreement.",
+    "method": "unit_test"
+  }
+}

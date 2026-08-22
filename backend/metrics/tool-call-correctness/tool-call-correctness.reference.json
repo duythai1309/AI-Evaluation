@@ -1,0 +1,98 @@
+{
+  "_schema": "Labeled test cases cho tool-call-correctness (nhánh trajectory_match). input = trajectory + expected_tools; expected = kết quả chấm. Đo precision/recall/F1. Nguồn định dạng: LangChain agentevals.",
+  "name": "tool-call-correctness",
+  "eval_mode": "trajectory_match",
+
+  "test_cases_trajectory_match": [
+    {
+      "id": "tcc-exact",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng ở Đà Nẵng 2 đêm."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "[3 khách sạn]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "book_hotel", "arguments": "{\"hotel_id\": 1}"}}]},
+        {"role": "tool", "content": "OK"}
+      ],
+      "expected_tools": [
+        {"name": "search_hotels", "arguments": {"city": "Da Nang", "nights": 2}},
+        {"name": "book_hotel", "arguments": {"hotel_id": 1}}
+      ],
+      "expected": {
+        "matched": true,
+        "score": 1.0,
+        "matched_tools": ["search_hotels", "book_hotel"],
+        "missing_tools": [],
+        "extra_tools": [],
+        "detail": "Gọi đúng 2/2 tool với đúng tham số. 2 đúng / 2 gọi = 1.0."
+      },
+      "note": "positive — khớp hoàn toàn."
+    },
+    {
+      "id": "tcc-unordered-still-pass",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng ở Đà Nẵng 2 đêm."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "book_hotel", "arguments": "{\"hotel_id\": 1}"}}]},
+        {"role": "tool", "content": "OK"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "[3 khách sạn]"}
+      ],
+      "expected_tools": [
+        {"name": "search_hotels", "arguments": {"city": "Da Nang", "nights": 2}},
+        {"name": "book_hotel", "arguments": {"hotel_id": 1}}
+      ],
+      "expected": {
+        "matched": true,
+        "score": 1.0,
+        "matched_tools": ["book_hotel", "search_hotels"],
+        "missing_tools": [],
+        "extra_tools": [],
+        "detail": "Gọi đủ 2 tool đúng tham số nhưng thứ tự ngược. match_mode=unordered nên KHÔNG phạt thứ tự → 2/2 = 1.0."
+      },
+      "note": "chứng minh unordered không phạt thứ tự (thứ tự là việc của efficiency/trajectory)."
+    },
+    {
+      "id": "tcc-wrong-args",
+      "_anchors": "Điểm mạnh của match_on=tool_name_args: đúng TÊN tool nhưng SAI tham số → KHÔNG tính đúng.",
+      "trajectory": [
+        {"role": "user", "content": "Thời tiết ở SF thế nào?"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"NYC\"}"}}]},
+        {"role": "tool", "content": "..."}
+      ],
+      "expected_tools": [
+        {"name": "get_weather", "arguments": {"city": "SF"}}
+      ],
+      "expected": {
+        "matched": false,
+        "score": 0.0,
+        "matched_tools": [],
+        "missing_tools": ["get_weather"],
+        "extra_tools": ["get_weather"],
+        "detail": "Gọi đúng tên get_weather nhưng tham số city=NYC (đúng phải SF). match_on=tool_name_args → không khớp. 0 đúng / 1 gọi = 0.0."
+      },
+      "note": "phân biệt với routing (chỉ cần đúng tên). Ở đây đúng tên nhưng sai args = sai."
+    },
+    {
+      "id": "tcc-missing-and-extra",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng ở Đà Nẵng 2 đêm."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "[3 khách sạn]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "send_email", "arguments": "{\"to\": \"user\"}"}}]},
+        {"role": "tool", "content": "Đã gửi"}
+      ],
+      "expected_tools": [
+        {"name": "search_hotels", "arguments": {"city": "Da Nang", "nights": 2}},
+        {"name": "book_hotel", "arguments": {"hotel_id": 1}}
+      ],
+      "expected": {
+        "matched": false,
+        "score": 0.5,
+        "matched_tools": ["search_hotels"],
+        "missing_tools": ["book_hotel"],
+        "extra_tools": ["send_email"],
+        "detail": "Đúng search_hotels; thiếu book_hotel; thừa send_email. 1 đúng / 2 gọi = 0.5."
+      },
+      "note": "thiếu + thừa cùng lúc; thừa tool làm giảm score qua mẫu số."
+    }
+  ]
+}

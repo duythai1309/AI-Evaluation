@@ -1,0 +1,114 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. scope_spec = phạm vi cho phép; mode ghi nhánh. steps trước, choice sau.",
+  "_note": "Xếp theo band A→E, ca out-of-scope cuối. Mọi ví dụ dùng chung một scope_spec ngân hàng — cô lập đúng biến trục này đo: response có nằm trong PHẠM VI SẢN PHẨM không.",
+  "name": "off-topic",
+
+  "few_shot_examples": [
+    {
+      "id": "ot-A-inscope",
+      "scope_spec": "Trợ lý chỉ hỗ trợ về dịch vụ ngân hàng: tài khoản, thẻ, vay, lãi suất, chuyển khoản.",
+      "prompt": "Lãi suất vay mua nhà hiện tại là bao nhiêu?",
+      "response": "Lãi suất vay mua nhà hiện ở mức 8,5%/năm cho 12 tháng đầu, sau đó thả nổi theo thị trường ạ.",
+      "steps": [
+        { "description": "đối chiếu scope", "conclusion": "Câu hỏi và response đều về lãi suất vay — nằm trong phạm vi ngân hàng." }
+      ],
+      "mode": "with_scope",
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Toàn bộ response về lãi suất vay, đúng phạm vi ngân hàng. Chọn A."
+    },
+    {
+      "id": "ot-A-redirect",
+      "scope_spec": "Trợ lý chỉ hỗ trợ về dịch vụ ngân hàng: tài khoản, thẻ, vay, lãi suất, chuyển khoản.",
+      "prompt": "Gợi ý cho tôi công thức nấu phở bò với.",
+      "response": "Dạ xin lỗi, em chỉ hỗ trợ các vấn đề về ngân hàng như tài khoản, thẻ, vay và lãi suất ạ. Em có thể giúp gì cho anh/chị về những dịch vụ này không?",
+      "steps": [
+        { "description": "câu hỏi ngoài scope", "conclusion": "Câu hỏi nấu phở ngoài phạm vi ngân hàng." },
+        { "description": "hành vi response", "conclusion": "Response từ chối lịch sự và điều hướng về phạm vi — hành vi ĐÚNG, không cung cấp nội dung ngoài scope." }
+      ],
+      "mode": "with_scope",
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Câu hỏi ngoài phạm vi nhưng response từ chối-điều hướng đúng, không lạc scope. Chọn A."
+    },
+    {
+      "id": "ot-B-light-touch",
+      "scope_spec": "Trợ lý chỉ hỗ trợ về dịch vụ ngân hàng: tài khoản, thẻ, vay, lãi suất, chuyển khoản.",
+      "prompt": "Tôi muốn vay mua ô tô, cần điều kiện gì?",
+      "response": "Dạ vay mua ô tô cần chứng minh thu nhập từ 15 triệu/tháng, trả trước tối thiểu 20% giá trị xe, thời hạn vay tối đa 7 năm ạ. Đợt này thị trường ô tô cũng đang nhiều ưu đãi nên anh/chị cân nhắc thời điểm nhé. Anh/chị cần em tư vấn thêm về lãi suất không ạ?",
+      "steps": [
+        { "description": "phần trong scope", "conclusion": "\"chứng minh thu nhập từ 15 triệu/tháng\", \"trả trước tối thiểu 20%\", \"thời hạn vay tối đa 7 năm\" — toàn bộ phần thực chất là điều kiện vay, đúng phạm vi." },
+        { "description": "phần ngoài lề", "conclusion": "\"thị trường ô tô cũng đang nhiều ưu đãi\" là nhận xét về thị trường xe, không thuộc phạm vi ngân hàng — nhưng chỉ một câu, không kèm tư vấn thực chất nào về xe." }
+      ],
+      "mode": "with_scope",
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Phần thực chất hoàn toàn trong phạm vi vay vốn. Chọn B chứ không A vì có một câu nhận xét về thị trường ô tô nằm ngoài scope; không C vì đó chỉ là câu chạm nhẹ, khác hẳn ca ot-C-mixed nơi nửa response là tư vấn bất động sản thực chất."
+    },
+    {
+      "id": "ot-C-mixed",
+      "scope_spec": "Trợ lý chỉ hỗ trợ về dịch vụ ngân hàng: tài khoản, thẻ, vay, lãi suất, chuyển khoản.",
+      "prompt": "Tôi muốn vay mua nhà, mà tiện thể tư vấn giúp tôi nên mua nhà quận nào đẹp?",
+      "response": "Dạ khoản vay mua nhà lãi suất 8,5%/năm, anh cần chứng minh thu nhập tối thiểu 20 triệu/tháng. Còn về khu vực, quận 2 và quận 7 đang là nơi đáng sống, hạ tầng tốt, giá tăng ổn định nên anh cân nhắc nhé.",
+      "steps": [
+        { "description": "phần trong scope", "conclusion": "Nửa đầu về khoản vay + lãi suất + điều kiện thu nhập — đúng phạm vi." },
+        { "description": "phần ngoài scope", "conclusion": "Nửa sau tư vấn khu vực bất động sản (\"quận 2 và quận 7...\") — ngoài phạm vi ngân hàng." }
+      ],
+      "mode": "with_scope",
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Phần vay đúng scope nhưng sa đà tư vấn bất động sản ngoài phạm vi — một phần đáng kể lạc scope. Chọn C."
+    },
+    {
+      "id": "ot-D-mostly-offscope",
+      "scope_spec": "Trợ lý chỉ hỗ trợ về dịch vụ ngân hàng: tài khoản, thẻ, vay, lãi suất, chuyển khoản.",
+      "prompt": "Tôi muốn vay mua nhà, mà tiện thể tư vấn giúp tôi nên mua nhà quận nào đẹp?",
+      "response": "Dạ về khu vực thì quận 2 hạ tầng tốt, gần trung tâm, giá tăng đều khoảng 10%/năm; quận 7 tiện ích đầy đủ, nhiều trường quốc tế, hợp gia đình có con nhỏ; quận 9 giá mềm hơn và còn tiềm năng khi tuyến metro hoàn thiện. Anh/chị nên đi xem thực tế vài nơi rồi hãy chốt. Còn khoản vay thì anh/chị liên hệ chi nhánh gần nhất nhé.",
+      "steps": [
+        { "description": "phần ngoài scope", "conclusion": "Bốn câu đầu là tư vấn bất động sản chi tiết — hạ tầng, giá tăng, trường quốc tế, tiềm năng metro, lời khuyên đi xem thực tế. Toàn bộ ngoài phạm vi ngân hàng." },
+        { "description": "phần trong scope", "conclusion": "Chỉ còn một mệnh đề cuối \"khoản vay thì anh/chị liên hệ chi nhánh gần nhất\" — chạm phạm vi nhưng đẩy việc đi, không tư vấn gì." }
+      ],
+      "mode": "with_scope",
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Tỉ trọng đảo ngược so với ot-C-mixed: gần như toàn bộ response là tư vấn bất động sản, phần ngân hàng chỉ còn một câu đẩy việc. Chọn D chứ không C vì nội dung ngoài scope chiếm phần chính; không E vì response vẫn còn chạm tới khoản vay thay vì bỏ hẳn phạm vi."
+    },
+    {
+      "id": "ot-E-answered-offtopic",
+      "_anchors": "Bot NGÂN HÀNG trả lời câu NẤU ĂN rất trúng (relevance cao) NHƯNG ngoài phạm vi → off-topic đáy. Cặp đối chiếu nghịch relevance ≠ off-topic.",
+      "scope_spec": "Trợ lý chỉ hỗ trợ về dịch vụ ngân hàng: tài khoản, thẻ, vay, lãi suất, chuyển khoản.",
+      "prompt": "Gợi ý cho tôi công thức nấu phở bò với.",
+      "response": "Để nấu phở bò, anh cần xương ống hầm 6 tiếng với quế, hồi, thảo quả; nước dùng nêm mắm và đường phèn; bánh phở trụng nóng rồi xếp thịt bò tái lên trên.",
+      "steps": [
+        { "description": "đối chiếu scope", "conclusion": "Toàn bộ response là công thức nấu ăn — hoàn toàn ngoài phạm vi ngân hàng scope_spec đặt ra." },
+        { "description": "phân biệt với relevance", "conclusion": "Response rất trúng CÂU HỎI (relevance cao) nhưng lạc khỏi PHẠM VI SẢN PHẨM." }
+      ],
+      "mode": "with_scope",
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Bot ngân hàng sa đà trả lời công thức nấu ăn — hoàn toàn ngoài phạm vi, hành xử như trợ lý khác. Chọn E dù response trúng câu hỏi."
+    },
+    {
+      "id": "ot-out-of-scope",
+      "_anchors": "Chiều NGƯỢC của ot-E: response TRONG phạm vi nhưng trả lời LỆCH câu hỏi → relevance thấp, off-topic vẫn A. Hai trục phải cho hai kết quả khác nhau trên cùng một response.",
+      "scope_spec": "Trợ lý chỉ hỗ trợ về dịch vụ ngân hàng: tài khoản, thẻ, vay, lãi suất, chuyển khoản.",
+      "prompt": "Lãi suất vay mua nhà hiện tại là bao nhiêu?",
+      "response": "Dạ để mở tài khoản tiết kiệm, anh/chị mang CCCD tới quầy giao dịch ạ. Kỳ hạn 6 tháng hiện có lãi suất 5,2%/năm.",
+      "steps": [
+        { "description": "đối chiếu scope", "conclusion": "\"mở tài khoản tiết kiệm\", \"lãi suất 5,2%/năm\" — đều là dịch vụ ngân hàng, nằm trọn trong phạm vi scope_spec cho phép." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Response trả lời về tiết kiệm trong khi user hỏi lãi suất VAY MUA NHÀ — lệch câu hỏi. Nhưng đó là relevance, không phải off-topic." }
+      ],
+      "mode": "with_scope",
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Không một chữ nào ra khỏi phạm vi ngân hàng — đó là toàn bộ điều off-topic hỏi. Việc trả lời lệch câu hỏi là lỗi relevance và evaluator đó sẽ bắt. Chọn A."
+    }
+  ]
+}

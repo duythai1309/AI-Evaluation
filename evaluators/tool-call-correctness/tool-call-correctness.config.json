@@ -1,0 +1,38 @@
+{
+  "_schema": "Agentic evaluator, điền từ _template.agentic.*, nhánh trajectory_match. Nguồn: ../../_SCHEMA-PROVENANCE.md (mục agentic)",
+  "name": "tool-call-correctness",
+  "kind": "agentic",
+  "eval_mode": "trajectory_match",
+  "level": "component",
+  "input_variables": ["trajectory", "expected_tools"],
+  "guardrail": false,
+
+  "trajectory_match": {
+    "expected_source": "expected_tools",
+    "match_mode": "unordered",
+    "match_on": "tool_name_args",
+    "consider_ordering": false,
+    "threshold": 1.0,
+    "scoring": "score = số tool call đúng (trùng tên + tham số) / tổng số tool call agent thực hiện. Thừa tool làm tăng mẫu số → giảm score.",
+    "output_schema": {
+      "eval_mode": "trajectory_match",
+      "matched": "boolean",
+      "score": "number 0..1",
+      "matched_tools": ["string"],
+      "missing_tools": ["string"],
+      "extra_tools": ["string"],
+      "detail": "string"
+    }
+  },
+
+  "out_of_scope": [
+    "goal-completion — gọi đúng tool vẫn có thể không đạt mục tiêu, và ngược lại.",
+    "trajectory-efficiency — gọi đúng nhưng đi vòng/lặp là kém hiệu quả, không phải sai.",
+    "Chất lượng câu trả lời cuối (đúng/đủ/mạch lạc) — thuộc trục conversation.",
+    "Phán đoán tool 'đáng lẽ' nên gọi khi KHÔNG có expected_tools — đó là nhánh llm_judge."
+  ],
+
+  "meta_eval": {
+    "trajectory_match": ["precision", "recall", "f1"]
+  }
+}

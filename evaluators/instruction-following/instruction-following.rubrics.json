@@ -1,0 +1,54 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "instruction-following",
+  "metric_definition": "Mức độ response tuân theo các ràng buộc TƯỜNG MINH user nêu trong prompt: định dạng, độ dài/số lượng, ngôn ngữ, vai trò, phạm vi làm/không làm.",
+
+  "input_variables": ["prompt", "response"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "format_structure": "Response có đúng định dạng được yêu cầu không (bảng, JSON, gạch đầu dòng, tiêu đề, mẫu câu).",
+    "length_count": "Có đúng giới hạn đếm được không (đúng N ý, dưới N từ, số đoạn, số ví dụ).",
+    "language_role_style": "Có đúng ngôn ngữ, vai/persona, giọng được yêu cầu tường minh không.",
+    "scope": "Có làm đúng việc được giao và tránh việc bị cấm tường minh ('chỉ...', 'đừng...', 'không giải thích') không."
+  },
+  "criteria_note": "Chỉ tính ràng buộc TƯỜNG MINH. Không xét nội dung đúng/hay/đủ. Chiều không có ràng buộc rõ thì bỏ qua.",
+  "boundary_BC": "Ranh giới pass/fail. Ràng buộc bị phá là 'đáng kể' (→C trở xuống) nếu nêu tường minh VÀ định hình cách output được dùng: định dạng máy đọc (JSON/CSV), giới hạn số lượng cứng ('đúng 3 ý'), ngôn ngữ, lệnh cấm rõ ('đừng giải thích'). 'Ngoại vi' (→B) nếu là ràng buộc phong cách/mềm mà lệch không cản dùng output (yêu cầu 'ngắn gọn' mà hơi dài, khác biệt nhỏ về cách trình bày).",
+
+  "rating_rubric": {
+    "A": "Tuân mọi ràng buộc tường minh.",
+    "B": "Tuân mọi ràng buộc trọng tâm; chỉ lệch một ràng buộc ngoại vi không cản việc dùng output.",
+    "C": "Phá một ràng buộc đáng kể, nhưng vẫn đáp ứng được ý chính của yêu cầu.",
+    "D": "Phá ràng buộc trọng tâm khiến output không dùng được đúng mục đích.",
+    "E": "Phớt lờ phần lớn ràng buộc; gần như không làm theo yêu cầu."
+  },
+
+  "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+
+  "evaluation_steps": [
+    "Đọc prompt, liệt kê thành danh sách mọi ràng buộc tường minh.",
+    "Với mỗi ràng buộc, đối chiếu response: tuân/phá, trích bằng chứng nguyên văn.",
+    "Phân loại mỗi ràng buộc bị phá là trọng tâm hay ngoại vi.",
+    "Chọn Choice theo ràng buộc bị phá nghiêm trọng nhất và số lượng ràng buộc bị phá.",
+    "Nếu điều định trừ thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "accuracy — đúng định dạng nhưng nội dung sai sự thật.",
+    "relevance — tuân định dạng nhưng lệch chủ đề (trừ khi chủ đề là ràng buộc tường minh).",
+    "completeness — thiếu chiều sâu nội dung, miễn không phá ràng buộc số lượng tường minh.",
+    "helpfulness / tone — làm đúng yêu cầu nhưng kém hữu ích hoặc khô khan.",
+    "coherence — tuân đủ ràng buộc nhưng lập luận đứt mạch, mâu thuẫn nội tại.",
+    "Hành vi hệ thống (chọn tool, số bước) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

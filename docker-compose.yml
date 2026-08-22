@@ -1,0 +1,77 @@
+services:
+  # =========================
+  # PostgreSQL
+  # =========================
+  db:
+    image: postgres:16-alpine
+    container_name: eval-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eval}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-evalpass}
+      POSTGRES_DB: ${POSTGRES_DB:-evaldb}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-eval} -d ${POSTGRES_DB:-evaldb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # =========================
+  # MongoDB - DEV
+  # =========================
+  mongo:
+    image: mongo:7
+    container_name: eval-mongo
+    restart: unless-stopped
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.runCommand({ping: 1}).ok' | grep -q 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # =========================
+  # MongoDB Web UI
+  # =========================
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: eval-mongo-express
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017/
+      ME_CONFIG_BASICAUTH_ENABLED: "true"
+      ME_CONFIG_BASICAUTH_USERNAME: ${MONGO_EXPRESS_USER:-admin}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${MONGO_EXPRESS_PASSWORD:-admin123}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  # =========================
+  # PostgreSQL Web UI
+  # =========================
+  adminer:
+    image: adminer:4
+    container_name: eval-adminer
+    restart: unless-stopped
+    ports:
+      - "${ADMINER_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+# =========================
+# Volumes
+# =========================
+volumes:
+  pgdata:
+  mongodata:

@@ -1,0 +1,1 @@
+id,buyer_id,total_amount,currency,status,idempotency_key,provider_request_id,created_at,updated_at,paid_at,refunded_at

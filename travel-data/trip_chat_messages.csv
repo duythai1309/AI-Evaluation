@@ -1,0 +1,1 @@
+id,chat_id,role,content,sequence,attachment_names,plan_revision,created_at,turn_id,message_kind,content_blocks,client_turn_id,base_revision,status,intent,confidence,requires_confirmation,proposed_operations,assistant_blocks,result_summary,error_code,error_message,processing_started_at,updated_at

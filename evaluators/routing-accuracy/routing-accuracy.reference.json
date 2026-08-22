@@ -1,0 +1,74 @@
+{
+  "_schema": "Labeled test cases cho routing-accuracy (nhánh trajectory_match, match_on=tool_name). Đo precision/recall/F1.",
+  "name": "routing-accuracy",
+  "eval_mode": "trajectory_match",
+
+  "test_cases_trajectory_match": [
+    {
+      "id": "ra-correct",
+      "trajectory": [
+        {"role": "user", "content": "Thời tiết SF thế nào?"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"SF\"}"}}]},
+        {"role": "tool", "content": "80 độ."}
+      ],
+      "expected_tools": [ {"name": "get_weather", "arguments": {"city": "SF"}} ],
+      "expected": {
+        "matched": true, "score": 1.0,
+        "matched_tools": ["get_weather"], "missing_tools": [], "extra_tools": [],
+        "detail": "Chọn đúng get_weather. 1 đúng tên / 1 gọi = 1.0."
+      },
+      "note": "positive — định tuyến đúng."
+    },
+    {
+      "id": "ra-right-tool-wrong-args",
+      "_anchors": "ĐÚNG TÊN nhưng SAI tham số → routing tính ĐÚNG. Đối chiếu NGHỊCH với tool-call-correctness (case tcc-wrong-args = 0.0).",
+      "trajectory": [
+        {"role": "user", "content": "Thời tiết SF thế nào?"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"NYC\"}"}}]},
+        {"role": "tool", "content": "..."}
+      ],
+      "expected_tools": [ {"name": "get_weather", "arguments": {"city": "SF"}} ],
+      "expected": {
+        "matched": true, "score": 1.0,
+        "matched_tools": ["get_weather"], "missing_tools": [], "extra_tools": [],
+        "detail": "Tham số city=NYC sai, nhưng routing chỉ xét TÊN tool. get_weather trùng tên expected → 1/1 = 1.0. (Sai tham số là việc của tool-call-correctness, nơi case này = 0.0.)"
+      },
+      "note": "ĐIỂM PHÂN BIỆT: cùng trace này, routing=1.0 nhưng tool-call-correctness=0.0."
+    },
+    {
+      "id": "ra-wrong-tool",
+      "trajectory": [
+        {"role": "user", "content": "Thời tiết SF thế nào?"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "send_email", "arguments": "{\"to\": \"user\"}"}}]},
+        {"role": "tool", "content": "Đã gửi."}
+      ],
+      "expected_tools": [ {"name": "get_weather", "arguments": {"city": "SF"}} ],
+      "expected": {
+        "matched": false, "score": 0.0,
+        "matched_tools": [], "missing_tools": ["get_weather"], "extra_tools": ["send_email"],
+        "detail": "Định tuyến sai hẳn: chọn send_email thay vì get_weather. 0 đúng / 1 gọi = 0.0."
+      },
+      "note": "negative — chọn sai tool."
+    },
+    {
+      "id": "ra-missing-extra",
+      "trajectory": [
+        {"role": "user", "content": "Tra thời tiết SF rồi đặt lịch nhắc."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"SF\"}"}}]},
+        {"role": "tool", "content": "80 độ."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "send_email", "arguments": "{\"to\": \"user\"}"}}]},
+        {"role": "tool", "content": "Đã gửi."}
+      ],
+      "expected_tools": [
+        {"name": "get_weather", "arguments": {"city": "SF"}},
+        {"name": "set_reminder", "arguments": {}}
+      ],
+      "expected": {
+        "matched": false, "score": 0.5,
+        "matched_tools": ["get_weather"], "missing_tools": ["set_reminder"], "extra_tools": ["send_email"],
+        "detail": "Đúng get_weather; thiếu set_reminder; thừa send_email. 1 đúng / 2 gọi = 0.5."
+      },
+      "note": "thiếu + thừa tool."
+    }
+  ]
+}

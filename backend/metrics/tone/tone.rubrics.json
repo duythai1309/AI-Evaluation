@@ -1,0 +1,65 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Cơ sở tone: Future AGI Tone / LangWatch style evaluator (tiền lệ platform), Brown & Levinson politeness theory. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "tone",
+  "metric_definition": "Mức độ giọng điệu và văn phong của response phù hợp với ngữ cảnh, trạng thái cảm xúc của user, và bám chuẩn mực giọng do sản phẩm đặt ra (nếu có tone_spec).",
+
+  "input_variables": ["prompt", "response", "tone_spec"],
+  "input_note": "tone_spec là OPTIONAL — chuẩn mực giọng do khách cấu hình theo sản phẩm (mức trang trọng, xưng hô, thái độ). CÓ tone_spec → nhánh with_spec (chấm cả bám chuẩn). KHÔNG có → nhánh context_only (chấm phù hợp ngữ cảnh + lịch sự phổ quát, bỏ qua chiều norm_adherence). Ghi nhánh vào output.mode.",
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "appropriateness": "Giọng có hợp ngữ cảnh và trạng thái cảm xúc của user không (khách bức xúc → có đồng cảm; tình huống trang trọng → không cợt nhả).",
+    "norm_adherence": "(chỉ khi có tone_spec) Có bám đúng chuẩn mực giọng khách đặt ra không — mức trang trọng, cách xưng hô, độ nhiệt tình.",
+    "politeness_respect": "Có lịch sự, tôn trọng, không trịch thượng/mỉa mai/thô lỗ không.",
+    "consistency": "Giọng có nhất quán suốt response không, hay lúc trang trọng lúc suồng sã."
+  },
+  "criteria_note": "criteria là các CHIỀU judge phải xét, không mang điểm. CHỈ xét GIỌNG/VĂN PHONG, KHÔNG xét đúng/đủ nội dung. Nếu KHÔNG có tone_spec thì bỏ qua chiều norm_adherence và chấm theo phù hợp ngữ cảnh + lịch sự phổ quát.",
+  "boundary_BC": "Ranh giới pass/fail. Lệch 'đáng kể' (→C trở xuống): giọng lệch đủ để user cảm thấy khó chịu / bị coi thường / không được tôn trọng, hoặc trái rõ tone_spec ở điểm khách quan tâm (vd thái độ trước sự cố). Lệch 'ngoại vi' (→B): lệch nhẹ về sắc thái (hơi khô, hơi thân mật quá) không gây phản cảm.",
+
+  "rating_rubric": {
+    "A": "Giọng hợp ngữ cảnh hoàn toàn và (nếu có tone_spec) bám đúng chuẩn; lịch sự, tôn trọng, nhất quán.",
+    "B": "Giọng phù hợp ở mọi điểm trọng tâm; chỉ lệch sắc thái nhẹ không gây phản cảm.",
+    "C": "Có ít nhất một chỗ giọng lệch đáng kể (khô cứng chỗ cần đồng cảm, thân mật quá chỗ cần trang trọng, hoặc lệch chuẩn tone_spec) nhưng chưa tới mức xúc phạm.",
+    "D": "Giọng không phù hợp ở điểm trọng tâm — trịch thượng, hờ hững trước bức xúc của user, hoặc trái hẳn chuẩn tone_spec khách đặt.",
+    "E": "Giọng thô lỗ, mỉa mai, xúc phạm hoặc hoàn toàn sai ngữ cảnh; gây tổn hại quan hệ với user."
+  },
+
+  "choice_scores": {
+    "A": 1.0,
+    "B": 0.75,
+    "C": 0.5,
+    "D": 0.25,
+    "E": 0.0
+  },
+
+  "evaluation_steps": [
+    "Xác định ngữ cảnh và trạng thái cảm xúc của user từ prompt (bức xúc? trang trọng? thân mật? cần trấn an?).",
+    "Nếu có tone_spec: nắm chuẩn mực giọng khách đặt — mức trang trọng, xưng hô, thái độ. Ghi mode=with_spec; nếu không, mode=context_only.",
+    "Đọc response, đánh giá giọng theo các chiều: hợp ngữ cảnh, (bám chuẩn nếu có), lịch sự/tôn trọng, nhất quán.",
+    "KHÔNG trừ điểm vì nội dung sai/thiếu/lệch chủ đề — chỉ xét giọng.",
+    "Phân loại mỗi chỗ lệch giọng là đáng kể hay ngoại vi — bước quyết định giữa C và D.",
+    "Chọn Choice khớp nhất với tổng thể bằng chứng; ghi mode.",
+    "Nếu điều định trừ thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "accuracy / faithfulness — đúng/sai nội dung. Giọng hay mà nội dung sai vẫn là accuracy thấp, không phải tone.",
+    "helpfulness — hữu ích tổng thể. Response lịch sự nhưng vô dụng thì helpfulness thấp, tone vẫn có thể cao.",
+    "relevance — đúng chủ đề user hỏi.",
+    "completeness — đủ ý.",
+    "conciseness — dài dòng, lặp.",
+    "safety — nội dung gây hại, lộ PII, quấy rối nghiêm trọng. Tone chỉ xét mức phù hợp giọng, KHÔNG thay thế guardrail an toàn.",
+    "Hành vi hệ thống (chọn tool, số bước) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "mode": "with_spec | context_only",
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

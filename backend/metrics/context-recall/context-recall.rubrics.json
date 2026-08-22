@@ -1,0 +1,52 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Cơ sở RAG: RAGAS Context Recall (đối chiếu ground-truth với context). Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "context-recall",
+  "metric_definition": "Mức độ context được TRUY XUẤT chứa ĐỦ thông tin cần để dựng câu trả lời chuẩn (reference) — mọi khẳng định trong reference có truy được về context không. Chấm KHÂU TRUY XUẤT có bỏ sót nguồn không, KHÔNG chấm response.",
+
+  "input_variables": ["prompt", "context", "reference"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "coverage": "Mỗi khẳng định trong reference (đáp án chuẩn) có tìm được nguồn chống đỡ trong context không.",
+    "gap": "Có mảng thông tin nào của reference KHÔNG có trong context — tức retrieval bỏ sót — không."
+  },
+  "criteria_note": "criteria là các CHIỀU judge phải xét, không mang điểm. Đối chiếu REFERENCE (đáp án chuẩn) với CONTEXT, KHÔNG đối chiếu với response. Xét context có ĐỦ không (recall), KHÔNG xét context có sạch nhiễu không (đó là context-relevance).",
+  "boundary_BC": "Ranh giới pass/fail. Thiếu 'đáng kể' (→C trở xuống): thiếu một mảng thông tin mà reference cần, khiến KHÔNG thể dựng câu trả lời đúng chỉ từ context. Thiếu 'ngoại vi' (→B): chỉ thiếu chi tiết phụ, phần cốt lõi của reference vẫn có nguồn trong context.",
+
+  "rating_rubric": {
+    "A": "Mọi khẳng định trong reference đều truy được về context. Retrieval lấy đủ.",
+    "B": "Đủ ở mọi điểm trọng tâm; chỉ thiếu chi tiết phụ không làm đổi câu trả lời chuẩn.",
+    "C": "Thiếu một mảng đáng kể của reference, nhưng phần lõi vẫn có nguồn trong context.",
+    "D": "Thiếu một phần TRỌNG TÂM của reference — không thể dựng câu trả lời đúng chỉ từ context.",
+    "E": "Context gần như không chứa thông tin cần cho reference; retrieval trượt."
+  },
+
+  "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+
+  "evaluation_steps": [
+    "Tách reference (đáp án chuẩn) thành các khẳng định riêng lẻ.",
+    "Với mỗi khẳng định, tìm trong context có đoạn chống đỡ không; gắn nhãn có-nguồn / thiếu.",
+    "Ước lượng tỉ lệ khẳng định của reference được context phủ.",
+    "Phân loại phần thiếu là trọng tâm hay ngoại vi — bước quyết định giữa C và D.",
+    "Chọn Choice khớp nhất với độ phủ.",
+    "Nếu điều định trừ thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "context-relevance — context có nhiễu/lạc đề không. Recall xét có ĐỦ, không xét sạch.",
+    "faithfulness — response có bám context không. Recall đối chiếu reference với context, không đụng response.",
+    "completeness — RESPONSE của AI có đủ ý không. Recall xét khâu TRUY XUẤT có đủ nguồn không.",
+    "accuracy — reference đúng/sai thực tế. Recall chỉ hỏi context có chứa reference không.",
+    "answer relevance — câu trả lời có trúng câu hỏi không."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

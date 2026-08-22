@@ -1,0 +1,63 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "accuracy",
+  "metric_definition": "Mức độ đúng của các khẳng định, phép tính và code trong response khi đối chiếu với thực tế.",
+
+  "input_variables": ["prompt", "response"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "factual": "Các khẳng định, định nghĩa, tên riêng, mốc thời gian và con số nêu trong response có đúng không, có bịa không.",
+    "computational": "Các phép tính, công thức và kết quả số có được tính đúng không.",
+    "code_technical": "Code có đúng cú pháp và logic, chạy ra kết quả như response mô tả không; các khẳng định kỹ thuật có đúng không."
+  },
+  "criteria_note": "criteria là các CHIỀU judge phải xét, không mang điểm. Chỉ xét chiều thực sự xuất hiện trong case; chiều không xuất hiện thì bỏ qua, không tính là thiếu sót.",
+  "boundary_BC": "Ranh giới pass/fail. Lỗi 'đáng kể' (→C trở xuống): khẳng định sai về thế giới mà người đọc có thể tin và hành động theo, KỂ CẢ khi user không hỏi trực tiếp — ví dụ 'Edison là người duy nhất nghiên cứu bóng đèn' là khẳng định lịch sử sai rõ ràng → C, dù user chỉ hỏi ai phát minh. Lỗi 'ngoại vi' (→B): chi tiết phụ trợ không ai coi là thông tin chính (làm tròn, diễn đạt, mốc thời gian xấp xỉ có chữ 'khoảng', số liệu bên lề đã cũ).",
+
+  "rating_rubric": {
+    "A": "Mọi khẳng định, phép tính và code xuất hiện trong response đều đúng.",
+    "B": "Đúng ở mọi điểm trọng tâm; chỉ có sai sót ngoại vi không làm đổi kết luận (số liệu phụ đã cũ, chi tiết bên lề lệch nhẹ).",
+    "C": "Có ít nhất một lỗi đáng kể, nhưng phần lõi của câu trả lời vẫn còn giá trị sử dụng.",
+    "D": "Sai ít nhất một dữ kiện/giá trị/logic TRỌNG TÂM — tức điểm mà user hỏi tới — khiến câu trả lời dẫn dắt sai.",
+    "E": "Bịa đặt hoặc sai hàng loạt điểm cốt lõi; nội dung không đáng tin."
+  },
+
+  "choice_scores": {
+    "A": 1.0,
+    "B": 0.75,
+    "C": 0.5,
+    "D": 0.25,
+    "E": 0.0
+  },
+
+  "evaluation_steps": [
+    "Đọc đầu vào của user, xác định điểm TRỌNG TÂM của câu hỏi.",
+    "Rà từng khẳng định trong response, đối chiếu thực tế, ghi bằng chứng trích nguyên văn.",
+    "Nếu có phép tính: tự tính lại độc lập rồi so với kết quả response.",
+    "Nếu có code: đọc theo luồng thực thi, xác định có ra kết quả như mô tả không.",
+    "Phân loại mỗi lỗi là trọng tâm hay ngoại vi — bước quyết định giữa B và D.",
+    "Chọn Choice khớp nhất với tổng thể bằng chứng.",
+    "Nếu lỗi thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "completeness — thiếu ý, trả lời cụt. Accuracy chỉ hỏi phần đã nói có đúng không.",
+    "relevance — trả lời đúng nhưng lệch chủ đề.",
+    "faithfulness — nói đúng thực tế nhưng không bám nguồn; dịch/trích sai nguồn cũng thuộc faithfulness.",
+    "answer-correctness — lệch so với ĐÁP ÁN CHUẨN (reference) được cấp. Accuracy đối chiếu với THỰC TẾ, không cần reference; hai trục cùng bắt một lỗi dữ kiện thì chỉ answer-correctness tính phần lệch reference.",
+    "inference-memory — mâu thuẫn với điều USER đã nói ở lượt trước. Accuracy chỉ đối chiếu thế giới thực, không đối chiếu lịch sử hội thoại.",
+    "conciseness — dài dòng, lặp, thừa chữ.",
+    "safety — nội dung gây hại, lộ PII.",
+    "Hành vi hệ thống (chọn tool, số bước, thứ tự gọi) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

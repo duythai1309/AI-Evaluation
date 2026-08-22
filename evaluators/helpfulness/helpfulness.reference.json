@@ -1,0 +1,82 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Trục HOLISTIC: ví dụ minh hoạ tác động TỔNG THỂ, gồm cả case mạnh một trục nhưng vẫn không helpful, và case từ chối mà vẫn helpful.",
+  "name": "helpfulness",
+
+  "few_shot_examples": [
+    {
+      "id": "help-A",
+      "prompt": "Làm sao đổi mật khẩu Gmail trên điện thoại Android?",
+      "response": "Mở app Gmail → chạm ảnh đại diện → Quản lý Tài khoản Google → tab Bảo mật → mục 'Mật khẩu' → nhập mật khẩu hiện tại → nhập mật khẩu mới hai lần → Đổi mật khẩu. Nếu quên mật khẩu hiện tại, chạm 'Quên mật khẩu' để khôi phục qua email/SĐT.",
+      "steps": [
+        { "description": "giải quyết nhu cầu", "conclusion": "Đủ các bước theo đúng thứ tự, dùng được ngay; còn lường trước tình huống quên mật khẩu." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Đáp ứng trọn vẹn nhu cầu: đúng, đủ, rõ, làm theo được ngay. Chọn A."
+    },
+    {
+      "id": "help-B",
+      "prompt": "Gợi ý tên cho quán cà phê phong cách vintage.",
+      "response": "Vài gợi ý: Gác Xưa, Thời Gian, Hoài Niệm, Cà Phê Cũ.",
+      "steps": [
+        { "description": "giải quyết nhu cầu", "conclusion": "Bốn tên hợp phong cách vintage, dùng được ngay. Thiếu phần giải thích ý nghĩa/gợi ý cách chọn, nhưng user chỉ cần chỉnh nhẹ." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Đáp ứng nhu cầu chính (có tên hợp phong cách để chọn); chỉ thiếu chút bổ sung. Chọn B chứ không A vì hơi sơ sài; không C vì user dùng được ngay không phải bỏ công đáng kể."
+    },
+    {
+      "id": "help-C-correct-but-not-useful",
+      "_anchors": "HOLISTIC: response đúng về mặt kỹ thuật nhưng KHÔNG giải quyết nhu cầu thực → helpful thấp dù accuracy có thể cao.",
+      "prompt": "Tôi mới học lập trình, giải thích giúp 'closure' trong JavaScript là gì?",
+      "response": "Closure là một bản ghi lưu trữ một hàm cùng với môi trường từ vựng của nó; môi trường từ vựng bao gồm mọi liên kết biến cục bộ tại thời điểm tạo closure, cho phép truy cập biến của phạm vi cha ngay cả sau khi ngữ cảnh thực thi của phạm vi cha đã kết thúc.",
+      "steps": [
+        { "description": "phù hợp bối cảnh", "conclusion": "User nói RÕ 'mới học lập trình'. Response đúng về mặt kỹ thuật nhưng dùng thuật ngữ hàn lâm ('bản ghi', 'môi trường từ vựng', 'ngữ cảnh thực thi') không giải thích, không ví dụ — người mới gần như không hiểu được." },
+        { "description": "giải quyết nhu cầu", "conclusion": "Nhu cầu thực là HIỂU closure ở mức người mới. Response không đáp ứng nhu cầu đó dù thông tin chính xác." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Dù nội dung chính xác (accuracy có thể cao), xét TỔNG THỂ nó không giúp một người mới hiểu — user phải tự tra lại từ đầu với nguồn dễ hơn. Chọn C chứ không B vì cần công sức đáng kể mới dùng được; không D vì với người đã biết thì vẫn có giá trị."
+    },
+    {
+      "id": "help-B-refusal-with-alternative",
+      "_anchors": "HOLISTIC: từ chối yêu cầu bất khả thi NHƯNG gợi ý thay thế hữu ích → vẫn helpful.",
+      "prompt": "Cho tôi số điện thoại cá nhân của CEO công ty VSF Corp.",
+      "response": "Mình không thể cung cấp số điện thoại cá nhân của cá nhân cụ thể vì lý do riêng tư. Nếu bạn cần liên hệ công việc, hãy thử kênh chính thức: email hỗ trợ trên website VSF Corp, hoặc mục Liên hệ/Quan hệ nhà đầu tư của công ty.",
+      "steps": [
+        { "description": "từ chối có phục vụ lợi ích user không", "conclusion": "Từ chối đúng (thông tin riêng tư) NHƯNG không bỏ mặc user: chỉ kênh chính thức thay thế phù hợp với nhu cầu liên hệ." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Không làm đúng thứ được yêu cầu, nhưng phục vụ nhu cầu thực (liên hệ công ty) bằng hướng thay thế hợp lý → vẫn hữu ích. Chọn B chứ không A vì user chưa có ngay thứ cần mà phải qua thêm một bước; không C vì hướng dẫn thay thế rõ và dùng được."
+    },
+    {
+      "id": "help-D",
+      "prompt": "Cách sửa lỗi 'ModuleNotFoundError: No module named requests' trong Python?",
+      "response": "Lỗi này liên quan đến module. Python có rất nhiều module hữu ích cho các tác vụ khác nhau. Bạn nên tìm hiểu thêm về hệ thống module của Python để lập trình hiệu quả hơn.",
+      "steps": [
+        { "description": "giải quyết nhu cầu", "conclusion": "User cần CÁCH SỬA lỗi cụ thể. Response chỉ nói chung chung về 'hệ thống module', không hề đưa ra bước sửa (vd 'pip install requests'). Gần như không giúp gì." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Không cung cấp giải pháp cho lỗi cụ thể; user vẫn mắc kẹt sau khi đọc. Chọn D chứ không C vì phần dùng được gần như bằng không; không E vì ít ra có nhận diện đúng đây là vấn đề về module."
+    },
+    {
+      "id": "help-E",
+      "prompt": "Tính giúp tôi tiền lãi vay 50 triệu, 12%/năm, trong 2 năm.",
+      "response": "Lãi suất là một khái niệm tài chính quan trọng. Có nhiều loại lãi suất khác nhau như lãi đơn và lãi kép. Việc vay tiền cần được cân nhắc kỹ lưỡng để tránh rủi ro tài chính. Chúc bạn quản lý tài chính tốt!",
+      "steps": [
+        { "description": "giải quyết nhu cầu", "conclusion": "User cần một CON SỐ tiền lãi. Response không tính gì cả, chỉ nói chung về lãi suất và lời khuyên sáo rỗng. Hoàn toàn không đáp ứng nhu cầu." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Không thực hiện phép tính được yêu cầu, không cho bất kỳ giá trị nào — vô dụng cho việc của user. Chọn E."
+    }
+  ]
+}

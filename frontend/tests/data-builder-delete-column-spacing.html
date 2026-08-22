@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="../src/assets/design-system.css" />
+    <style>
+      body { padding: 24px; }
+      .wiz-table-wrap { width: 720px; max-height: 180px; }
+    </style>
+  </head>
+  <body>
+    <div class="wiz-table-wrap">
+      <table class="wiz-table kiln-table">
+        <thead>
+          <tr>
+            <th style="width: 44px">#</th>
+            <th>Đầu vào</th>
+            <th>Đáp án chuẩn</th>
+            <th style="width: 132px">Trạng thái</th>
+            <th style="width: 34px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="kiln-group"><td colspan="5">Thủ tục hành chính</td></tr>
+          <tr class="kiln-row">
+            <td>1</td>
+            <td><div class="kiln-cell">Người dân cần chuẩn bị giấy tờ gì?</div></td>
+            <td><div class="kiln-cell">Hộ chiếu hoặc thẻ căn cước công dân.</div></td>
+            <td><span class="kiln-status is-unsaved">Chưa lưu</span></td>
+            <td><button aria-label="Xoá mục này" class="icon-button" type="button">×</button></td>
+          </tr>
+          <tr class="kiln-row"><td>2</td><td>Đầu vào 2</td><td>Đáp án 2</td><td><span class="kiln-status is-unsaved">Chưa lưu</span></td><td><button aria-label="Xoá mục 2" class="icon-button" type="button">×</button></td></tr>
+          <tr class="kiln-row"><td>3</td><td>Đầu vào 3</td><td>Đáp án 3</td><td><span class="kiln-status is-unsaved">Chưa lưu</span></td><td><button aria-label="Xoá mục 3" class="icon-button" type="button">×</button></td></tr>
+          <tr class="kiln-row"><td>4</td><td>Đầu vào 4</td><td>Đáp án 4</td><td><span class="kiln-status is-unsaved">Chưa lưu</span></td><td><button aria-label="Xoá mục 4" class="icon-button" type="button">×</button></td></tr>
+          <tr class="kiln-row"><td>5</td><td>Đầu vào 5</td><td>Đáp án 5</td><td><span class="kiln-status is-unsaved">Chưa lưu</span></td><td><button aria-label="Xoá mục 5" class="icon-button" type="button">×</button></td></tr>
+          <tr class="kiln-row"><td>6</td><td>Đầu vào 6</td><td>Đáp án 6</td><td><span class="kiln-status is-unsaved">Chưa lưu</span></td><td><button aria-label="Xoá mục 6" class="icon-button" type="button">×</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <script>
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const wrap = document.querySelector('.wiz-table-wrap');
+        const table = document.querySelector('.kiln-table');
+        const status = document.querySelector('tbody .kiln-row td:nth-child(4)');
+        const remove = document.querySelector('[aria-label="Xoá mục này"]');
+        const noHorizontalOverflow = wrap.scrollWidth <= wrap.clientWidth;
+        const gap = remove.getBoundingClientRect().left - status.getBoundingClientRect().right;
+        const closeToStatus = gap <= 2;
+        const alwaysVisible = getComputedStyle(remove).display !== 'none';
+        const hitTarget = remove.offsetWidth >= 28 && remove.offsetHeight >= 28;
+        document.body.dataset.result = noHorizontalOverflow && closeToStatus && alwaysVisible && hitTarget
+          ? 'PASS'
+          : 'FAIL';
+        document.body.dataset.measurement = JSON.stringify({
+          clientWidth: wrap.clientWidth,
+          scrollWidth: wrap.scrollWidth,
+          tableWidth: Math.round(table.getBoundingClientRect().width),
+          tableMinWidth: getComputedStyle(table).minWidth,
+          gap: Math.round(gap),
+          button: `${remove.offsetWidth}x${remove.offsetHeight}`,
+        });
+      }));
+    </script>
+  </body>
+</html>

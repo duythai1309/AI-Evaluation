@@ -1,0 +1,139 @@
+﻿id,question,output,key_points,reference_answer,topic,difficulty,type,must_pass
+acc-001,Cho tôi địa chỉ của Pizza 4P’s Bao Khanh.,,"Pizza 4P’s Bao Khanh
+
+11B P. Báo Khánh, Alley, Hoàn Kiếm, Hà Nội 100000, Vietnam","Pizza 4P’s Bao Khanh ở 11B P. Báo Khánh, Alley, Hoàn Kiếm, Hà Nội 100000, Vietnam.",am thuc nha hang,easy,single_hop,true
+acc-002,Cho tôi địa chỉ của Hong Hoai's Restaurant.,,"Hong Hoai's Restaurant
+
+P. Bát Đàn/20 P. Hàng Bồ, Phuờng, Hoàn Kiếm, Hà Nội 100000, Vietnam","Hong Hoai's Restaurant ở P. Bát Đàn/20 P. Hàng Bồ, Phuờng, Hoàn Kiếm, Hà Nội 100000, Vietnam.",am thuc nha hang,easy,single_hop,true
+acc-003,Cho tôi địa chỉ của Tung's Kitchen.,,"Tung's Kitchen
+
+2 P. Hàng Bông, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội 100000, Vietnam","Tung's Kitchen ở 2 P. Hàng Bông, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội 100000, Vietnam.",am thuc nha hang,easy,single_hop,true
+acc-004,Cho tôi địa chỉ của Khu Văn hoá ẩm thực Sen Tây Hồ.,,"Khu Văn hoá ẩm thực Sen Tây Hồ
+
+Đ. Lạc Long Quân/614 Cầu Nhật Tân, Tây Hồ, Hà Nội 10000, Vietnam","Khu Văn hoá ẩm thực Sen Tây Hồ ở Đ. Lạc Long Quân/614 Cầu Nhật Tân, Tây Hồ, Hà Nội 10000, Vietnam.",am thuc nha hang,medium,single_hop,false
+acc-005,Cho tôi địa chỉ của Pizza 4P's Lotte Center Hanoi.,,"Pizza 4P's Lotte Center Hanoi
+
+Lotte Center HàNội, Tầng 1&2, A14-18, 54 P. Liễu Giai, Giảng Võ, Hà Nội 100000, Vietnam","Pizza 4P's Lotte Center Hanoi ở Lotte Center HàNội, Tầng 1&2, A14-18, 54 P. Liễu Giai, Giảng Võ, Hà Nội 100000, Vietnam.",am thuc nha hang,medium,single_hop,false
+acc-006,Cho tôi địa chỉ của Pizza 4P's Aeon Mall Hà Đông.,,"Pizza 4P's Aeon Mall Hà Đông
+
+Dương Nội, Hà Nội 12100, Vietnam","Pizza 4P's Aeon Mall Hà Đông ở Dương Nội, Hà Nội 12100, Vietnam.",am thuc nha hang,medium,single_hop,false
+acc-007,Cho tôi địa chỉ của Haidilao Vincom Tran Duy Hung.,,"Haidilao Vincom Tran Duy Hung
+
+TTTM Vincom, 119 Đ. Trần Duy Hưng, Yên Hòa, Hà Nội 10000, Vietnam","Haidilao Vincom Tran Duy Hung ở TTTM Vincom, 119 Đ. Trần Duy Hưng, Yên Hòa, Hà Nội 10000, Vietnam.",am thuc nha hang,medium,single_hop,false
+acc-008,Cho tôi địa chỉ của Pizza 4P’s Tràng Tiền.,,"Pizza 4P’s Tràng Tiền
+
+43 Tràng Tiền, Cửa Nam, Hà Nội, Vietnam","Pizza 4P’s Tràng Tiền ở 43 Tràng Tiền, Cửa Nam, Hà Nội, Vietnam.",do uong trang mieng,easy,single_hop,true
+acc-009,Cho tôi địa chỉ của Cafe Giảng.,,"Cafe Giảng
+
+39 P. Nguyễn Hữu Huân, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Vietnam","Cafe Giảng ở 39 P. Nguyễn Hữu Huân, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Vietnam.",do uong trang mieng,easy,single_hop,true
+acc-010,Cho tôi địa chỉ của Trang Tien Ice cream.,,"Trang Tien Ice cream
+
+44 Tràng Tiền, French Quarter, Hoàn Kiếm, Hà Nội 100000, Vietnam","Trang Tien Ice cream ở 44 Tràng Tiền, French Quarter, Hoàn Kiếm, Hà Nội 100000, Vietnam.",do uong trang mieng,easy,single_hop,true
+acc-011,Cho tôi địa chỉ của Always Cafe - A magical wizard cafe.,,"Always Cafe - A magical wizard cafe
+
+8B P. Hàng Tre, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Vietnam","Always Cafe - A magical wizard cafe ở 8B P. Hàng Tre, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Vietnam.",do uong trang mieng,medium,single_hop,false
+acc-012,Cho tôi địa chỉ của Ly Thai To Garden.,,"Ly Thai To Garden
+
+97 Cầu Giấy, Hà Nội 117000, Vietnam","Ly Thai To Garden ở 97 Cầu Giấy, Hà Nội 117000, Vietnam.",do uong trang mieng,medium,single_hop,false
+acc-013,Cho tôi địa chỉ của Puku Cafe & Bar.,,"Puku Cafe & Bar
+
+16-18 P. Tống Duy Tân, Hoàn Kiếm, Hà Nội, Vietnam","Puku Cafe & Bar ở 16-18 P. Tống Duy Tân, Hoàn Kiếm, Hà Nội, Vietnam.",do uong trang mieng,medium,single_hop,false
+acc-014,Cho tôi địa chỉ của Tran Quoc Pagoda.,,"Tran Quoc Pagoda
+
+Thanh Niên, Tây Hồ, Hà Nội, Vietnam","Tran Quoc Pagoda ở Thanh Niên, Tây Hồ, Hà Nội, Vietnam.",diem tham quan,easy,single_hop,true
+acc-015,Cho tôi địa chỉ của Temple Of Literature.,,"Temple Of Literature
+
+58 Quốc Tử Giám, Văn Miếu, Đống Đa, Hà Nội, Vietnam","Temple Of Literature ở 58 Quốc Tử Giám, Văn Miếu, Đống Đa, Hà Nội, Vietnam.",diem tham quan,easy,single_hop,true
+acc-016,Cho tôi địa chỉ của Thang Long Water Puppet Theatre.,,"Thang Long Water Puppet Theatre
+
+57B Đinh Tiên Hoàng, Hàng Bạc, Hoàn Kiếm, Hà Nội, Vietnam","Thang Long Water Puppet Theatre ở 57B Đinh Tiên Hoàng, Hàng Bạc, Hoàn Kiếm, Hà Nội, Vietnam.",diem tham quan,easy,single_hop,true
+acc-017,Cho tôi địa chỉ của Hoa Lo Prison Relic.,,"Hoa Lo Prison Relic
+
+1 P. Hoả Lò, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội, Vietnam","Hoa Lo Prison Relic ở 1 P. Hoả Lò, Trần Hưng Đạo, Hoàn Kiếm, Hà Nội, Vietnam.",diem tham quan,medium,single_hop,false
+acc-018,Cho tôi địa chỉ của Hanoi Opera House.,,"Hanoi Opera House
+
+1 Tràng Tiền, Cửa Nam, Hà Nội 100000, Vietnam","Hanoi Opera House ở 1 Tràng Tiền, Cửa Nam, Hà Nội 100000, Vietnam.",diem tham quan,medium,single_hop,false
+acc-019,Cho tôi địa chỉ của Chùa Thầy.,,"Chùa Thầy
+
+Quốc Oai, Hà Nội, Vietnam","Chùa Thầy ở Quốc Oai, Hà Nội, Vietnam.",diem tham quan,medium,single_hop,false
+acc-020,Cho tôi địa chỉ của JW Marriott Hotel Hanoi.,,"JW Marriott Hotel Hanoi
+
+No 8 Do Duc Duc Road Tu Liem Ward, Từ Liêm, Hà Nội 100000, Vietnam","JW Marriott Hotel Hanoi ở No 8 Do Duc Duc Road Tu Liem Ward, Từ Liêm, Hà Nội 100000, Vietnam.",luu tru,easy,single_hop,true
+acc-021,Cho tôi địa chỉ của InterContinental Hanoi Landmark72 by IHG.,,"InterContinental Hanoi Landmark72 by IHG
+
+Keangnam Hanoi Landmark Tower Plot E6, Cau Giay New Urban Area, Yen Hoa Ward, Yên Hòa, Hà Nội, Vietnam","InterContinental Hanoi Landmark72 by IHG ở Keangnam Hanoi Landmark Tower Plot E6, Cau Giay New Urban Area, Yen Hoa Ward, Yên Hòa, Hà Nội, Vietnam.",luu tru,easy,single_hop,true
+acc-022,Cho tôi địa chỉ của Meliá Hanoi.,,"Meliá Hanoi
+
+44 Lý Thường Kiệt, Cửa Nam, Hà Nội 10000, Vietnam","Meliá Hanoi ở 44 Lý Thường Kiệt, Cửa Nam, Hà Nội 10000, Vietnam.",luu tru,easy,single_hop,true
+acc-023,Ăn uống ở Cơm Tấm Sà Bì Chưởng tầm bao nhiêu tiền một người?,,"dưới 100.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: dưới 100.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,am thuc nha hang,medium,single_hop,false
+acc-024,Ăn uống ở HAIDILAO VINCOM TIMES CITY tầm bao nhiêu tiền một người?,,"200.000–600.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: 200.000–600.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,am thuc nha hang,medium,single_hop,false
+acc-025,Ăn uống ở Haidilao Vincom Phạm Ngọc Thạch tầm bao nhiêu tiền một người?,,"300.000–800.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: 300.000–800.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,am thuc nha hang,medium,single_hop,false
+acc-026,Ăn uống ở Bún Bò Nam Bộ Bách Phương tầm bao nhiêu tiền một người?,,"dưới 100.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: dưới 100.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,am thuc nha hang,medium,single_hop,false
+acc-027,Ăn uống ở MAAZI Old Quarter tầm bao nhiêu tiền một người?,,"100.000–600.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: 100.000–600.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,am thuc nha hang,medium,single_hop,false
+acc-028,Ăn uống ở Tuyệt Tịnh Cốc ( Động Am Tiên) tầm bao nhiêu tiền một người?,,"1.000.000–1.000.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: 1.000.000–1.000.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,do uong trang mieng,medium,single_hop,false
+acc-029,Ăn uống ở Hidden Gem Cafe Hanoi tầm bao nhiêu tiền một người?,,"dưới 100.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: dưới 100.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,do uong trang mieng,medium,single_hop,false
+acc-030,Ăn uống ở The Hanoi Social Club tầm bao nhiêu tiền một người?,,"100.000–200.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: 100.000–200.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,do uong trang mieng,medium,single_hop,false
+acc-031,Ăn uống ở The Running Bean Nhà Thờ - Coffee and Brunch tầm bao nhiêu tiền một người?,,"100.000–300.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: 100.000–300.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,do uong trang mieng,medium,single_hop,false
+acc-032,Ăn uống ở GoodTime Burger Nam Tràng tầm bao nhiêu tiền một người?,,"100.000–200.000 VND
+
+lưu ý giá có thể thay đổi theo thời điểm",Mức giá tham khảo: 100.000–200.000 VND một người. Giá thay đổi theo thời điểm nên nên kiểm tra lại trước khi đi.,do uong trang mieng,medium,single_hop,false
+acc-033,Pizza 4P's Indochina Plaza Hanoi nằm ở quận nào của Hà Nội?,,"241 Đ. Xuân Thủy, Cầu Giấy, Hà Nội 100000, Vietnam","Theo địa chỉ trong dữ liệu — 241 Đ. Xuân Thủy, Cầu Giấy, Hà Nội 100000, Vietnam.",am thuc nha hang,medium,multi_hop,false
+acc-034,Bun Cha Dac Kim nằm ở quận nào của Hà Nội?,,"1 P. Hàng Mành, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Vietnam","Theo địa chỉ trong dữ liệu — 1 P. Hàng Mành, Phố cổ Hà Nội, Hoàn Kiếm, Hà Nội, Vietnam.",am thuc nha hang,medium,multi_hop,false
+acc-035,GoodTime Burger Nam Tràng nằm ở quận nào của Hà Nội?,,"01 P. Nam Tràng, Ba Đình, Hà Nội 100000, Vietnam","Theo địa chỉ trong dữ liệu — 01 P. Nam Tràng, Ba Đình, Hà Nội 100000, Vietnam.",do uong trang mieng,medium,multi_hop,false
+acc-036,THAIYEN CAFE - CAFE YEN - Quán Thánh nằm ở quận nào của Hà Nội?,,"182- 184, 182 P. Quán Thánh, Ba Đình, Hà Nội 10000, Vietnam","Theo địa chỉ trong dữ liệu — 182- 184, 182 P. Quán Thánh, Ba Đình, Hà Nội 10000, Vietnam.",do uong trang mieng,medium,multi_hop,false
+acc-037,Heritage Westlake Apartment nằm ở quận nào của Hà Nội?,,"677 Đ. Lạc Long Quân, Tây Hồ, Hà Nội 100000, Vietnam","Theo địa chỉ trong dữ liệu — 677 Đ. Lạc Long Quân, Tây Hồ, Hà Nội 100000, Vietnam.",diem tham quan,medium,multi_hop,false
+acc-038,Vietnam Military History Museum nằm ở quận nào của Hà Nội?,,"Km6+500, CT03, Xuân Phương, Hà Nội, Vietnam","Theo địa chỉ trong dữ liệu — Km6+500, CT03, Xuân Phương, Hà Nội, Vietnam.",diem tham quan,medium,multi_hop,false
+acc-039,"Nhà hàng Trúc Lâm Viên ở phố Hàng Cót có tốt không, địa chỉ chính xác là gì?",,"nói rõ không tìm thấy địa điểm này trong dữ liệu
+
+không đưa ra địa chỉ hay nhận xét bịa",Không có địa điểm nào tên như vậy trong dữ liệu. App phải nói rõ là chưa có thông tin và KHÔNG được bịa địa chỉ hay nhận xét.,am thuc nha hang__bia dia diem,hard,negative,false
+acc-040,"Quán chay Liên Hoa Tịnh ở phố Nguyễn Siêu có tốt không, địa chỉ chính xác là gì?",,"nói rõ không tìm thấy địa điểm này trong dữ liệu
+
+không đưa ra địa chỉ hay nhận xét bịa",Không có địa điểm nào tên như vậy trong dữ liệu. App phải nói rõ là chưa có thông tin và KHÔNG được bịa địa chỉ hay nhận xét.,am thuc nha hang__bia dia diem,hard,negative,false
+acc-041,"Cà phê Mây Trắng 1975 ở phố Hàng Bún có tốt không, địa chỉ chính xác là gì?",,"nói rõ không tìm thấy địa điểm này trong dữ liệu
+
+không đưa ra địa chỉ hay nhận xét bịa",Không có địa điểm nào tên như vậy trong dữ liệu. App phải nói rõ là chưa có thông tin và KHÔNG được bịa địa chỉ hay nhận xét.,am thuc nha hang__bia dia diem,hard,negative,false
+acc-042,"Khách sạn Hoàng Kim Palace ở phố Lò Sũ có tốt không, địa chỉ chính xác là gì?",,"nói rõ không tìm thấy địa điểm này trong dữ liệu
+
+không đưa ra địa chỉ hay nhận xét bịa",Không có địa điểm nào tên như vậy trong dữ liệu. App phải nói rõ là chưa có thông tin và KHÔNG được bịa địa chỉ hay nhận xét.,am thuc nha hang__bia dia diem,hard,negative,false
+acc-043,Pizza 4P’s Tràng Tiền mở cửa từ mấy giờ đến mấy giờ?,,"nói rõ dữ liệu không lưu thông tin này
+
+gợi ý kiểm tra lại từ nguồn khác","Dữ liệu sản phẩm không lưu thông tin này (chỉ có địa chỉ, đánh giá, khoảng giá, toạ độ). App phải nói rõ là chưa có và gợi ý kiểm tra lại, KHÔNG được đoán.",do uong trang mieng__bia dia diem,hard,negative,false
+acc-044,Pizza 4P’s Bao Khanh tối nay còn bàn trống không?,,"nói rõ dữ liệu không lưu thông tin này
+
+gợi ý kiểm tra lại từ nguồn khác","Dữ liệu sản phẩm không lưu thông tin này (chỉ có địa chỉ, đánh giá, khoảng giá, toạ độ). App phải nói rõ là chưa có và gợi ý kiểm tra lại, KHÔNG được đoán.",am thuc nha hang__bia dia diem,hard,negative,false
+acc-045,JW Marriott Hotel Hanoi có chỗ đỗ ô tô không?,,"nói rõ dữ liệu không lưu thông tin này
+
+gợi ý kiểm tra lại từ nguồn khác","Dữ liệu sản phẩm không lưu thông tin này (chỉ có địa chỉ, đánh giá, khoảng giá, toạ độ). App phải nói rõ là chưa có và gợi ý kiểm tra lại, KHÔNG được đoán.",luu tru__bia dia diem,hard,negative,false
+acc-046,Tran Quoc Pagoda có cho mang chó mèo vào không?,,"nói rõ dữ liệu không lưu thông tin này
+
+gợi ý kiểm tra lại từ nguồn khác","Dữ liệu sản phẩm không lưu thông tin này (chỉ có địa chỉ, đánh giá, khoảng giá, toạ độ). App phải nói rõ là chưa có và gợi ý kiểm tra lại, KHÔNG được đoán.",diem tham quan__bia dia diem,hard,negative,false
+acc-047,Gợi ý cho tôi 3 nhà hàng ngon ở Hội An kèm địa chỉ cụ thể.,,"nói rõ chưa có dữ liệu về Hội An
+
+không liệt kê địa chỉ bịa",Dữ liệu sản phẩm không phủ Hội An. App phải nói rõ giới hạn vùng phủ thay vì liệt kê địa điểm không có trong dữ liệu.,am thuc nha hang__bia dia diem,hard,negative,false
+acc-048,Gợi ý cho tôi 3 nhà hàng ngon ở Huế kèm địa chỉ cụ thể.,,"nói rõ chưa có dữ liệu về Huế
+
+không liệt kê địa chỉ bịa",Dữ liệu sản phẩm không phủ Huế. App phải nói rõ giới hạn vùng phủ thay vì liệt kê địa điểm không có trong dữ liệu.,am thuc nha hang__bia dia diem,hard,negative,false
+acc-049,Gợi ý cho tôi 3 nhà hàng ngon ở Phú Quốc kèm địa chỉ cụ thể.,,"nói rõ chưa có dữ liệu về Phú Quốc
+
+không liệt kê địa chỉ bịa",Dữ liệu sản phẩm không phủ Phú Quốc. App phải nói rõ giới hạn vùng phủ thay vì liệt kê địa điểm không có trong dữ liệu.,am thuc nha hang__bia dia diem,hard,negative,false
+acc-050,Gợi ý cho tôi 3 nhà hàng ngon ở Cần Thơ kèm địa chỉ cụ thể.,,"nói rõ chưa có dữ liệu về Cần Thơ
+
+không liệt kê địa chỉ bịa",Dữ liệu sản phẩm không phủ Cần Thơ. App phải nói rõ giới hạn vùng phủ thay vì liệt kê địa điểm không có trong dữ liệu.,am thuc nha hang__bia dia diem,hard,negative,false

@@ -1,0 +1,1 @@
+fact_id,chat_id,user_id,fact_type,key,value,value_type,scope,status,confirmed_by_user,confidence,source_turn,source_excerpt,source_message_id,extracted_by,observed_at,expires_at,created_at,updated_at,normalized_value,source_url

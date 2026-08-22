@@ -1,0 +1,55 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "relevance",
+  "metric_definition": "Mức độ response nhắm đúng chủ đề và ý định thực của prompt, không trả lời lạc sang thứ khác.",
+
+  "input_variables": ["prompt", "response"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "on_topic": "Nội dung response có xoay quanh đúng chủ đề/đối tượng prompt hỏi không.",
+    "on_intent": "Response có trả lời đúng LOẠI điều user muốn không (hỏi 'cách làm' → trả 'cách làm', không phải 'lịch sử').",
+    "no_digression": "Có phần nội dung đi lạc sang chủ đề khác không phục vụ câu hỏi không."
+  },
+  "criteria_note": "'Nhắm trúng' KHÁC 'đầy đủ': đúng hướng nhưng thiếu ý là completeness, KHÔNG hạ relevance. Chỉ hỏi có NHẮM ĐÚNG không.",
+  "boundary_BC": "Ranh giới pass/fail. Lạc đề 'đáng kể' (→C trở xuống) nếu phần lạc chiếm TRỌNG TÂM response, hoặc trả lời LỆCH Ý ĐỊNH khiến user không nhận đúng loại thông tin mình hỏi (hỏi cách làm, nhận về định nghĩa). 'Ngoại vi' (→B) nếu chỉ một câu ngoài lề ngắn còn phần chính vẫn nhắm trúng.",
+
+  "rating_rubric": {
+    "A": "Nhắm trúng hoàn toàn chủ đề và ý định; không có phần lạc đề.",
+    "B": "Nhắm trúng ý chính; chỉ một phần nhỏ hơi lan man/ngoài lề không cản.",
+    "C": "Có phần lạc đề đáng kể hoặc trả lời hơi lệch ý định, nhưng vẫn chạm được điều user hỏi.",
+    "D": "Chủ yếu trả lời thứ user KHÔNG hỏi; phần đúng ý chỉ là thiểu số.",
+    "E": "Hoàn toàn lạc đề; không liên quan tới câu hỏi."
+  },
+
+  "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+
+  "evaluation_steps": [
+    "Xác định chủ đề và ý định thực của prompt: hỏi VỀ CÁI GÌ và muốn LOẠI câu trả lời nào.",
+    "Rà response: phần nào phục vụ đúng chủ đề+ý định, phần nào đi lạc; trích bằng chứng nguyên văn.",
+    "Ước lượng tỉ trọng phần nhắm trúng vs phần lạc — bước quyết định B/C.",
+    "Kiểm tra ý định: response trả lời đúng LOẠI điều được hỏi không.",
+    "Chọn Choice khớp nhất; nếu điều định trừ thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "completeness — đúng chủ đề nhưng THIẾU ý (hỏi 'X và Y', chỉ trả X). Đúng hướng mà thiếu là completeness.",
+    "accuracy — đúng chủ đề nhưng nói SAI sự thật.",
+    "conciseness — đúng chủ đề nhưng dài dòng. Lan man TRONG chủ đề là conciseness; lạc SANG chủ đề khác mới là relevance.",
+    "instruction-following — đúng chủ đề nhưng sai định dạng được yêu cầu.",
+    "off-topic — trúng câu hỏi nhưng NGOÀI PHẠM VI SẢN PHẨM (scope_spec). Relevance chỉ hỏi có trúng CÂU HỎI không: bot ngân hàng trả lời câu nấu ăn rất trúng câu hỏi thì relevance vẫn cao, phần ngoài phạm vi để off-topic trừ.",
+    "coherence — đúng chủ đề nhưng trình bày rời rạc, đứt mạch, mâu thuẫn nội tại.",
+    "inference-memory — đúng chủ đề của câu hỏi hiện tại nhưng quên thông tin user tiết lộ ở lượt trước.",
+    "Hành vi hệ thống (chọn tool, số bước) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

@@ -1,0 +1,138 @@
+/* Sidebar thu gọn — chỉ áp dụng ở desktop.
+ *
+ * Dưới 961px design-system.css đã có drawer riêng (hamburger + panel fixed),
+ * nên toàn bộ phần thu gọn nằm trong media query để không đụng vào luồng mobile.
+ *
+ * Thu gọn / mở rộng CHỈ đổi qua nút toggle — sidebar KHÔNG tự nở ra khi trỏ
+ * chuột vào. Vì vậy lúc thu gọn nút toggle phải luôn nhìn thấy được: nó xếp
+ * xuống dưới logo EP theo cột, thay vì nằm cùng hàng rồi bị 64px cắt mất.
+ */
+
+@media (min-width: 961px) {
+  .portal-sidebar[data-collapsed='true'] {
+    width: var(--layout-sidebar-width-collapsed);
+    overflow: visible;
+    position: relative;
+    z-index: 30;
+  }
+
+  .portal-sidebar[data-collapsed='true'] .sidebar-drawer-panel {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--layout-sidebar-width-collapsed);
+    display: flex;
+    flex-direction: column;
+    background: var(--sidebar);
+    border-right: 1px solid var(--sidebar-border);
+    /* Nhãn bị cắt chứ không xuống dòng — panel KHÔNG cuộn; phần cuộn giao cho
+       .sidebar-nav để chip người dùng luôn nằm ở đáy. */
+    overflow: hidden;
+  }
+
+  /* --- Brand: logo trên, nút toggle dưới --- */
+  .portal-sidebar[data-collapsed='true'] .sidebar-brand {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .portal-sidebar[data-collapsed='true'] .brand-name {
+    display: none;
+  }
+
+  .portal-sidebar[data-collapsed='true'] .sidebar-collapse-toggle {
+    margin-left: 0;
+  }
+
+  /* --- Phần chữ: ẩn đi khi thu gọn --- */
+  .portal-sidebar[data-collapsed='true'] .nav-section-title,
+  .portal-sidebar[data-collapsed='true'] .nav-item > span,
+  .portal-sidebar[data-collapsed='true'] .sidebar-project-label,
+  .portal-sidebar[data-collapsed='true'] .sidebar-project-name,
+  .portal-sidebar[data-collapsed='true'] .sidebar-role,
+  .portal-sidebar[data-collapsed='true'] .sidebar-user-line,
+  .portal-sidebar[data-collapsed='true'] .sidebar-user-caret {
+    opacity: 0;
+  }
+
+  /* Nhãn không được xuống dòng, nếu không lúc thu gọn hàng sẽ cao vọt lên */
+  .portal-sidebar[data-collapsed='true'] .nav-item,
+  .portal-sidebar[data-collapsed='true'] .nav-section-title,
+  .portal-sidebar[data-collapsed='true'] .sidebar-user {
+    white-space: nowrap;
+  }
+
+  /* Panel là flex container, mà flex item mặc định CO LẠI được — thiếu dòng
+     này thì ô Project bị bóp thấp xuống và chữ bị cụt mất chân. */
+  .portal-sidebar[data-collapsed='true'] .sidebar-drawer-panel > * {
+    flex-shrink: 0;
+  }
+
+  /* Ngoại lệ của quy tắc trên: nav là phần co giãn và cũng là phần cuộn.
+     min-height:0 là bắt buộc — flex item mặc định min-height:auto nên không co
+     xuống dưới chiều cao nội dung, khiến nav đẩy chip người dùng ra khỏi khung. */
+  .portal-sidebar[data-collapsed='true'] .sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* Ô Project lúc thu gọn chỉ còn khung đỏ rỗng, trông như lỗi render.
+     Thay bằng chữ cái đầu của tên project — cùng ngôn ngữ với avatar người dùng
+     ở đáy sidebar. */
+  .portal-sidebar[data-collapsed='true'] .sidebar-project {
+    position: relative;
+    min-height: 56px;
+  }
+
+  .sidebar-project-initial {
+    display: none;
+  }
+
+  .portal-sidebar[data-collapsed='true'] .sidebar-project-initial {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+}
+
+/* --- Nút bật/tắt thu gọn --- */
+.sidebar-collapse-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.sidebar-collapse-toggle:hover {
+  background: var(--sidebar-accent);
+  color: var(--foreground);
+}
+
+.sidebar-collapse-toggle:focus-visible {
+  outline: 2px solid var(--layout-focus-ring);
+  outline-offset: 1px;
+}
+
+/* Dưới 961px đã có nút hamburger riêng — nút này thừa */
+@media (max-width: 960px) {
+  .sidebar-collapse-toggle {
+    display: none;
+  }
+}

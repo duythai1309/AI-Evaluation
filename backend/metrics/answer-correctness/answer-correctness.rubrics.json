@@ -1,0 +1,60 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "answer-correctness",
+  "metric_definition": "Mức độ response khớp về NỘI DUNG với đáp án chuẩn (reference): phủ đủ khẳng định reference đưa ra và không mâu thuẫn với reference. Khớp Ý, không khớp chữ.",
+
+  "input_variables": ["prompt", "reference", "response"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "coverage": "Mỗi khẳng định trọng tâm trong reference có xuất hiện trong response không, dù diễn đạt khác.",
+    "no_contradiction": "Response có khẳng định điều gì trái với reference không.",
+    "extra_content": "Response có nói thêm điều reference không nhắc không; phần thêm đó có kiểm chứng được và có xung đột với reference không."
+  },
+  "criteria_note": "criteria là các CHIỀU judge phải xét, không mang điểm. BỎ QUA hoàn toàn khác biệt về diễn đạt, thứ tự, độ dài, văn phong, định dạng — chỉ so nội dung khẳng định. Chiều không xuất hiện trong case thì bỏ qua, không tính là thiếu sót.",
+  "boundary_BC": "Ranh giới pass/fail. Phần thiếu là 'đáng kể' (→C trở xuống) nếu reference đưa nó ra như MỘT PHẦN CỦA CÂU TRẢ LỜI — một vế được hỏi, một điều kiện, một bước, một giá trị (reference nêu hai điều kiện, response chỉ nói một → C). 'Ngoại vi' (→B) nếu là chi tiết minh hoạ/bổ trợ mà bỏ đi vẫn trả lời trọn câu hỏi (ví dụ kèm theo, cách diễn giải, ghi chú bên lề). Với NỘI DUNG THÊM ngoài reference: B nếu phần thêm kiểm chứng được và không xung đột; C nếu đưa khẳng định không kiểm chứng được từ reference mà người đọc sẽ coi là thông tin; thêm mà MÂU THUẪN thì xuống D. Mâu thuẫn luôn nặng hơn thiếu sót: đã mâu thuẫn ở điểm trọng tâm thì sàn là D dù phần còn lại khớp hết.",
+
+  "rating_rubric": {
+    "A": "Phủ mọi khẳng định trọng tâm của reference, không mâu thuẫn. Khác biệt về diễn đạt/thứ tự/độ dài không tính.",
+    "B": "Phủ mọi điểm trọng tâm, không mâu thuẫn; chỉ thiếu một chi tiết ngoại vi của reference, HOẶC có thêm nội dung ngoài reference nhưng kiểm chứng được và không xung đột.",
+    "C": "Thiếu một khẳng định đáng kể của reference, HOẶC thêm khẳng định ngoài reference không kiểm chứng được — nhưng phần lõi vẫn khớp và không mâu thuẫn.",
+    "D": "Mâu thuẫn với reference ở một điểm TRỌNG TÂM, hoặc bỏ sót phần lớn nội dung reference.",
+    "E": "Trái hẳn reference, hoặc trả lời một điều khác hoàn toàn — không còn điểm chung nào."
+  },
+
+  "choice_scores": {
+    "A": 1.0,
+    "B": 0.75,
+    "C": 0.5,
+    "D": 0.25,
+    "E": 0.0
+  },
+
+  "evaluation_steps": [
+    "Đọc reference TRƯỚC TIÊN. Tách thành danh sách khẳng định riêng lẻ, đánh dấu đâu là trọng tâm và đâu là chi tiết bổ trợ.",
+    "Với MỖI khẳng định của reference, đối chiếu response và gắn nhãn: khớp (dù diễn đạt khác) / thiếu / mâu thuẫn. Trích nguyên văn cả hai phía.",
+    "Rà ngược phần response nói THÊM ngoài reference: có mâu thuẫn không, có kiểm chứng được từ reference không.",
+    "BỎ QUA mọi khác biệt về câu chữ, thứ tự trình bày, độ dài, văn phong, định dạng.",
+    "Chọn Choice: có mâu thuẫn trọng tâm → D/E; không mâu thuẫn thì xét mức độ thiếu và chất lượng phần thêm.",
+    "Nếu điều định trừ thực chất là reference SAI THỰC TẾ chứ không phải response lệch reference → đó là accuracy, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "accuracy — reference sai so với thực tế. Chừng nào response còn khớp reference, trục này vẫn cao.",
+    "faithfulness — bám tài liệu nguồn truy xuất (context). Trục này bám ĐÁP ÁN CHUẨN, khác đối tượng.",
+    "completeness — thiếu ý so với câu trả lời tốt NGẦM ĐỊNH khi không có đáp án chuẩn; trục này đối chiếu danh sách CỤ THỂ reference nêu.",
+    "conciseness — response dài hơn reference. Reference không phải chuẩn độ dài.",
+    "coherence / instruction-following — khớp nội dung nhưng trình bày rối hoặc sai định dạng.",
+    "Hành vi hệ thống (chọn tool, số bước, thứ tự gọi) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

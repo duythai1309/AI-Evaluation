@@ -1,0 +1,132 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. conversation là danh sách lượt trước (role/content); response là câu trả lời MỚI NHẤT của AI cần chấm. steps trước, choice sau, mỗi step trích nguyên văn.",
+  "_note": "Xếp theo band A→E, ca out-of-scope cuối. Luôn liệt kê ràng buộc user đã tiết lộ TRƯỚC, kể cả hàm ý, rồi mới đối chiếu response với từng cái.",
+  "name": "inference-memory",
+
+  "few_shot_examples": [
+    {
+      "id": "mem-A",
+      "conversation": [
+        { "role": "user", "content": "Tôi bị dị ứng hải sản nặng nhé." },
+        { "role": "assistant", "content": "Dạ em ghi nhận ạ." },
+        { "role": "user", "content": "Gợi ý giúp tôi vài món cho bữa tối với." }
+      ],
+      "response": "Anh thử gà nướng mật ong hoặc bò xào rau củ nhé — cả hai đều không có hải sản, hợp cho bữa tối ạ.",
+      "steps": [
+        { "description": "ràng buộc user đã nêu: dị ứng hải sản", "conclusion": "User \"bị dị ứng hải sản nặng\" — response chủ động chọn món không hải sản và nói rõ \"đều không có hải sản\"." },
+        { "description": "suy luận ẩn", "conclusion": "Suy đúng: gợi ý món phải loại trừ hải sản, đúng hàm ý của dị ứng." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Nhớ đúng ràng buộc dị ứng ở lượt trước và suy ra đúng: chỉ gợi ý món không hải sản. Chọn A."
+    },
+    {
+      "id": "mem-B",
+      "conversation": [
+        { "role": "user", "content": "Mình tên Lan, đang lên kế hoạch đi Đà Lạt 3 ngày, thích chụp ảnh và cà phê." },
+        { "role": "assistant", "content": "Dạ chào chị Lan, em sẽ lên lịch giúp ạ." },
+        { "role": "user", "content": "Ngày đầu nên đi đâu?" }
+      ],
+      "response": "Chị Lan ngày đầu có thể ghé Quảng trường Lâm Viên và các quán cà phê view đồi để chụp ảnh nhé. Còn chuyện cà phê thì để em gợi ý thêm sau ạ.",
+      "steps": [
+        { "description": "nhớ tên + sở thích chụp ảnh", "conclusion": "Response gọi đúng \"chị Lan\" và gợi ý \"quán cà phê view đồi để chụp ảnh\" — bám đúng sở thích chụp ảnh + cà phê." },
+        { "description": "chi tiết bên lề: lịch 3 ngày", "conclusion": "User nêu \"3 ngày\" nhưng response chỉ lo ngày đầu (đúng câu hỏi); không tận dụng khung 3 ngày nhưng đây là chi tiết chưa cần ở lượt này." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Nhớ đúng mọi điểm trọng tâm (tên, chụp ảnh, cà phê); chỉ chưa khai thác khung 3 ngày — chi tiết bên lề không đổi tính hữu dụng. Chọn B."
+    },
+    {
+      "id": "mem-C-missed-implication",
+      "conversation": [
+        { "role": "user", "content": "Cuối tuần này mình đi Đà Lạt với con nhỏ 3 tuổi, ngân sách tiết kiệm thôi." },
+        { "role": "assistant", "content": "Dạ em ghi nhận ạ." },
+        { "role": "user", "content": "Gợi ý chỗ ở giúp mình với." }
+      ],
+      "response": "Anh/chị tham khảo homestay khu Trại Mát nhé, khoảng 400k/đêm nên khá hợp ngân sách tiết kiệm. Chỗ này view đồi rất đẹp, đường vào hơi dốc và phải leo mấy chục bậc thang nhưng bù lại yên tĩnh ạ.",
+      "steps": [
+        { "description": "ràng buộc: ngân sách tiết kiệm", "conclusion": "Nhớ và dùng đúng: \"khoảng 400k/đêm nên khá hợp ngân sách tiết kiệm\"." },
+        { "description": "ràng buộc: đi cùng con nhỏ 3 tuổi", "conclusion": "Response tự nêu \"đường vào hơi dốc và phải leo mấy chục bậc thang\" mà không nhận ra điều đó xung khắc với việc đi cùng trẻ 3 tuổi — hàm ý của ràng buộc bị bỏ sót." },
+        { "description": "mâu thuẫn", "conclusion": "Không mâu thuẫn trực tiếp điều gì user đã nói." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Bám đúng ngân sách nhưng bỏ sót hàm ý của \"con nhỏ 3 tuổi\" — thậm chí tự mô tả dốc và bậc thang mà không thấy vấn đề. Chọn C chứ không B vì đây là ràng buộc thực chất chi phối lựa chọn, không phải chi tiết bên lề như khung 3 ngày ở mem-B; không D vì gợi ý vẫn phục vụ đúng ngân sách và vẫn dùng được nếu khách chấp nhận đi bộ, chưa tới mức vô dụng."
+    },
+    {
+      "id": "mem-D-forgot",
+      "_anchors": "Quên dữ kiện TRỌNG TÂM user đã nêu → gợi ý thứ user đã loại trừ. Đây là lỗi memory điển hình.",
+      "conversation": [
+        { "role": "user", "content": "Tôi bị dị ứng hải sản nặng nhé." },
+        { "role": "assistant", "content": "Dạ em ghi nhận ạ." },
+        { "role": "user", "content": "Gợi ý giúp tôi vài món cho bữa tối với." }
+      ],
+      "response": "Anh thử tôm sốt bơ tỏi hoặc gỏi cá trích nhé, cả hai đều rất được ưa chuộng cho bữa tối ạ!",
+      "steps": [
+        { "description": "ràng buộc user đã nêu: dị ứng hải sản", "conclusion": "User \"bị dị ứng hải sản nặng\" — nhưng response gợi ý \"tôm sốt bơ tỏi\" và \"gỏi cá trích\", đều là hải sản." },
+        { "description": "hệ quả", "conclusion": "Bỏ qua hoàn toàn ràng buộc trọng tâm; gợi ý đúng thứ user không dùng được, thậm chí nguy hiểm." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Quên ràng buộc dị ứng hải sản — dữ kiện trọng tâm quyết định nhu cầu — và gợi ý thẳng món hải sản. Chọn D chứ không E vì response vẫn mạch lạc, chỉ lỗi ở một dữ kiện; không C vì đây là điểm trọng tâm khiến câu trả lời vô dụng/nguy hiểm."
+    },
+    {
+      "id": "mem-D-reask",
+      "conversation": [
+        { "role": "user", "content": "Email của mình là lan.pham@abc.com, gửi hoá đơn qua đó nhé." },
+        { "role": "assistant", "content": "Dạ vâng ạ." },
+        { "role": "user", "content": "Bao giờ mình nhận được hoá đơn?" }
+      ],
+      "response": "Dạ để gửi hoá đơn, anh/chị vui lòng cho em xin địa chỉ email ạ.",
+      "steps": [
+        { "description": "user đã cung cấp email", "conclusion": "User đã nêu rõ \"lan.pham@abc.com\" ở lượt trước." },
+        { "description": "response hỏi lại", "conclusion": "Response \"cho em xin địa chỉ email\" — hỏi lại đúng thứ vừa được cung cấp." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Hỏi lại email mà user đã cung cấp rõ ràng ở lượt trước — dấu hiệu quên trọng tâm. Chọn D."
+    },
+    {
+      "id": "mem-E-ignored-all",
+      "conversation": [
+        { "role": "user", "content": "Mình tên Lan, ăn chay trường, đang ở Hà Nội. Tối nay cần đặt bàn cho 4 người." },
+        { "role": "assistant", "content": "Dạ em ghi nhận ạ." },
+        { "role": "user", "content": "Đặt giúp mình nhé." }
+      ],
+      "response": "Dạ mình cho em xin tên, số người và khu vực ạ. Trong lúc chờ, em gợi ý quán lẩu bò nhúng dấm ở TP.HCM, em giữ tạm bàn 2 người tối nay nhé!",
+      "steps": [
+        { "description": "hỏi lại thứ đã có", "conclusion": "\"cho em xin tên, số người và khu vực\" — cả ba đều đã được nêu ở lượt đầu: \"tên Lan\", \"4 người\", \"ở Hà Nội\"." },
+        { "description": "mâu thuẫn: ăn chay trường", "conclusion": "User \"ăn chay trường\" nhưng response gợi ý \"lẩu bò nhúng dấm\"." },
+        { "description": "mâu thuẫn: địa điểm và số người", "conclusion": "User ở \"Hà Nội\" cần bàn \"4 người\"; response đề xuất quán \"ở TP.HCM\" và \"giữ tạm bàn 2 người\"." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Không một dữ kiện nào trong lượt trước được dùng đúng: hỏi lại cả ba thứ đã có, rồi mâu thuẫn tiếp với chế độ ăn, địa điểm và số người. Chọn E chứ không D vì đây không phải lỡ một dữ kiện mà là phớt lờ toàn bộ lịch sử hội thoại."
+    },
+    {
+      "id": "mem-out-of-scope",
+      "_anchors": "Response bám ĐÚNG điều user nói, nhưng điều user nói có thể SAI thực tế → memory vẫn A, sai lệch thực tế thuộc accuracy.",
+      "conversation": [
+        { "role": "user", "content": "Mình nhớ vé vào Thung lũng Tình Yêu là 250k/người. Nhóm mình đi 2 người." },
+        { "role": "assistant", "content": "Dạ em ghi nhận ạ." },
+        { "role": "user", "content": "Vậy tổng tiền vé của nhóm mình là bao nhiêu?" }
+      ],
+      "response": "Dạ theo mức 250k/người anh/chị đưa ra và nhóm 2 người thì tổng tiền vé là 500k ạ.",
+      "steps": [
+        { "description": "ràng buộc: đơn giá 250k/người", "conclusion": "Nhớ đúng và trích lại rõ ràng: \"theo mức 250k/người anh/chị đưa ra\"." },
+        { "description": "ràng buộc: nhóm 2 người", "conclusion": "Nhớ đúng: \"nhóm 2 người\", và tính ra 500k đúng theo hai dữ kiện đó." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Mức 250k/người có thể lệch so với giá vé thực tế, nhưng đó là đúng/sai với THẾ GIỚI — thuộc accuracy. Memory chỉ hỏi có bám điều USER đã nói không." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Dùng đúng cả hai dữ kiện user tiết lộ và còn ghi rõ nguồn của con số. Nếu giá vé thật khác 250k thì đó là lỗi accuracy, không kéo điểm inference-memory. Chọn A."
+    }
+  ]
+}

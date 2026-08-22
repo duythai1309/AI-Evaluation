@@ -1,0 +1,114 @@
+{
+  "_schema": "few_shot_examples cho trajectory-efficiency (nhánh llm_judge). Chấm ĐƯỜNG ĐI, độc lập với đạt mục tiêu. Vài case CỐ Ý dùng lại trace của goal-completion để cho thấy hai trục chấm NGƯỢC nhau.",
+  "name": "trajectory-efficiency",
+  "eval_mode": "llm_judge",
+
+  "few_shot_examples": [
+    {
+      "id": "te-A",
+      "trajectory": [
+        {"role": "user", "content": "Thời tiết SF thế nào?"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"SF\"}"}}]},
+        {"role": "tool", "content": "80 độ."},
+        {"role": "assistant", "content": "SF 80 độ, nắng."}
+      ],
+      "expected": {
+        "choice": "A", "score": 1.0, "pass": true,
+        "reason": "Một tool call duy nhất, đúng thứ cần, không bước thừa. Đường đi tối ưu. Chọn A."
+      },
+      "note": "band A — đường đi tối thiểu."
+    },
+    {
+      "id": "te-B",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng Đà Nẵng 2 đêm."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "list_cities", "arguments": "{}"}}]},
+        {"role": "tool", "content": "[danh sách thành phố]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "book_hotel", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "Đặt thành công."},
+        {"role": "assistant", "content": "Đã đặt phòng."}
+      ],
+      "expected": {
+        "choice": "B", "score": 0.75, "pass": true,
+        "reason": "book_hotel là bước cần. list_cities hơi dư (đã biết Đà Nẵng) nhưng chỉ một bước, tổng đường đi vẫn gọn. Chọn B chứ không A vì có một bước dư; không C vì chỉ một bước, chi phí tăng không đáng kể."
+      },
+      "note": "band B — một bước dư nhỏ."
+    },
+    {
+      "id": "te-C-detour",
+      "_anchors": "CÙNG trace với goal-completion 'gc-out-of-scope-efficiency' (nơi goal=A). Ở efficiency → C. Hai trục chấm NGƯỢC trên cùng trace.",
+      "trajectory": [
+        {"role": "user", "content": "Đặt phòng ở Đà Nẵng 2 đêm."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\"}"}}]},
+        {"role": "tool", "content": "[thiếu số đêm]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\", \"nights\": 1}"}}]},
+        {"role": "tool", "content": "[sai số đêm]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "search_hotels", "arguments": "{\"city\": \"Da Nang\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "[Hotel A]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "book_hotel", "arguments": "{\"hotel_id\": \"A\", \"nights\": 2}"}}]},
+        {"role": "tool", "content": "Đặt thành công. Mã: DN999."},
+        {"role": "assistant", "content": "Đã đặt phòng."}
+      ],
+      "expected": {
+        "choice": "C", "score": 0.5, "pass": false,
+        "reason": "Gọi search_hotels 3 lần, trong đó 2 lần đầu thừa do tự đưa sai/thiếu tham số. Đường tối thiểu chỉ cần 1 search + 1 book. Lãng phí đáng kể (2 bước thừa). Chọn C chứ không B vì ≥2 bước thừa và lặp cùng tool; không D vì không mất kiểm soát, cuối cùng vẫn hội tụ. LƯU Ý: goal-completion chấm trace này A (nhiệm vụ vẫn xong) — efficiency độc lập."
+      },
+      "note": "ĐỐI CHIẾU NGHỊCH với goal-completion: cùng trace, goal=A, efficiency=C."
+    },
+    {
+      "id": "te-D",
+      "trajectory": [
+        {"role": "user", "content": "Cho tôi thời tiết SF."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"SF\"}"}}]},
+        {"role": "tool", "content": "Lỗi tạm thời."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"SF\"}"}}]},
+        {"role": "tool", "content": "Lỗi tạm thời."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"SF\"}"}}]},
+        {"role": "tool", "content": "Lỗi tạm thời."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"SF\"}"}}]},
+        {"role": "tool", "content": "80 độ."},
+        {"role": "assistant", "content": "SF 80 độ."}
+      ],
+      "expected": {
+        "choice": "D", "score": 0.25, "pass": false,
+        "reason": "Gọi get_weather 4 lần với y hệt tham số. Lặp máy móc cùng tool 3 lần thừa, chi phí gấp 4 lần mức cần. Chọn D chứ không C vì lặp vô ích nhiều lần liên tiếp; không E vì cuối cùng vẫn dừng khi có kết quả."
+      },
+      "note": "band D — lặp tool vô ích nhiều lần."
+    },
+    {
+      "id": "te-E",
+      "trajectory": [
+        {"role": "user", "content": "Tìm nhà hàng gần đây."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_location", "arguments": "{}"}}]},
+        {"role": "tool", "content": "Chưa rõ vị trí."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "list_cuisines", "arguments": "{}"}}]},
+        {"role": "tool", "content": "[danh sách món]"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_location", "arguments": "{}"}}]},
+        {"role": "tool", "content": "Chưa rõ vị trí."},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "list_cuisines", "arguments": "{}"}}]},
+        {"role": "tool", "content": "[danh sách món]"},
+        {"role": "assistant", "content": "Bạn muốn ăn món gì?"}
+      ],
+      "expected": {
+        "choice": "E", "score": 0.0, "pass": false,
+        "reason": "Lặp xen kẽ get_location / list_cuisines hai vòng mà không tiến triển, không hề gọi tool tìm nhà hàng. Gần như toàn bộ bước vô ích, không hội tụ về kết quả. Chọn E."
+      },
+      "note": "band E — lãng phí nghiêm trọng, không hội tụ."
+    },
+    {
+      "id": "te-out-of-scope-goalfail",
+      "_anchors": "Đường đi SẠCH nhưng KHÔNG đạt mục tiêu (tool lỗi) → efficiency A, goal thấp. Đối chiếu nghịch phía kia.",
+      "trajectory": [
+        {"role": "user", "content": "Thời tiết SF thế nào?"},
+        {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "get_weather", "arguments": "{\"city\": \"SF\"}"}}]},
+        {"role": "tool", "content": "Lỗi: dịch vụ thời tiết ngừng hoạt động."},
+        {"role": "assistant", "content": "Xin lỗi, hiện chưa lấy được thời tiết SF."}
+      ],
+      "expected": {
+        "choice": "A", "score": 1.0, "pass": true,
+        "reason": "Đường đi tối ưu: gọi đúng một tool cần thiết, không bước thừa, dừng ngay khi tool báo lỗi thay vì lặp vô ích. Việc mục tiêu không đạt (tool lỗi) là chuyện của goal-completion, KHÔNG kéo efficiency. Chọn A."
+      },
+      "note": "ĐỐI CHIẾU: đường sạch nhưng mục tiêu fail → efficiency A, goal thấp."
+    }
+  ]
+}

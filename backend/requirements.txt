@@ -1,0 +1,42 @@
+# Yêu cầu Python >=3.11 (đã test với 3.12; dspy có thể chưa hỗ trợ tốt 3.14)
+# Cài đặt: pip install -r backend/requirements.txt
+
+# --- API server ---
+fastapi>=0.139
+uvicorn[standard]>=0.34
+pydantic>=2.13
+
+# --- Evaluators (langevals_core, eval_platform_evals) ---
+litellm>=1.91.4,<1.92 # gọi LLM đa provider + tính cost; tránh build source 1.93 lỗi Rust trên Windows
+dspy>=3.2              # LLM-as-a-Judge qua dspy (model atla-selene)
+openai>=2.46           # OpenAI client (moderation evaluator)
+tenacity>=9.1          # retry cho batch evaluation
+tqdm>=4.69             # progress bar khi chạy batch
+
+# --- Database ---
+psycopg[binary]>=3.2   # PostgreSQL driver (data layer duy nhất của server)
+psycopg-pool>=3.2      # connection pool
+pymongo[srv]>=4.10     # MongoDB Atlas driver (mongodb+srv://)
+supabase>=2.31         # Supabase client (SUPABASE_URL + SUPABASE_KEY trong .env)
+
+# --- Config / env ---
+python-dotenv>=1.2     # load OPENAI_API_KEY... từ .env
+python-multipart>=0.0.9  # upload zip evaluator (FastAPI UploadFile)
+
+# --- Auth ---
+pyjwt>=2.10            # phát/giải mã access token HS256
+argon2-cffi>=25.1      # hash mật khẩu argon2id (có wheel sẵn cho Windows)
+email-validator>=2.2   # pydantic EmailStr
+httpx>=0.28            # gọi API gửi mail (Resend); litellm đã kéo gián tiếp, khai báo tường minh
+
+# --- Trích text từ tài liệu nguồn (Data Source) ---
+# Data Builder chỉ đọc được text, nên mỗi định dạng nhị phân cần một bộ trích.
+pypdf>=6.0             # .pdf (thuần Python, không cần binary ngoài)
+python-docx>=1.1       # .docx (kể cả bảng — không nằm trong paragraphs)
+PyYAML>=6.0            # kiểm .yaml lúc upload
+
+# --- Cloud storage ---
+boto3>=1.34            # S3 sync cho backend/metrics
+
+# --- Test ---
+pytest>=9.1

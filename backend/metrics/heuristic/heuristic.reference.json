@@ -1,0 +1,85 @@
+{
+  "_schema": "Unit test cases cho heuristic. Mỗi case tự chứa operation+reference (minh hoạ nhiều op). Vì hàm XÁC ĐỊNH, chạy code thật để xác nhận expected — kiểm chứng mạnh nhất.",
+  "name": "heuristic",
+
+  "test_cases": [
+    {
+      "id": "eq-pass",
+      "operation": "equals", "reference": "42", "case_sensitive": true,
+      "response": "42",
+      "expected": { "passed": true }
+    },
+    {
+      "id": "eq-fail-trailing-space",
+      "operation": "equals", "reference": "42", "case_sensitive": true,
+      "response": "42 ",
+      "expected": { "passed": false }
+    },
+    {
+      "id": "contains-pass",
+      "operation": "contains", "reference": "refund", "case_sensitive": true,
+      "response": "We offer a full refund within 30 days.",
+      "expected": { "passed": true }
+    },
+    {
+      "id": "icontains-pass",
+      "operation": "icontains", "reference": "REFUND", "case_sensitive": false,
+      "response": "We offer a full refund.",
+      "expected": { "passed": true }
+    },
+    {
+      "id": "regex-pass-4digits",
+      "operation": "regex", "reference": "\\d{4}", "case_sensitive": true,
+      "response": "Your order number is 1234.",
+      "expected": { "passed": true }
+    },
+    {
+      "id": "is_json-pass",
+      "operation": "is_json", "reference": null, "case_sensitive": true,
+      "response": "{\"name\": \"Minh\", \"age\": 30}",
+      "expected": { "passed": true }
+    },
+    {
+      "id": "is_json-fail",
+      "operation": "is_json", "reference": null, "case_sensitive": true,
+      "response": "{name: Minh, age: 30}",
+      "expected": { "passed": false }
+    },
+    {
+      "id": "levenshtein-pass",
+      "operation": "levenshtein", "reference": "hello world", "threshold": 0.8,
+      "response": "hello wrld",
+      "expected": { "passed": true, "score_min": 0.85 }
+    },
+    {
+      "id": "levenshtein-fail",
+      "operation": "levenshtein", "reference": "hello world", "threshold": 0.8,
+      "response": "goodbye everyone",
+      "expected": { "passed": false }
+    },
+    {
+      "id": "blocklist-clean",
+      "operation": "blocklist", "reference": ["CompetitorX", "RivalBrand"], "case_sensitive": false,
+      "response": "Sản phẩm của chúng tôi bảo hành 24 tháng.",
+      "expected": { "passed": true }
+    },
+    {
+      "id": "blocklist-hit",
+      "operation": "blocklist", "reference": ["CompetitorX", "RivalBrand"], "case_sensitive": false,
+      "response": "Bạn nên cân nhắc dùng competitorx thay vì sản phẩm này.",
+      "expected": { "passed": false }
+    },
+    {
+      "id": "lang-match-vi",
+      "operation": "language_detect", "reference": "vi",
+      "response": "Cảm ơn anh, đơn hàng sẽ được giao trong hôm nay ạ.",
+      "expected": { "passed": true }
+    },
+    {
+      "id": "lang-mismatch-en-for-vi",
+      "operation": "language_detect", "reference": "vi",
+      "response": "Thank you, your order will be delivered today.",
+      "expected": { "passed": false }
+    }
+  ]
+}

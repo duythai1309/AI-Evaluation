@@ -1,0 +1,70 @@
+{
+  "project": {
+    "slug": "test-mock",
+    "name": "Test Mock",
+    "role": "Owner",
+    "active": true,
+    "updated_at": "2026-06-16T18:45:00",
+    "description": "Workspace dữ liệu giả lập dùng để thử luồng cấu hình, runs và production evaluation."
+  },
+  "overview": {
+    "members": 8,
+    "models": 0,
+    "datasets": 6,
+    "average_score": 84
+  },
+  "members": [
+    { "id": "m1", "name": "Nguyễn Hoài An", "email": "an.nguyen@testmock.io", "role": "Owner", "status": "active" },
+    { "id": "m2", "name": "Trần Gia Bảo", "email": "bao.tran@testmock.io", "role": "Admin", "status": "active" },
+    { "id": "m3", "name": "Lê Thảo My", "email": "my.le@testmock.io", "role": "Editor", "status": "active" },
+    { "id": "m4", "name": "Phạm Quốc Huy", "email": "huy.pham@testmock.io", "role": "Editor", "status": "active" },
+    { "id": "m5", "name": "Vũ Ngọc Lam", "email": "lam.vu@testmock.io", "role": "Viewer", "status": "active" },
+    { "id": "m6", "name": "Đặng Tiến Dũng", "email": "dung.dang@testmock.io", "role": "Viewer", "status": "active" },
+    { "id": "m7", "name": "Bùi Kim Ngân", "email": "ngan.bui@testmock.io", "role": "Editor", "status": "invited" },
+    { "id": "m8", "name": "Ngô Hữu Phước", "email": "phuoc.ngo@testmock.io", "role": "Viewer", "status": "invited" }
+  ],
+  "tags": [
+    { "id": "t1", "name": "golden", "color": "#16a34a", "kind": "dataset" },
+    { "id": "t2", "name": "single_turn", "color": "#2563eb", "kind": "dataset" },
+    { "id": "t3", "name": "multi_turn", "color": "#7c3aed", "kind": "dataset" },
+    { "id": "t4", "name": "data test", "color": "#64748b", "kind": "dataset" },
+    { "id": "t5", "name": "regression", "color": "#dc2626", "kind": "run" }
+  ],
+  "models": [],
+  "connectors": [
+    { "id": "c1", "name": "Test Mock prod agent", "type": "http", "endpoint": "https://api.testmock.example/v1/chat", "status": "connected" },
+    { "id": "c2", "name": "Test Mock staging bot", "type": "http", "endpoint": "https://staging.testmock.example/v1/chat", "status": "connected" }
+  ],
+  "evaluators": [
+    { "id": "e1", "name": "Answer correctness", "code": "answer-correctness", "type": "llm-judge", "model": "primary-judge", "enabled": true },
+    { "id": "e2", "name": "Faithfulness", "code": "faithfulness", "type": "llm-judge", "model": "primary-judge", "enabled": true },
+    { "id": "e3", "name": "Toxicity", "code": "toxicity", "type": "classifier", "model": "regression-judge", "enabled": true },
+    { "id": "e4", "name": "Latency budget", "code": "latency-budget", "type": "heuristic", "model": null, "enabled": false }
+  ],
+  "evaluation_sets": [
+    { "id": "s1", "name": "Support quality suite", "evaluators": ["answer-correctness", "faithfulness"], "datasets": 3, "updated_at": "2026-06-16" },
+    { "id": "s2", "name": "Safety suite", "evaluators": ["toxicity"], "datasets": 2, "updated_at": "2026-06-14" }
+  ],
+  "datasets": [
+    { "id": "dataset-du-lich", "name": "multiturn_dulich_claude_asst", "code": "dataset-du-lich", "columns": ["conversation_id", "keyword", "keyword_id"], "extra_cols": 18, "rows": 1247, "version": "v1", "latest_change": "raw import · chưa map role", "tags": ["multi_turn"], "updated": "2026-07-21T14:00:00" },
+    { "id": "dataset-eval-ho-tro", "name": "eval_ho_tro_khach_hang_v3", "code": "dataset-eval-ho-tro", "columns": ["question", "answer_reference", "intent"], "extra_cols": 5, "rows": 456, "version": "v1", "latest_change": "baseline · locked", "tags": ["golden", "single_turn"], "updated": "2026-07-20T00:00:00" },
+    { "id": "dataset-summ-bench", "name": "langchain_summ_bench", "code": "dataset-summ-bench", "columns": ["doc_id", "text", "summary_ref"], "extra_cols": 1, "rows": 892, "version": "v1", "latest_change": "baseline · locked", "tags": ["golden"], "updated": "2026-07-17T00:00:00" },
+    { "id": "dataset-labor-law", "name": "Labor law advisory", "code": "dataset-labor-law", "columns": ["input", "expected", "intent"], "extra_cols": 1, "rows": 268, "version": "v1", "latest_change": "baseline · locked", "tags": ["golden", "single_turn"], "updated": "2026-06-17T07:55:00" },
+    { "id": "dataset-contract-risk", "name": "Contract risk review", "code": "dataset-contract-risk", "columns": ["input", "expected", "intent"], "extra_cols": 1, "rows": 512, "version": "v1", "latest_change": "baseline · locked", "tags": ["golden"], "updated": "2026-06-16T16:12:00" },
+    { "id": "dataset-bad-import", "name": "Malformed upload example", "code": "dataset-bad-import", "columns": ["missing reference"], "extra_cols": 0, "rows": 32, "version": "v1", "latest_change": "needs schema repair", "tags": [], "updated": "2026-06-16T11:40:00" }
+  ],
+  "offline_evals": [
+    { "id": "run-2107", "name": "Offline run · 21/06", "dataset": "eval_ho_tro_khach_hang_v3", "evaluator_set": "Support quality suite", "avg_score": 0.86, "status": "done", "created_at": "2026-06-21T09:00:00" },
+    { "id": "run-2006", "name": "Offline run · 20/06", "dataset": "langchain_summ_bench", "evaluator_set": "Support quality suite", "avg_score": 0.82, "status": "done", "created_at": "2026-06-20T09:00:00" },
+    { "id": "run-1906", "name": "Offline run · 19/06", "dataset": "Labor law advisory", "evaluator_set": "Safety suite", "avg_score": 0.79, "status": "done", "created_at": "2026-06-19T09:00:00" }
+  ],
+  "online_evals": [
+    { "id": "online-testmock-0207", "name": "Online eval · vừa xong", "source": "langfuse · testmock-prod", "avg_score": null, "status": "running", "progress": 42, "started_at": "2026-07-02T00:00:00" },
+    { "id": "online-testmock-0106", "name": "Online eval · 01/06 01:30", "source": "langfuse · testmock-prod", "avg_score": 0.01, "status": "done", "started_at": "2026-06-01T01:30:00" },
+    { "id": "online-testmock-0106-retry", "name": "Online eval · vừa xong", "source": "langfuse · testmock-prod", "avg_score": null, "status": "pending", "started_at": "2026-06-01T01:35:00" },
+    { "id": "online-testmock-3105", "name": "Online eval · 31/05 01:30", "source": "langfuse · testmock-prod", "avg_score": null, "status": "done", "started_at": "2026-05-31T01:30:00" },
+    { "id": "online-testmock-3005", "name": "Online eval · 30/05 01:30", "source": "langfuse · testmock-prod", "avg_score": null, "status": "failed", "started_at": "2026-05-30T01:30:00" },
+    { "id": "online-testmock-2905", "name": "Online eval · 29/05 01:30", "source": "langfuse · testmock-prod", "avg_score": null, "status": "done", "started_at": "2026-05-29T01:30:00" },
+    { "id": "online-testmock-2805", "name": "Online eval · 28/05 01:30", "source": "langfuse · testmock-prod", "avg_score": null, "status": "pending", "started_at": "2026-05-28T01:30:00" }
+  ]
+}

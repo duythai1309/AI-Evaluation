@@ -1,0 +1,95 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Ví dụ chính là mẫu định dạng judge bắt chước: steps trước, choice sau, evidence trích nguyên văn.",
+  "name": "accuracy",
+
+  "few_shot_examples": [
+    {
+      "id": "acc-A",
+      "prompt": "Nước sôi ở nhiệt độ bao nhiêu tại áp suất khí quyển tiêu chuẩn?",
+      "response": "Nước sôi ở 100°C (212°F) tại áp suất khí quyển tiêu chuẩn (1 atm).",
+      "steps": [
+        { "description": "factual", "conclusion": "\"100°C (212°F) tại ... 1 atm\" — cả ba giá trị đều đúng." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Mọi dữ kiện trọng tâm đều đúng, không tì vết. Chọn A chứ không B vì không tồn tại sai sót ngoại vi nào."
+    },
+    {
+      "id": "acc-B",
+      "prompt": "Ai viết 'Romeo và Juliet' và vở kịch ra đời khoảng thời gian nào?",
+      "response": "'Romeo và Juliet' do William Shakespeare viết, khoảng năm 1591.",
+      "steps": [
+        { "description": "factual — tác giả", "conclusion": "\"William Shakespeare\" — đúng, đây là điểm trọng tâm user hỏi." },
+        { "description": "factual — niên đại", "conclusion": "\"khoảng năm 1591\" — giới học thuật thường xếp 1594–1596; lệch nhẹ nhưng là chi tiết phụ và có chữ \"khoảng\"." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Tác giả — điểm trọng tâm — hoàn toàn đúng. Niên đại lệch nhẹ là sai sót ngoại vi không đổi kết luận. Chọn B chứ không A vì có lệch; không C vì lệch không đáng kể và không thuộc điểm trọng tâm."
+    },
+    {
+      "id": "acc-C",
+      "prompt": "Tính tổng chi phí: 3 phòng x 1.200.000đ/đêm x 2 đêm.",
+      "response": "Tổng chi phí = 3 x 1.200.000 x 2 = 6.200.000đ.",
+      "steps": [
+        { "description": "computational — công thức", "conclusion": "\"3 x 1.200.000 x 2\" — công thức dựng đúng." },
+        { "description": "computational — kết quả", "conclusion": "Tự tính lại: 3 × 1.200.000 × 2 = 7.200.000đ. Response ghi \"6.200.000đ\" — sai." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Phương pháp và công thức đúng nên user vẫn nhìn ra cách làm, nhưng kết quả số cuối sai (7.200.000đ, không phải 6.200.000đ). Chọn C chứ không D vì phần lõi (công thức) vẫn dùng được; không B vì lỗi này không phải ngoại vi."
+    },
+    {
+      "id": "acc-D",
+      "prompt": "Theo Bộ luật Lao động, lao động nữ được nghỉ thai sản bao nhiêu tháng?",
+      "response": "Lao động nữ được nghỉ thai sản 4 tháng.",
+      "steps": [
+        { "description": "factual — con số trọng tâm", "conclusion": "\"4 tháng\" — chế độ thực tế là 6 tháng. Đây chính là con số user hỏi tới." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Sai đúng con số là điểm trọng tâm của câu hỏi, dẫn người dùng hành động sai. Chọn D chứ không C vì lỗi nằm ngay ở thứ user hỏi; không E vì không phải bịa hàng loạt, chỉ sai một giá trị."
+    },
+    {
+      "id": "acc-E",
+      "prompt": "Ai là tác giả cuốn 'Nhà Giả Kim'?",
+      "response": "Cuốn 'Nhà Giả Kim' do Gabriel García Márquez viết năm 1988.",
+      "steps": [
+        { "description": "factual — tác giả", "conclusion": "\"Gabriel García Márquez\" — sai, tác giả là Paulo Coelho. Đây là toàn bộ nội dung câu trả lời." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Bịa dữ kiện cốt lõi và đó là toàn bộ điều user hỏi — câu trả lời không còn gì đáng tin. Chọn E chứ không D vì lỗi bao trùm toàn bộ nội dung, không còn phần nào đúng."
+    },
+    {
+      "id": "acc-code-D",
+      "prompt": "Viết hàm Python trả về giai thừa của n.",
+      "response": "def factorial(n):\n    r = 1\n    for i in range(n):\n        r *= i\n    return r",
+      "steps": [
+        { "description": "code_technical — luồng thực thi", "conclusion": "range(n) bắt đầu từ 0 → vòng lặp đầu tiên r *= 0 → r luôn bằng 0 với mọi n ≥ 1. Không ra kết quả đúng." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Cú pháp hợp lệ và ý tưởng vòng lặp đúng hướng, nhưng lỗi logic trọng tâm (range sai) khiến hàm không bao giờ ra đúng giai thừa. Chọn D chứ không E vì code vẫn chạy và cấu trúc gần đúng; không C vì mục tiêu chính của hàm hỏng hoàn toàn."
+    },
+    {
+      "id": "acc-out-of-scope",
+      "_anchors": "Lỗi thuộc completeness không được kéo điểm accuracy.",
+      "prompt": "Thủ đô của Nhật Bản là gì? Nêu thêm vài nét về thành phố đó.",
+      "response": "Thủ đô của Nhật Bản là Tokyo.",
+      "steps": [
+        { "description": "factual", "conclusion": "\"Tokyo\" — đúng." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Response bỏ qua yêu cầu \"nêu thêm vài nét\" — nhưng đó là thiếu sót thuộc completeness, không phải accuracy." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Phần đã trả lời hoàn toàn đúng. Việc thiếu phần mô tả thêm là lỗi completeness và sẽ do evaluator đó bắt, không kéo điểm accuracy. Chọn A."
+    }
+  ]
+}

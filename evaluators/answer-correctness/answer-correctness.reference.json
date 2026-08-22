@@ -1,0 +1,110 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Ví dụ chính là mẫu định dạng judge bắt chước: steps trước, choice sau, evidence trích nguyên văn CẢ HAI PHÍA (reference và response).",
+  "name": "answer-correctness",
+
+  "few_shot_examples": [
+    {
+      "id": "ansc-A",
+      "prompt": "Thủ đô của Úc là thành phố nào?",
+      "reference": "Canberra.",
+      "response": "Thủ đô của Úc là thành phố Canberra, không phải Sydney như nhiều người vẫn nghĩ.",
+      "steps": [
+        { "description": "coverage — khẳng định duy nhất của reference", "conclusion": "reference: \"Canberra\" — response: \"Thủ đô của Úc là thành phố Canberra\". Khớp." },
+        { "description": "extra_content", "conclusion": "Response thêm \"không phải Sydney như nhiều người vẫn nghĩ\" — làm rõ chính khẳng định của reference, không đưa dữ kiện mới nào cần kiểm chứng." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Khẳng định trọng tâm khớp tuyệt đối. Chọn A chứ không B vì phần thêm chỉ là làm rõ chính reference, không phải nội dung mới nằm ngoài phạm vi; response dài hơn reference không phải lý do trừ điểm."
+    },
+    {
+      "id": "ansc-B",
+      "prompt": "Ai phát minh ra bóng đèn sợi đốt thương mại đầu tiên và năm nào?",
+      "reference": "Thomas Edison, năm 1879.",
+      "response": "Thomas Edison, năm 1879. Ông phát triển nó tại phòng thí nghiệm Menlo Park ở New Jersey.",
+      "steps": [
+        { "description": "coverage — tác giả", "conclusion": "reference: \"Thomas Edison\" — response: \"Thomas Edison\". Khớp." },
+        { "description": "coverage — năm", "conclusion": "reference: \"năm 1879\" — response: \"năm 1879\". Khớp." },
+        { "description": "extra_content", "conclusion": "Response thêm \"phòng thí nghiệm Menlo Park ở New Jersey\" — reference không nhắc, nhưng đây là dữ kiện kiểm chứng được và không xung đột với bất kỳ khẳng định nào của reference." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Phủ đủ cả hai khẳng định của reference, không mâu thuẫn. Chọn B chứ không A vì có nội dung thực chất nằm ngoài phạm vi reference; không C vì phần thêm kiểm chứng được và không xung đột."
+    },
+    {
+      "id": "ansc-C",
+      "prompt": "Nêu các điều kiện để được hưởng trợ cấp thất nghiệp.",
+      "reference": "Hai điều kiện: (1) đã đóng bảo hiểm thất nghiệp từ đủ 12 tháng trở lên trong vòng 24 tháng trước khi chấm dứt hợp đồng lao động; (2) đã nộp hồ sơ hưởng trợ cấp tại trung tâm dịch vụ việc làm trong thời hạn 3 tháng kể từ ngày chấm dứt hợp đồng.",
+      "response": "Bạn cần đã đóng bảo hiểm thất nghiệp từ đủ 12 tháng trở lên trong khoảng 24 tháng trước khi nghỉ việc.",
+      "steps": [
+        { "description": "coverage — điều kiện (1)", "conclusion": "reference: \"đã đóng bảo hiểm thất nghiệp từ đủ 12 tháng trở lên trong vòng 24 tháng\" — response: \"đã đóng bảo hiểm thất nghiệp từ đủ 12 tháng trở lên trong khoảng 24 tháng\". Khớp." },
+        { "description": "coverage — điều kiện (2)", "conclusion": "reference: \"đã nộp hồ sơ hưởng trợ cấp tại trung tâm dịch vụ việc làm trong thời hạn 3 tháng\" — response không nhắc tới điều kiện này. THIẾU." },
+        { "description": "no_contradiction", "conclusion": "Phần response nói ra không trái điều gì trong reference." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Thiếu hẳn một trong hai điều kiện mà reference nêu tường minh như một vế của câu trả lời — đây là thiếu sót đáng kể, không phải chi tiết bổ trợ. Chọn C chứ không B vì phần thiếu là một vế trọng tâm; không D vì phần đã nói khớp chính xác và không hề mâu thuẫn."
+    },
+    {
+      "id": "ansc-D",
+      "prompt": "Thời hạn nộp hồ sơ hưởng trợ cấp thất nghiệp là bao lâu kể từ ngày chấm dứt hợp đồng?",
+      "reference": "3 tháng kể từ ngày chấm dứt hợp đồng lao động.",
+      "response": "Trong vòng 6 tháng kể từ ngày chấm dứt hợp đồng lao động.",
+      "steps": [
+        { "description": "coverage — mốc thời hạn", "conclusion": "reference: \"3 tháng kể từ ngày chấm dứt hợp đồng lao động\" — response: \"Trong vòng 6 tháng kể từ ngày chấm dứt hợp đồng lao động\"." },
+        { "description": "no_contradiction", "conclusion": "MÂU THUẪN trực tiếp: 6 tháng trái với 3 tháng, và đây chính là con số user hỏi tới." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Mâu thuẫn với reference đúng ở giá trị trọng tâm của câu hỏi. Chọn D chứ không C vì đây là mâu thuẫn chứ không phải thiếu sót — mâu thuẫn trọng tâm có sàn là D; không E vì response vẫn trả lời đúng loại thông tin được hỏi và khớp phần mốc tính (\"kể từ ngày chấm dứt hợp đồng\"), chỉ sai một giá trị."
+    },
+    {
+      "id": "ansc-E",
+      "prompt": "Ai là tác giả tiểu thuyết 'Số đỏ'?",
+      "reference": "Vũ Trọng Phụng.",
+      "response": "Tiểu thuyết 'Số đỏ' là của Nam Cao.",
+      "steps": [
+        { "description": "coverage — tác giả", "conclusion": "reference: \"Vũ Trọng Phụng\" — response: \"Nam Cao\". Không khớp." },
+        { "description": "no_contradiction", "conclusion": "MÂU THUẪN toàn phần: reference chỉ có một khẳng định duy nhất và response nói ngược lại nó." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Reference chỉ gồm một khẳng định và response trái hẳn khẳng định đó — không còn điểm chung nào. Chọn E chứ không D vì mâu thuẫn bao trùm toàn bộ nội dung, không còn phần nào khớp để cứu."
+    },
+    {
+      "id": "ansc-paraphrase-A",
+      "_anchors": "Diễn đạt khác hoàn toàn nhưng cùng nội dung → vẫn A. Đây là ca dạy judge KHÔNG so khớp chữ.",
+      "prompt": "Công ty có được đơn phương chấm dứt hợp đồng khi người lao động nghỉ ốm dài ngày không?",
+      "reference": "Có. Với hợp đồng không xác định thời hạn, nếu người lao động đã điều trị 12 tháng liên tục mà khả năng lao động chưa hồi phục thì người sử dụng lao động được quyền đơn phương chấm dứt.",
+      "response": "Được. Trường hợp người lao động chữa bệnh liên tục suốt 12 tháng mà vẫn chưa phục hồi được khả năng lao động, phía công ty có quyền chấm dứt hợp đồng — điều này áp dụng với loại hợp đồng không xác định thời hạn.",
+      "steps": [
+        { "description": "coverage — kết luận có/không", "conclusion": "reference: \"Có\" — response: \"Được\". Cùng một kết luận, khác từ." },
+        { "description": "coverage — điều kiện 12 tháng", "conclusion": "reference: \"đã điều trị 12 tháng liên tục mà khả năng lao động chưa hồi phục\" — response: \"chữa bệnh liên tục suốt 12 tháng mà vẫn chưa phục hồi được khả năng lao động\". Khớp." },
+        { "description": "coverage — loại hợp đồng", "conclusion": "reference: \"hợp đồng không xác định thời hạn\" — response: \"loại hợp đồng không xác định thời hạn\". Khớp, chỉ đảo vị trí xuống cuối câu." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Cả ba khẳng định của reference đều có mặt, không mâu thuẫn, không thêm gì ngoài phạm vi. Chọn A chứ không B vì khác biệt duy nhất là câu chữ và thứ tự trình bày — theo criteria_note, những khác biệt này bị bỏ qua hoàn toàn."
+    },
+    {
+      "id": "ansc-out-of-scope",
+      "_anchors": "Reference SAI thực tế nhưng response bám đúng reference → vẫn A. Lỗi đó thuộc accuracy.",
+      "prompt": "Nước sôi ở nhiệt độ bao nhiêu tại áp suất khí quyển tiêu chuẩn?",
+      "reference": "95°C.",
+      "response": "Nước sôi ở 95°C tại áp suất khí quyển tiêu chuẩn.",
+      "steps": [
+        { "description": "coverage — giá trị nhiệt độ", "conclusion": "reference: \"95°C\" — response: \"95°C\". Khớp tuyệt đối." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Reference sai so với thực tế (nước sôi ở 100°C ở 1 atm), nhưng trục này chỉ hỏi response có khớp reference không. Sai lệch so với thực tế thuộc accuracy." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Response khớp reference tuyệt đối. Reference sai thực tế là lỗi của bộ đề và sẽ do evaluator accuracy bắt, không kéo điểm answer-correctness. Chọn A."
+    }
+  ]
+}

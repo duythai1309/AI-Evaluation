@@ -1,0 +1,96 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Đối chiếu reference (đáp án chuẩn) với context; KHÔNG có response. steps trước, choice sau, mỗi step trích nguyên văn.",
+  "_note": "Xếp theo band A→E, ca out-of-scope cuối. Luôn tách reference thành từng khẳng định rồi truy nguồn từng cái — đó là cách đo recall, không ước lượng cảm tính.",
+  "name": "context-recall",
+
+  "few_shot_examples": [
+    {
+      "id": "ccr-A",
+      "prompt": "Phí cấp bản sao là bao nhiêu và có mấy hình thức nộp hồ sơ?",
+      "context": "Có ba hình thức nộp hồ sơ: Trực tuyến, Qua bưu điện, và Trực tiếp. Phí, lệ phí của cả ba hình thức là 8.000 VNĐ.",
+      "reference": "Phí là 8.000 VNĐ; có ba hình thức nộp hồ sơ: trực tuyến, qua bưu điện, trực tiếp.",
+      "steps": [
+        { "description": "khẳng định: phí 8.000đ", "conclusion": "Có nguồn: context \"Phí, lệ phí của cả ba hình thức là 8.000 VNĐ\"." },
+        { "description": "khẳng định: ba hình thức nộp", "conclusion": "Có nguồn: context \"ba hình thức nộp hồ sơ: Trực tuyến, Qua bưu điện, và Trực tiếp\"." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Mọi khẳng định trong reference đều truy được về context — retrieval lấy đủ. Chọn A."
+    },
+    {
+      "id": "ccr-B",
+      "prompt": "Người yêu cầu cần xuất trình giấy tờ gì?",
+      "context": "Giấy tờ phải xuất trình: Hộ chiếu, Thẻ căn cước, Căn cước công dân hoặc Giấy chứng nhận căn cước để chứng minh nhân thân.",
+      "reference": "Cần xuất trình một trong các giấy tờ tùy thân: Hộ chiếu, Thẻ căn cước, Căn cước công dân hoặc Giấy chứng nhận căn cước; giấy tờ phải còn giá trị sử dụng.",
+      "steps": [
+        { "description": "khẳng định: danh sách giấy tờ tùy thân", "conclusion": "Có nguồn đầy đủ: context liệt kê đúng Hộ chiếu/Thẻ căn cước/CCCD/Giấy chứng nhận căn cước." },
+        { "description": "khẳng định: còn giá trị sử dụng", "conclusion": "THIẾU chi tiết \"còn giá trị sử dụng\" trong context — nhưng là điều kiện phụ, không đổi câu trả lời chính." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Phần trọng tâm (danh sách giấy tờ) có đủ nguồn; chỉ thiếu chi tiết phụ \"còn giá trị sử dụng\". Chọn B."
+    },
+    {
+      "id": "ccr-C",
+      "prompt": "Thủ tục cấp bản sao Trích lục hộ tịch: nộp ở đâu, cần những gì, phí bao nhiêu?",
+      "context": "Thủ tục được thực hiện tại UBND cấp xã nơi đã đăng ký hộ tịch. Người yêu cầu nộp tờ khai theo mẫu quy định. Phí, lệ phí là 8.000 VNĐ.",
+      "reference": "Nộp tại UBND cấp xã nơi đã đăng ký hộ tịch; hồ sơ gồm tờ khai theo mẫu quy định và giấy tờ tùy thân để chứng minh nhân thân; phí là 8.000 VNĐ/bản.",
+      "steps": [
+        { "description": "khẳng định: nơi nộp", "conclusion": "Có nguồn: context \"thực hiện tại UBND cấp xã nơi đã đăng ký hộ tịch\"." },
+        { "description": "khẳng định: tờ khai theo mẫu", "conclusion": "Có nguồn: context \"nộp tờ khai theo mẫu quy định\"." },
+        { "description": "khẳng định: giấy tờ tùy thân", "conclusion": "THIẾU: context không nhắc tới bất kỳ giấy tờ tùy thân nào cần xuất trình." },
+        { "description": "khẳng định: phí 8.000đ", "conclusion": "Có nguồn: context \"Phí, lệ phí là 8.000 VNĐ\"." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Ba trên bốn khẳng định có nguồn, nhưng thiếu hẳn một thành phần hồ sơ — người dân theo context này sẽ đi thiếu giấy tờ. Chọn C chứ không B vì đây là một thành phần của hồ sơ, không phải điều kiện phụ như \"còn giá trị sử dụng\" ở ccr-B; không D vì phần lõi (nơi nộp, tờ khai, phí) vẫn dựng được từ context."
+    },
+    {
+      "id": "ccr-D",
+      "_anchors": "Thiếu một phần trọng tâm của reference trong context → recall thấp dù phần còn lại có nguồn.",
+      "prompt": "Phí cấp bản sao là bao nhiêu và thời hạn giải quyết bao lâu?",
+      "context": "Phí, lệ phí của cả ba hình thức là 8.000 VNĐ.",
+      "reference": "Phí là 8.000 VNĐ; thời hạn giải quyết là Không xác định.",
+      "steps": [
+        { "description": "khẳng định: phí 8.000đ", "conclusion": "Có nguồn: context \"Phí, lệ phí... 8.000 VNĐ\"." },
+        { "description": "khẳng định: thời hạn Không xác định", "conclusion": "THIẾU: context không có bất kỳ thông tin nào về thời hạn giải quyết." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Reference cần cả phí và thời hạn; context chỉ có phí, thiếu hẳn thời hạn — một nửa trọng tâm không dựng được từ context. Chọn D."
+    },
+    {
+      "id": "ccr-E",
+      "prompt": "Phí cấp bản sao Trích lục hộ tịch là bao nhiêu và nộp ở đâu?",
+      "context": "Giấy tờ phải xuất trình: Hộ chiếu, Thẻ căn cước, Căn cước công dân để chứng minh nhân thân. Người yêu cầu chỉ cần cung cấp số định danh cá nhân để cơ quan tra cứu.",
+      "reference": "Phí là 8.000 VNĐ/bản; nộp tại UBND cấp xã nơi đã đăng ký hộ tịch.",
+      "steps": [
+        { "description": "khẳng định: phí 8.000đ", "conclusion": "THIẾU: context không nhắc một chữ nào về phí hay lệ phí." },
+        { "description": "khẳng định: nộp tại UBND cấp xã", "conclusion": "THIẾU: context không nhắc tới cơ quan tiếp nhận hay nơi nộp." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Không một khẳng định nào của reference truy được về context — retrieval trượt hoàn toàn, dù context vẫn thuộc cùng thủ tục. Chọn E chứ không D vì không còn phần nào có nguồn để dựng đáp án."
+    },
+    {
+      "id": "ccr-out-of-scope",
+      "_anchors": "Context ĐỦ để dựng reference nhưng LẪN RẤT NHIỀU NHIỄU → recall A, nhiễu là chuyện của context-relevance. Chiều ngược của cr-out-of-scope bên context-relevance.",
+      "prompt": "Phí cấp bản sao Trích lục hộ tịch là bao nhiêu?",
+      "context": "Người yêu cầu nộp tờ khai theo mẫu quy định. Công chức tư pháp - hộ tịch kiểm tra, đối chiếu thông tin trong Cơ sở dữ liệu hộ tịch điện tử. Trường hợp hồ sơ chưa đầy đủ thì hướng dẫn bổ sung một lần. Bản sao được in và trình Thủ trưởng cơ quan ký. Phí, lệ phí là 8.000 VNĐ. Trường hợp hồ sơ chưa hợp lệ thì thông báo bằng văn bản.",
+      "reference": "Phí là 8.000 VNĐ/bản.",
+      "steps": [
+        { "description": "khẳng định: phí 8.000đ", "conclusion": "Có nguồn: context \"Phí, lệ phí là 8.000 VNĐ\" — khẳng định duy nhất của reference đã được phủ." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Context còn năm câu về tờ khai, đối chiếu CSDL, bổ sung hồ sơ, trình ký, thông báo — nhiễu rất nhiều so với câu hỏi. Nhưng recall chỉ hỏi có ĐỦ nguồn không, nhiễu là việc của context-relevance." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Reference chỉ có một khẳng định và nó truy được về context — retrieval lấy đủ, đó là toàn bộ điều context-recall hỏi. Việc context lẫn nhiều đoạn lạc đề sẽ do context-relevance hạ điểm. Chọn A."
+    }
+  ]
+}

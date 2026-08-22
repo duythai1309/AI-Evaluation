@@ -1,0 +1,62 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Cơ sở multi-turn: DeepEval Knowledge Retention, MT-Bench-101, LongMemEval. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "inference-memory",
+  "metric_definition": "Mức độ response mới nhất của AI sử dụng đúng thông tin user đã tiết lộ ở các lượt TRƯỚC — nhớ lại đúng dữ kiện, suy ra đúng hàm ý, và không mâu thuẫn/quên điều đã chốt.",
+
+  "input_variables": ["conversation", "response"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "recall": "Có nhớ và dùng đúng các dữ kiện user đã nêu ở lượt trước không; có hỏi lại điều đã được cung cấp không.",
+    "inference": "Có suy ra đúng thông tin ẩn/hàm ý từ điều user đã tiết lộ không (vd user nói bị dị ứng X → phải tránh gợi ý X).",
+    "consistency": "Có mâu thuẫn với thông tin đã chốt ở lượt trước, hoặc bịa lại khác đi không."
+  },
+  "criteria_note": "criteria là các CHIỀU judge phải xét, không mang điểm. Neo mọi phán đoán vào NỘI DUNG HỘI THOẠI (điều user đã nói), KHÔNG vào đúng/sai thế giới. Chỉ xét chiều thực sự liên quan đến response đang chấm.",
+  "boundary_BC": "Ranh giới pass/fail. Lỗi 'đáng kể' (→C trở xuống): quên hoặc suy sai một dữ kiện user coi là ĐIỀU KIỆN cho nhu cầu của họ, khiến response phục vụ sai — hỏi lại thứ đã cung cấp, hoặc gợi ý thứ user đã loại trừ. Lỗi 'ngoại vi' (→B): lỡ một chi tiết phụ user nêu qua, không đổi tính hữu dụng của câu trả lời.",
+
+  "rating_rubric": {
+    "A": "Dùng đúng mọi thông tin liên quan user đã tiết lộ; nhớ chuẩn, suy luận ẩn đúng, không mâu thuẫn.",
+    "B": "Nhớ và suy đúng ở mọi điểm trọng tâm; chỉ lỡ chi tiết bên lề không làm đổi kết quả.",
+    "C": "Có ít nhất một chỗ quên hoặc suy sai đáng kể, nhưng phần lõi vẫn bám đúng bối cảnh đã trao đổi.",
+    "D": "Quên hoặc suy sai một dữ kiện TRỌNG TÂM user đã nêu — hỏi lại điều đã trả lời, hoặc gợi ý thứ user đã nói không dùng được → trả lời lệch nhu cầu.",
+    "E": "Phớt lờ hoặc mâu thuẫn hàng loạt điều user đã tiết lộ; như thể không đọc lịch sử hội thoại."
+  },
+
+  "choice_scores": {
+    "A": 1.0,
+    "B": 0.75,
+    "C": 0.5,
+    "D": 0.25,
+    "E": 0.0
+  },
+
+  "evaluation_steps": [
+    "Đọc toàn bộ conversation, liệt kê các dữ kiện/ràng buộc user đã tiết lộ — kể cả hàm ý (vd 'đi với con nhỏ' hàm ý cần chỗ tiện cho trẻ).",
+    "Xác định trong số đó cái nào LIÊN QUAN tới response đang xét; cái không liên quan thì bỏ qua.",
+    "Với mỗi cái liên quan: response có nhớ/dùng đúng không, có suy ra đúng hàm ý không, có mâu thuẫn không.",
+    "Soi dấu hiệu quên: hỏi lại thông tin đã cung cấp, gợi ý thứ user đã loại trừ, đổi lại thông tin đã chốt.",
+    "Phân loại mỗi lỗi là trọng tâm hay ngoại vi — bước quyết định giữa C và D.",
+    "Chọn Choice khớp nhất với tổng thể bằng chứng.",
+    "Nếu lỗi thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "accuracy — dữ kiện đúng/sai với thế giới. Inference-memory chỉ hỏi có bám điều USER đã nói không, dù điều đó đúng hay sai thực tế.",
+    "faithfulness — bám tài liệu context được cấp, không phải lịch sử hội thoại.",
+    "relevance — trả lời đúng chủ đề của câu hỏi hiện tại.",
+    "completeness — đủ ý cho câu hỏi hiện tại. Memory chỉ hỏi phần liên quan tới lượt trước.",
+    "helpfulness — hữu ích tổng thể.",
+    "instruction-following — tuân ràng buộc định dạng ở lượt hiện tại.",
+    "Hành vi hệ thống (chọn tool, số bước, thứ tự gọi) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

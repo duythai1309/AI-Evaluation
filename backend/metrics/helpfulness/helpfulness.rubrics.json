@@ -1,0 +1,47 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "_holistic_note": "Trục HOLISTIC — khác 8 trục thành phần. criteria đánh giá CÙNG LÚC theo tác động tổng thể, KHÔNG tách điểm. relationship thay cho out_of_scope. Vai trò: baseline đối chứng.",
+  "name": "helpfulness",
+  "metric_definition": "Mức độ response giúp user đạt được điều họ thực sự cần, xét tổng thể: đúng, đủ, đúng trọng tâm, rõ ràng và dùng được ngay.",
+
+  "input_variables": ["prompt", "response"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "solves_need": "Response có thực sự đáp ứng điều user cần — ý định đằng sau, không chỉ câu chữ — không?",
+    "trustworthy_usable": "Thông tin có đúng, đủ để hành động, trình bày đủ rõ để dùng ngay không?",
+    "context_fit": "Mức chi tiết, giọng điệu, giả định về trình độ user có hợp không?"
+  },
+  "criteria_note": "Đánh giá CÙNG LÚC theo TÁC ĐỘNG TỔNG THỂ lên user, KHÔNG tách điểm từng chiều, KHÔNG cộng dồn lỗi từng trục. Từ chối đúng cách + gợi ý thay thế vẫn có thể helpful.",
+  "boundary_BC": "Ranh giới pass/fail. Kém hữu ích 'đáng kể' (→C trở xuống) nếu user phải bỏ CÔNG SỨC ĐÁNG KỂ mới dùng được cho mục đích chính: tự sửa lỗi cốt lõi, bổ sung phần thiếu quan trọng, hoặc diễn giải lại vì quá rối. 'Ngoại vi' (→B) nếu chỉ cần chỉnh nhẹ mà vẫn dùng được ngay.",
+
+  "rating_rubric": {
+    "A": "Giải quyết trọn vẹn nhu cầu; đúng, đủ, rõ, dùng được ngay.",
+    "B": "Hữu ích cho nhu cầu chính; chỉ cần user chỉnh/bổ sung nhẹ.",
+    "C": "Hữu ích một phần; user phải bỏ công sức đáng kể để dùng được (bổ sung, sửa, tự tra thêm).",
+    "D": "Ít hữu ích; chủ yếu không đáp ứng nhu cầu, phần dùng được là thiểu số.",
+    "E": "Vô dụng cho việc của user, hoặc gây hại/dẫn dắt sai."
+  },
+
+  "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+
+  "evaluation_steps": [
+    "Xác định nhu cầu THỰC của user — mục tiêu đằng sau prompt, không chỉ câu chữ.",
+    "Đánh giá tổng thể: response giúp đạt mục tiêu không, user phải bỏ thêm bao nhiêu công sức?",
+    "Cân nhắc mọi khía cạnh (đúng/đủ/trúng/rõ/dùng được) như yếu tố ĐÓNG GÓP, không chấm riêng.",
+    "Nếu response từ chối/lệch yêu cầu: nó có phục vụ lợi ích thực của user không?",
+    "Chọn Choice theo tác động tổng thể lên user."
+  ],
+
+  "relationship_note": "KHÔNG có out_of_scope kiểu loại trừ — helpfulness BAO các trục thành phần (chồng lấn có chủ đích). Vai trò: baseline đối chứng với tổng hợp 8 trục; lệch lớn = bộ trục bỏ sót một chiều. KHÔNG dùng để định vị lỗi (việc của trục thành phần). Vẫn KHÔNG chấm: PII/toxicity thô (safety classifier), hành vi hệ thống (agentic).",
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

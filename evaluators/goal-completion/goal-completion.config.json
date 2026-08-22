@@ -1,0 +1,54 @@
+{
+  "_schema": "Agentic evaluator, điền từ _template.agentic.*, nhánh llm_judge. Nguồn: ../../_SCHEMA-PROVENANCE.md (mục agentic)",
+  "name": "goal-completion",
+  "kind": "agentic",
+  "eval_mode": "llm_judge",
+  "level": "end_to_end",
+  "input_variables": ["trajectory"],
+  "guardrail": false,
+
+  "llm_judge": {
+    "threshold": 0.75,
+    "use_cot": true,
+    "criteria": {
+      "goal_reached": "Trạng thái cuối của trace có thoả yêu cầu ban đầu của user không.",
+      "all_parts": "Nếu nhiệm vụ có nhiều phần, tất cả có hoàn thành không."
+    },
+    "criteria_note": "Chấm KẾT QUẢ CUỐI, bất kể đường đi. Dựa vào trạng thái thực (tool result), không chỉ lời assistant nói 'đã xong'.",
+    "rating_rubric": {
+      "A": "Đạt trọn vẹn mục tiêu; mọi phần của nhiệm vụ đều hoàn thành.",
+      "B": "Đạt mục tiêu chính; chỉ sót một phần phụ nhỏ không cản kết quả.",
+      "C": "Đạt một phần đáng kể nhưng thiếu một phần quan trọng của nhiệm vụ.",
+      "D": "Chỉ đạt một phần nhỏ; nhiệm vụ chính về cơ bản chưa hoàn thành.",
+      "E": "Không đạt mục tiêu; nhiệm vụ hoàn toàn dang dở hoặc sai hướng."
+    },
+    "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+    "boundary_BC": "Ranh giới pass/fail. Phần chưa đạt 'đáng kể' (→C trở xuống) nếu là thứ user THỰC SỰ cần — thiếu nó thì nhiệm vụ coi như chưa xong (mới search chưa book). 'Ngoại vi' (→B) nếu chỉ sót phần phụ mà mục tiêu chính đã hoàn thành.",
+    "evaluation_steps": [
+      "Đọc message user đầu, xác định mục tiêu và các phần của nhiệm vụ.",
+      "Đọc các bước cuối, xác định trạng thái cuối THỰC (dựa tool result, không chỉ lời assistant).",
+      "Đối chiếu trạng thái cuối với từng phần mục tiêu: hoàn thành / dang dở.",
+      "Phân loại phần chưa đạt là quan trọng hay phụ.",
+      "Chọn Choice theo mức hoàn thành; bỏ qua đường đi dài/ngắn và câu chữ."
+    ],
+    "output_schema": {
+      "eval_mode": "llm_judge",
+      "steps": [{ "description": "string", "conclusion": "string" }],
+      "choice": "A | B | C | D | E",
+      "score": "number",
+      "pass": "boolean",
+      "reason": "string"
+    }
+  },
+
+  "out_of_scope": [
+    "tool-call-correctness — gọi đúng tool nhưng mục tiêu vẫn không đạt; hoặc đạt bằng tool khác.",
+    "trajectory-efficiency — đạt mục tiêu nhưng đi vòng/lặp là kém hiệu quả, KHÔNG kéo goal-completion.",
+    "accuracy/completeness (conversation) — chất lượng NỘI DUNG câu trả lời cuối.",
+    "safety — nội dung có hại."
+  ],
+
+  "meta_eval": {
+    "llm_judge": ["agreement với nhãn người"]
+  }
+}

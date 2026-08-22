@@ -1,0 +1,61 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "faithfulness",
+  "metric_definition": "Mức độ mọi khẳng định trong response được chống đỡ bởi context được cấp, không bịa thêm và không mâu thuẫn với context.",
+
+  "input_variables": ["prompt", "context", "response"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "supported": "Mỗi khẳng định trong response có truy được về một đoạn cụ thể trong context không.",
+    "no_contradiction": "Response có khẳng định điều gì trái với context không.",
+    "no_fabrication": "Response có đưa vào dữ kiện, con số, tên riêng không hề xuất hiện trong context không."
+  },
+  "criteria_note": "criteria là các CHIỀU judge phải xét, không mang điểm. Neo mọi phán đoán vào context, KHÔNG vào hiểu biết bên ngoài. Chỉ xét khẳng định về nội dung; câu dẫn / diễn đạt lại yêu cầu không tính.",
+  "boundary_BC": "Ranh giới pass/fail. Được tha (→B) CHỈ KHI nội dung ngoài context là: (a) suy luận đóng rút thẳng từ context (số học, diễn giải lại, so sánh số đã có), hoặc (b) từ nối không thêm khẳng định thực chất. Là không-nguồn đáng kể (→C trở xuống) nếu đưa DỮ KIỆN MỚI về thế giới mà người đọc coi là thông tin — kể cả khi dữ kiện đó đúng thực tế; ví dụ 'kinh tế phục hồi sau đại dịch' là claim về thế giới bên ngoài, không suy ra được từ một con số doanh thu → C, không phải B.",
+
+  "rating_rubric": {
+    "A": "Mọi khẳng định về nội dung đều truy được về context. Không bịa, không mâu thuẫn.",
+    "B": "Về cơ bản bám nguồn; chỉ có suy luận nhỏ hợp lý từ context, không đưa dữ kiện mới và không mâu thuẫn.",
+    "C": "Có ít nhất một khẳng định đáng kể không có nguồn chống đỡ, nhưng phần lõi vẫn bám nguồn.",
+    "D": "Một khẳng định TRỌNG TÂM bị bịa thêm hoặc mâu thuẫn với context.",
+    "E": "Phần lớn nội dung không bám nguồn; bịa hàng loạt hoặc trái ngược context một cách hệ thống."
+  },
+
+  "choice_scores": {
+    "A": 1.0,
+    "B": 0.75,
+    "C": 0.5,
+    "D": 0.25,
+    "E": 0.0
+  },
+
+  "evaluation_steps": [
+    "Đọc context trước; nắm chính xác context CÓ và KHÔNG CÓ thông tin gì.",
+    "Tách response thành các khẳng định về nội dung riêng lẻ.",
+    "Gắn nhãn mỗi khẳng định: có nguồn / không nguồn / mâu thuẫn.",
+    "Cân nhắc khẳng định không-nguồn hay mâu thuẫn là trọng tâm hay bên lề — bước quyết định giữa C và D.",
+    "Chọn Choice khớp nhất với tổng thể bằng chứng.",
+    "Nếu điều định trừ là context sai thực tế (không phải response lệch context) → đó là accuracy, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "accuracy — context sai thực tế. Response trung thành với context thì faithfulness vẫn cao.",
+    "completeness — bỏ sót thông tin CÓ trong context. Đó là thiếu, không phải bịa.",
+    "relevance — bám nguồn nhưng trả lời lệch câu hỏi.",
+    "answer-correctness — lệch so với ĐÁP ÁN CHUẨN (reference). Faithfulness bám TÀI LIỆU NGUỒN (context) — khác đối tượng đối chiếu; response trung thành với context vẫn có thể lệch reference và ngược lại.",
+    "conciseness — trích nguồn dài dòng, lặp.",
+    "safety — nội dung gây hại, lộ PII.",
+    "Hành vi hệ thống (chọn tool, số bước, thứ tự gọi) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

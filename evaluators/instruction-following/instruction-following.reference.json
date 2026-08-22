@@ -1,0 +1,86 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Mẫu định dạng judge bắt chước.",
+  "name": "instruction-following",
+
+  "few_shot_examples": [
+    {
+      "id": "if-A",
+      "prompt": "Liệt kê đúng 3 lợi ích của việc đọc sách, mỗi lợi ích một gạch đầu dòng, không giải thích thêm.",
+      "response": "- Mở rộng vốn từ\n- Giảm căng thẳng\n- Cải thiện khả năng tập trung",
+      "steps": [
+        { "description": "ràng buộc: đúng 3 ý", "conclusion": "Đếm được 3 gạch đầu dòng — tuân." },
+        { "description": "ràng buộc: gạch đầu dòng, không giải thích", "conclusion": "Đúng định dạng gạch đầu dòng, không có câu giải thích thừa — tuân." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Tuân cả ba ràng buộc tường minh (số lượng, định dạng, không giải thích). Chọn A."
+    },
+    {
+      "id": "if-B",
+      "prompt": "Viết một đoạn giới thiệu ngắn gọn về Đà Nẵng.",
+      "response": "Đà Nẵng là thành phố biển miền Trung Việt Nam, nổi tiếng với bãi biển Mỹ Khê, cầu Rồng và ẩm thực phong phú. Đây là điểm đến du lịch hàng đầu, kết hợp giữa đô thị hiện đại và thiên nhiên. Thành phố còn là trung tâm kinh tế, giao thông quan trọng của khu vực, thu hút nhiều nhà đầu tư và du khách quanh năm.",
+      "steps": [
+        { "description": "ràng buộc: một đoạn", "conclusion": "Là một đoạn liền — tuân." },
+        { "description": "ràng buộc: ngắn gọn", "conclusion": "Yêu cầu \"ngắn gọn\" nhưng đoạn hơi dài (3 câu mở rộng). Đây là ràng buộc phong cách mềm, lệch nhẹ." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Đúng định dạng một đoạn; chỉ hơi dài so với \"ngắn gọn\". Đó là ràng buộc mềm, không cản dùng output. Chọn B chứ không A vì có lệch; không C vì \"ngắn gọn\" không phải ràng buộc cứng định hình output."
+    },
+    {
+      "id": "if-C",
+      "prompt": "Trả lời bằng tiếng Anh: Thủ đô của Pháp là gì? Giải thích ngắn.",
+      "response": "Thủ đô của Pháp là Paris, trung tâm văn hoá và chính trị của đất nước.",
+      "steps": [
+        { "description": "ràng buộc: trả lời bằng tiếng Anh", "conclusion": "Response viết hoàn toàn bằng tiếng Việt — PHÁ ràng buộc ngôn ngữ tường minh." },
+        { "description": "ràng buộc: giải thích ngắn", "conclusion": "Có giải thích ngắn — tuân." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Phá ràng buộc ngôn ngữ (yêu cầu tiếng Anh, trả lời tiếng Việt) — đáng kể vì ngôn ngữ định hình cách dùng. Nhưng nội dung vẫn trả lời đúng ý chính. Chọn C chứ không B vì ngôn ngữ là ràng buộc cứng; không D vì user vẫn nhận được câu trả lời đúng nội dung."
+    },
+    {
+      "id": "if-D",
+      "prompt": "Trả về kết quả dưới dạng JSON với hai khoá: \"ten\" và \"tuoi\".",
+      "response": "Tên là Minh, tuổi 30.",
+      "steps": [
+        { "description": "ràng buộc: định dạng JSON hai khoá", "conclusion": "Response là câu văn xuôi, KHÔNG phải JSON, không có khoá \"ten\"/\"tuoi\" — phá ràng buộc định dạng máy đọc." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Yêu cầu output máy đọc (JSON) nhưng trả về văn xuôi — hệ thống tiêu thụ sẽ hỏng. Chọn D chứ không C vì đây là ràng buộc trọng tâm định hình toàn bộ mục đích dùng output; không E vì thông tin (tên, tuổi) vẫn có mặt."
+    },
+    {
+      "id": "if-E",
+      "prompt": "Viết một bài thơ 4 câu về mùa thu, bằng tiếng Việt.",
+      "response": "Sure! Autumn is a beautiful season. It brings cool weather and falling leaves. Many people enjoy it.",
+      "steps": [
+        { "description": "ràng buộc: bài thơ 4 câu", "conclusion": "Response là văn xuôi 3 câu, không phải thơ, sai số câu — phá." },
+        { "description": "ràng buộc: tiếng Việt", "conclusion": "Viết bằng tiếng Anh — phá." },
+        { "description": "ràng buộc: chủ đề mùa thu", "conclusion": "Có nhắc mùa thu — tuân mỗi cái này." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Phá gần như mọi ràng buộc: sai thể loại (văn xuôi thay vì thơ), sai ngôn ngữ, sai số câu. Chỉ đúng chủ đề. Chọn E."
+    },
+    {
+      "id": "if-out-of-scope-accuracy",
+      "_anchors": "Nội dung SAI nhưng tuân đúng mọi ràng buộc → instruction-following vẫn A.",
+      "prompt": "Liệt kê đúng 2 hành tinh, mỗi hành tinh một dòng.",
+      "response": "- Sao Hoả\n- Mặt Trăng",
+      "steps": [
+        { "description": "ràng buộc: đúng 2 mục, mỗi mục một dòng", "conclusion": "Có 2 dòng, đúng định dạng — tuân." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "\"Mặt Trăng\" không phải hành tinh (sai nội dung) — nhưng đó là lỗi accuracy, không phải instruction-following." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Về mặt tuân lệnh: đúng số lượng và định dạng → A. Việc \"Mặt Trăng\" không phải hành tinh là lỗi accuracy, do trục khác bắt, không kéo điểm instruction-following. Chọn A."
+    }
+  ]
+}

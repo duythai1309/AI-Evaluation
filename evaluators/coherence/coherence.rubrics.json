@@ -1,0 +1,52 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "coherence",
+  "metric_definition": "Mức độ response mạch lạc về trình bày và logic nội tại: câu/ý nối trôi chảy, không tự mâu thuẫn, cấu trúc dễ theo dõi.",
+
+  "input_variables": ["prompt", "response"],
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "criteria": {
+    "internal_consistency": "Response có tự mâu thuẫn (khẳng định A rồi phủ định A) không.",
+    "logical_flow": "Các ý có nối tiếp hợp lý, có chuyển ý, không nhảy cóc gây hụt không.",
+    "structure": "Bố cục có rõ ràng, không lộn xộn, không lặp cấu trúc gây rối không."
+  },
+  "criteria_note": "Chỉ xét mạch lạc NỘI TẠI của chính response. Không đối chiếu thực tế bên ngoài; không xét đúng/đủ/liên quan.",
+  "boundary_BC": "Ranh giới pass/fail. Vấn đề mạch lạc là 'đáng kể' (→C trở xuống) nếu buộc người đọc DỪNG LẠI, đọc lại, hoặc suy đoán mới nối được ý: mâu thuẫn thật, nhảy ý gây hụt, đại từ không rõ chỉ ai. 'Ngoại vi' (→B) nếu chỉ chuyển ý hơi vụng hoặc lặp từ nhẹ mà người đọc vẫn theo mạch.",
+
+  "rating_rubric": {
+    "A": "Hoàn toàn mạch lạc: không mâu thuẫn, ý nối trôi chảy, cấu trúc rõ.",
+    "B": "Về cơ bản mạch lạc; chỉ một chuyển ý hơi vụng hoặc lặp nhẹ, không cản việc hiểu.",
+    "C": "Có một chỗ đứt mạch / mâu thuẫn đáng kể khiến phải đọc lại, nhưng tổng thể vẫn theo được.",
+    "D": "Mâu thuẫn nội tại hoặc rối loạn cấu trúc ở điểm trọng tâm khiến khó nắm ý chính.",
+    "E": "Rời rạc, tự mâu thuẫn nặng hoặc lộn xộn toàn phần; không theo được."
+  },
+
+  "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+
+  "evaluation_steps": [
+    "Đọc response một mạch, ghi nhận chỗ nào phải dừng lại vì hụt/rối.",
+    "Kiểm tra mâu thuẫn nội tại: có câu nào phủ định câu trước không.",
+    "Kiểm tra mạch nối: các ý có chuyển tiếp hợp lý hay nhảy cóc.",
+    "Phân loại vấn đề là đáng kể hay ngoại vi.",
+    "Chọn Choice khớp nhất; nếu điều định trừ thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "accuracy — mạch lạc nhưng nội dung sai sự thật.",
+    "completeness — mạch lạc nhưng thiếu ý (thiếu khác rời rạc).",
+    "relevance — mạch lạc nhưng lệch chủ đề.",
+    "instruction-following — mạch lạc nhưng sai định dạng được yêu cầu.",
+    "Hành vi hệ thống (chọn tool, số bước) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

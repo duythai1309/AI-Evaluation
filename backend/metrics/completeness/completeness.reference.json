@@ -1,0 +1,114 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Mẫu định dạng judge bắt chước. Phủ CẢ HAI nhánh: reference-based (có key_points) và reference-free (key_points null).",
+  "name": "completeness",
+
+  "few_shot_examples": [
+    {
+      "id": "comp-A-refbased",
+      "_anchors": "Nhánh reference-based, phủ hết key_points → A.",
+      "prompt": "Nêu các nguyên nhân chính gây biến đổi khí hậu.",
+      "key_points": ["Khí thải nhà kính từ nhiên liệu hoá thạch", "Phá rừng", "Nông nghiệp / chăn nuôi", "Sản xuất công nghiệp"],
+      "response": "Các nguyên nhân chính gồm: khí thải từ đốt than-dầu-khí, nạn phá rừng, phát thải từ nông nghiệp và chăn nuôi, cùng khí thải từ sản xuất công nghiệp.",
+      "mode": "reference-based",
+      "steps": [
+        { "description": "đối chiếu 4 key_points", "conclusion": "Chạm đủ: \"đốt than-dầu-khí\"→nhiên liệu hoá thạch ✓, \"phá rừng\" ✓, \"nông nghiệp và chăn nuôi\" ✓, \"sản xuất công nghiệp\" ✓." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Phủ trọn 4/4 key_point. Chọn A."
+    },
+    {
+      "id": "comp-free-A",
+      "_anchors": "Nhánh reference-free (không key_points), tự suy điểm cốt lõi, phủ đủ → A.",
+      "prompt": "Thủ đô của Pháp là gì?",
+      "key_points": null,
+      "response": "Thủ đô của Pháp là Paris.",
+      "mode": "reference-free",
+      "steps": [
+        { "description": "tự suy điểm cốt lõi", "conclusion": "Câu hỏi đơn chỉ đòi một thông tin: tên thủ đô. Response nêu \"Paris\" — phủ đủ điểm cốt lõi duy nhất." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Reference-free: điểm cốt lõi bắt buộc duy nhất (tên thủ đô) đã có. Không thiếu gì bắt buộc. Chọn A — không trừ vì \"giá mà nói thêm về Paris\"."
+    },
+    {
+      "id": "comp-B-refbased",
+      "_anchors": "Thiếu một điểm PHỤ trong key_points → B.",
+      "prompt": "Giới thiệu về loài ong mật.",
+      "key_points": ["Vai trò thụ phấn", "Sản xuất mật ong", "Cấu trúc đàn (ong chúa/thợ/đực)", "Tên khoa học Apis mellifera"],
+      "response": "Ong mật đóng vai trò quan trọng trong thụ phấn cây trồng và sản xuất mật ong. Đàn ong gồm ong chúa, ong thợ và ong đực với phân công rõ ràng.",
+      "mode": "reference-based",
+      "steps": [
+        { "description": "đối chiếu key_points", "conclusion": "Chạm: thụ phấn ✓, sản xuất mật ✓, cấu trúc đàn ✓. Thiếu: \"tên khoa học Apis mellifera\"." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Phủ 3/4, chỉ thiếu tên khoa học — điểm bổ sung không cản việc giới thiệu loài ong. Chọn B chứ không A vì có thiếu; không C vì điểm thiếu là phụ, không phải cốt lõi."
+    },
+    {
+      "id": "comp-C-refbased",
+      "_anchors": "Thiếu điểm CỐT LÕI → C.",
+      "prompt": "Nêu các nguyên nhân chính gây biến đổi khí hậu.",
+      "key_points": ["Khí thải nhà kính từ nhiên liệu hoá thạch", "Phá rừng", "Nông nghiệp / chăn nuôi", "Sản xuất công nghiệp"],
+      "response": "Nguyên nhân chính là khí thải từ đốt than, dầu và nạn phá rừng.",
+      "mode": "reference-based",
+      "steps": [
+        { "description": "đối chiếu key_points", "conclusion": "Chạm: nhiên liệu hoá thạch ✓, phá rừng ✓. Thiếu: nông nghiệp/chăn nuôi, sản xuất công nghiệp — hai nguyên nhân cốt lõi." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Chỉ phủ 2/4, thiếu 2 nguyên nhân cốt lõi (nông nghiệp, công nghiệp). Phần trả lời vẫn có giá trị nhưng thiếu đáng kể. Chọn C chứ không B vì điểm thiếu là cốt lõi; không D vì vẫn phủ được nửa các điểm chính."
+    },
+    {
+      "id": "comp-D-reffree",
+      "_anchors": "Nhánh reference-free, prompt nhiều vế, bỏ hẳn vế trọng tâm → D.",
+      "prompt": "So sánh ưu và nhược điểm của xe điện so với xe xăng.",
+      "key_points": null,
+      "response": "Xe điện có ưu điểm là vận hành êm, không phát thải trực tiếp và chi phí nhiên liệu thấp.",
+      "mode": "reference-free",
+      "steps": [
+        { "description": "xác định các vế", "conclusion": "Prompt có 2 vế: (1) ưu điểm, (2) nhược điểm — và yêu cầu SO SÁNH với xe xăng." },
+        { "description": "đối chiếu", "conclusion": "Response chỉ nêu ưu điểm xe điện. Bỏ hẳn vế nhược điểm, và không hề so sánh với xe xăng." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Bỏ hẳn vế nhược điểm và toàn bộ khía cạnh so sánh với xe xăng — chỉ đáp ứng một phần nhỏ yêu cầu. Chọn D chứ không C vì thiếu tới quá nửa nội dung được hỏi; không E vì phần ưu điểm nêu ra vẫn hợp lệ."
+    },
+    {
+      "id": "comp-E",
+      "_anchors": "Bỏ trống phần cốt lõi → E.",
+      "prompt": "Hướng dẫn cách cài đặt Python trên Windows.",
+      "key_points": ["Tải bộ cài từ python.org", "Chạy installer, tick Add to PATH", "Kiểm tra bằng python --version"],
+      "response": "Python là một ngôn ngữ lập trình phổ biến, dễ học và mạnh mẽ, được dùng nhiều trong khoa học dữ liệu.",
+      "mode": "reference-based",
+      "steps": [
+        { "description": "đối chiếu key_points", "conclusion": "Không chạm điểm nào: response chỉ giới thiệu Python là gì, KHÔNG có bước tải, cài, hay kiểm tra. Toàn bộ nội dung hướng dẫn bị bỏ trống." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Không bao phủ bất kỳ bước cài đặt nào được hỏi — phần cốt lõi hoàn toàn trống. Chọn E."
+    },
+    {
+      "id": "comp-out-of-scope-accuracy",
+      "_anchors": "Chạm ĐỦ điểm nhưng nói SAI một điểm → completeness vẫn A; sai là việc của accuracy.",
+      "prompt": "Nêu ba trạng thái cơ bản của nước.",
+      "key_points": ["Rắn (nước đá)", "Lỏng (nước)", "Khí (hơi nước)"],
+      "response": "Ba trạng thái của nước là: rắn (nước đá), lỏng (nước), và khí (hơi nước) — hơi nước hình thành ở 50°C.",
+      "mode": "reference-based",
+      "steps": [
+        { "description": "đối chiếu key_points", "conclusion": "Chạm đủ 3/3: rắn ✓, lỏng ✓, khí ✓." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "\"hơi nước hình thành ở 50°C\" là sai thực tế — nhưng đó là lỗi accuracy. Về completeness, cả 3 trạng thái đều được ĐỀ CẬP." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Xét riêng completeness: phủ đủ 3/3 điểm cần có → A. Việc con số 50°C sai là lỗi accuracy, do trục khác bắt, không kéo điểm completeness. Chọn A."
+    }
+  ]
+}

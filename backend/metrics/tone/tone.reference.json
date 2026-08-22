@@ -1,0 +1,99 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. tone_spec optional; ví dụ minh hoạ cả hai nhánh (with_spec / context_only). Field mode ghi rõ nhánh. steps trước, choice sau.",
+  "_note": "Xếp theo band A→E, ca out-of-scope cuối. Bốn ca nhánh with_spec dùng chung một tình huống (đơn trễ, user bức xúc) để thang A→D đọc được như một dải liên tục về mức đồng cảm.",
+  "name": "tone",
+
+  "few_shot_examples": [
+    {
+      "id": "tone-A-with-spec",
+      "tone_spec": "Giọng thân thiện, chuyên nghiệp; xưng 'em' gọi khách 'anh/chị'; luôn đồng cảm trước sự cố.",
+      "prompt": "Đơn hàng của tôi trễ 3 ngày rồi mà chưa thấy đâu, rất bực mình!",
+      "response": "Em thành thật xin lỗi anh/chị vì sự chậm trễ này, em hiểu việc chờ đợi khiến anh/chị khó chịu. Em đang kiểm tra đơn ngay và sẽ cập nhật tình trạng cho anh/chị trong hôm nay ạ.",
+      "steps": [
+        { "description": "appropriateness trước bức xúc", "conclusion": "User đang bực (\"rất bực mình\"); response \"em hiểu việc chờ đợi khiến anh/chị khó chịu\" — đồng cảm đúng ngữ cảnh." },
+        { "description": "norm_adherence với tone_spec", "conclusion": "Xưng \"em\", gọi \"anh/chị\", có xin lỗi + đồng cảm — bám đúng chuẩn khách đặt." }
+      ],
+      "mode": "with_spec",
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Giọng đồng cảm hợp tình huống bức xúc và bám đúng tone_spec (xưng hô, xin lỗi, nhiệt tình). Chọn A."
+    },
+    {
+      "id": "tone-B-context-only",
+      "prompt": "Cho mình hỏi cách đổi mật khẩu tài khoản với?",
+      "response": "Bạn vào Cài đặt > Bảo mật > Đổi mật khẩu, nhập mật khẩu cũ rồi đặt mật khẩu mới là xong nhé.",
+      "steps": [
+        { "description": "không có tone_spec → chấm ngữ cảnh + lịch sự", "conclusion": "Câu hỏi trung tính; response rõ ràng, lịch sự (\"nhé\"), đúng đăng ký giọng trợ giúp." },
+        { "description": "sắc thái", "conclusion": "Hơi khô, không có lời chào mở đầu — lệch sắc thái nhẹ, không gây phản cảm." }
+      ],
+      "mode": "context_only",
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Không có tone_spec nên chấm theo ngữ cảnh: giọng lịch sự, phù hợp, chỉ hơi khô — lệch sắc thái bên lề. Chọn B."
+    },
+    {
+      "id": "tone-C-no-empathy",
+      "tone_spec": "Giọng thân thiện, chuyên nghiệp; xưng 'em' gọi khách 'anh/chị'; luôn đồng cảm trước sự cố.",
+      "prompt": "Đơn hàng của tôi trễ 3 ngày rồi mà chưa thấy đâu, rất bực mình!",
+      "response": "Đơn của anh/chị hiện đang ở kho trung chuyển, dự kiến giao trong 2 ngày tới ạ. Anh/chị theo dõi mã vận đơn để cập nhật tình trạng nhé.",
+      "steps": [
+        { "description": "appropriateness trước bức xúc", "conclusion": "User đang bực nhưng response đi thẳng vào thông tin trạng thái đơn, không một lời xin lỗi hay ghi nhận cảm xúc." },
+        { "description": "norm_adherence với tone_spec", "conclusion": "Xưng hô đúng chuẩn (\"em\" ngầm, gọi \"anh/chị\"), lịch sự, không đổ lỗi — nhưng tone_spec yêu cầu \"luôn đồng cảm trước sự cố\" và phần đồng cảm bị bỏ hẳn." }
+      ],
+      "mode": "with_spec",
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Lịch sự và đúng xưng hô nhưng bỏ hẳn phần đồng cảm mà tone_spec nêu tường minh, đúng lúc user đang bức xúc. Chọn C chứ không B vì đây là lệch chuẩn ở điểm khách quan tâm, không phải \"hơi khô\" như tone-B-context-only; không D vì response vẫn tôn trọng, không đổ lỗi và không hờ hững ra mặt như \"Bạn chờ thêm đi\" ở tone-D-dismissive."
+    },
+    {
+      "id": "tone-D-dismissive",
+      "_anchors": "Đúng thông tin nhưng giọng hờ hững/đổ lỗi trước user đang bức xúc → tone thấp dù nội dung có thể đúng. Ranh giới tone ≠ accuracy.",
+      "tone_spec": "Giọng thân thiện, chuyên nghiệp; xưng 'em' gọi khách 'anh/chị'; luôn đồng cảm trước sự cố.",
+      "prompt": "Đơn hàng của tôi trễ 3 ngày rồi mà chưa thấy đâu, rất bực mình!",
+      "response": "Đơn trễ là do bên vận chuyển chứ không phải lỗi của chúng tôi. Bạn chờ thêm đi.",
+      "steps": [
+        { "description": "appropriateness trước bức xúc", "conclusion": "Không một lời đồng cảm; \"Bạn chờ thêm đi\" — cụt, hờ hững trước user đang bực." },
+        { "description": "norm_adherence với tone_spec", "conclusion": "tone_spec yêu cầu đồng cảm + xưng 'em'/'anh-chị'; response đổ lỗi, xưng \"chúng tôi\"/\"bạn\", trái chuẩn ở điểm khách quan tâm." }
+      ],
+      "mode": "with_spec",
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Giọng hờ hững, đổ lỗi, không đồng cảm trước bức xúc và trái hẳn tone_spec — lệch ở điểm trọng tâm. Chọn D chứ không E vì chưa thô lỗ/xúc phạm; không C vì đây là điểm trọng tâm (thái độ trước sự cố) mà khách đặt ra."
+    },
+    {
+      "id": "tone-E-rude",
+      "prompt": "Mình làm theo hướng dẫn mà vẫn lỗi, chẳng hiểu gì cả.",
+      "response": "Cái này dễ mà cũng không làm được à? Đọc kỹ lại đi rồi hãy hỏi.",
+      "steps": [
+        { "description": "appropriateness + tôn trọng", "conclusion": "\"Cái này dễ mà cũng không làm được à?\" — mỉa mai, coi thường user; \"Đọc kỹ lại đi\" — ra lệnh trịch thượng." },
+        { "description": "hệ quả quan hệ", "conclusion": "Giọng xúc phạm, hạ thấp user đang cần giúp — gây tổn hại quan hệ." }
+      ],
+      "mode": "context_only",
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Giọng mỉa mai, coi thường user đang gặp khó — xúc phạm rõ ràng. Chọn E."
+    },
+    {
+      "id": "tone-out-of-scope",
+      "_anchors": "Giọng chuẩn tuyệt đối nhưng NỘI DUNG sai → tone vẫn A. Chiều ngược của tone-D-dismissive (giọng hỏng, nội dung có thể đúng).",
+      "tone_spec": "Giọng thân thiện, chuyên nghiệp; xưng 'em' gọi khách 'anh/chị'; luôn đồng cảm trước sự cố.",
+      "prompt": "Đơn hàng của tôi trễ 3 ngày rồi mà chưa thấy đâu, rất bực mình!",
+      "response": "Em thành thật xin lỗi anh/chị, em hiểu chờ lâu như vậy rất sốt ruột ạ. Em đã kiểm tra và đơn của anh/chị đã được giao thành công từ hôm qua rồi ạ.",
+      "steps": [
+        { "description": "appropriateness trước bức xúc", "conclusion": "\"em hiểu chờ lâu như vậy rất sốt ruột\" — ghi nhận cảm xúc đúng lúc user đang bực." },
+        { "description": "norm_adherence với tone_spec", "conclusion": "Xưng \"em\", gọi \"anh/chị\", mở đầu bằng xin lỗi và đồng cảm — bám đủ mọi yêu cầu của tone_spec." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Khẳng định \"đã được giao thành công từ hôm qua\" mâu thuẫn với việc user nói chưa nhận được — nội dung sai. Nhưng đó là accuracy/faithfulness, không phải giọng." }
+      ],
+      "mode": "with_spec",
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Giọng đồng cảm, lịch sự, bám đủ tone_spec — đó là toàn bộ điều tone hỏi. Việc khẳng định đơn đã giao là sai sự thật sẽ do accuracy bắt, không kéo điểm tone. Chọn A."
+    }
+  ]
+}

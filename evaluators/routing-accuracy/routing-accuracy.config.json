@@ -1,0 +1,38 @@
+{
+  "_schema": "Agentic evaluator, điền từ _template.agentic.*, nhánh trajectory_match. Biến thể tool-call-correctness với match_on=tool_name. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "routing-accuracy",
+  "kind": "agentic",
+  "eval_mode": "trajectory_match",
+  "level": "component",
+  "input_variables": ["trajectory", "expected_tools"],
+  "guardrail": false,
+
+  "trajectory_match": {
+    "expected_source": "expected_tools",
+    "match_mode": "unordered",
+    "match_on": "tool_name",
+    "consider_ordering": false,
+    "threshold": 1.0,
+    "scoring": "score = số tool chọn đúng TÊN / tổng số tool call agent thực hiện. Tham số bị bỏ qua (khác tool-call-correctness).",
+    "output_schema": {
+      "eval_mode": "trajectory_match",
+      "matched": "boolean",
+      "score": "number 0..1",
+      "matched_tools": ["string"],
+      "missing_tools": ["string"],
+      "extra_tools": ["string"],
+      "detail": "string"
+    }
+  },
+
+  "out_of_scope": [
+    "tool-call-correctness — chọn đúng tool nhưng SAI tham số. Đó là correctness; routing vẫn tính đúng.",
+    "goal-completion — chọn đúng tool nhưng mục tiêu vẫn không đạt.",
+    "trajectory-efficiency — lặp lại đúng tool nhiều lần nghiêng về efficiency.",
+    "Chất lượng câu trả lời cuối — thuộc trục conversation."
+  ],
+
+  "meta_eval": {
+    "trajectory_match": ["precision", "recall", "f1"]
+  }
+}

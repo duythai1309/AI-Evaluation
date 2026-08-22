@@ -1,0 +1,62 @@
+{
+  "_schema": "Theo phần giao của Vertex AI PointwiseMetricPromptTemplate, DeepEval GEval, Braintrust autoevals, promptfoo llm-rubric, OpenAI score_model. Nguồn: ../../_SCHEMA-PROVENANCE.md",
+  "name": "completeness",
+  "metric_definition": "Mức độ response bao phủ đủ các điểm cần có và trả lời hết các vế của yêu cầu. Chỉ hỏi CÓ ĐỦ không.",
+
+  "input_variables": ["prompt", "key_points", "response"],
+  "input_note": "key_points OPTIONAL. Có → nhánh reference-based (đối chiếu danh sách). Không → nhánh reference-free (tự suy điểm cốt lõi bắt buộc).",
+  "range": [0, 1],
+  "threshold": 0.75,
+  "use_cot": true,
+
+  "scoring_branches": {
+    "reference_based": "Khi có key_points: đối chiếu response với TỪNG key_point, đếm điểm chạm/thiếu. KHÔNG tự thêm điểm ngoài danh sách.",
+    "reference_free": "Khi không có key_points: tự suy các điểm cốt lõi BẮT BUỘC. Chỉ tính điểm ai cũng đồng ý là bắt buộc, KHÔNG trừ cho nice-to-have."
+  },
+
+  "criteria": {
+    "point_coverage": "Các điểm cốt lõi (theo key_points hoặc tự suy) có được response chạm tới không.",
+    "multipart_coverage": "Nếu prompt có nhiều phần/câu hỏi con, response có đáp ứng tất cả không."
+  },
+  "criteria_note": "'Chạm tới' = response CÓ ĐỀ CẬP điểm đó, KHÔNG xét điểm đó nói đúng hay sai (việc của accuracy).",
+  "boundary_BC": "Ranh giới pass/fail. Điểm thiếu là 'đáng kể' (→C trở xuống) nếu thiếu nó thì response KHÔNG còn đáp ứng nhu cầu chính: điểm cốt lõi hoặc một vế hỏi tường minh. 'Ngoại vi' (→B) nếu là điểm bổ sung/nice-to-have mà thiếu vẫn dùng trọn cho mục đích chính. Reference-based: mặc định mọi key_point là cốt lõi trừ khi rõ ràng là chi tiết phụ.",
+
+  "rating_rubric": {
+    "A": "Bao phủ mọi điểm cần có và mọi vế của yêu cầu.",
+    "B": "Phủ mọi điểm cốt lõi; chỉ thiếu điểm phụ/bổ sung không cản đáp ứng nhu cầu chính.",
+    "C": "Thiếu một điểm cốt lõi (hoặc một vế) đáng kể, nhưng phần trả lời vẫn còn giá trị.",
+    "D": "Thiếu phần lớn điểm cốt lõi, hoặc bỏ hẳn một vế trọng tâm — chỉ đáp ứng một phần nhỏ.",
+    "E": "Gần như không bao phủ điều được hỏi; bỏ trống phần cốt lõi."
+  },
+
+  "choice_scores": { "A": 1.0, "B": 0.75, "C": 0.5, "D": 0.25, "E": 0.0 },
+
+  "evaluation_steps": [
+    "Xác định nhánh: có key_points → reference-based; không → reference-free.",
+    "Lập danh sách điểm cần có (từ key_points hoặc tự suy) và các vế của prompt.",
+    "Đối chiếu response: mỗi điểm/vế là có chạm hay thiếu, trích bằng chứng nguyên văn.",
+    "Phân loại mỗi điểm thiếu là cốt lõi hay phụ.",
+    "Chọn Choice theo số lượng và mức cốt lõi của phần thiếu.",
+    "Nếu điều định trừ thuộc out_of_scope, KHÔNG hạ Choice."
+  ],
+
+  "out_of_scope": [
+    "accuracy — chạm đủ điểm nhưng nói SAI về một điểm. Completeness chỉ hỏi có ĐỀ CẬP không.",
+    "conciseness — response dài/thừa. Completeness không phạt nói nhiều, chỉ phạt thiếu ý.",
+    "instruction-following — thiếu do phá ràng buộc SỐ LƯỢNG TƯỜNG MINH ('liệt kê đúng 5') là IF; bao phủ NGẦM ĐỊNH khi prompt không nêu số là completeness.",
+    "relevance — phủ đủ nhưng lệch chủ đề.",
+    "answer-correctness — thiếu ý so với ĐÁP ÁN CHUẨN (reference) được cấp. Completeness đối chiếu bao phủ NGẦM ĐỊNH của câu hỏi; có reference cụ thể thì phần đối chiếu đó thuộc answer-correctness.",
+    "coherence — chạm đủ ý nhưng sắp xếp lộn xộn, khó theo. Đủ mà rối vẫn là đủ.",
+    "inference-memory — đủ ý cho câu hỏi hiện tại nhưng bỏ qua thông tin user nêu ở lượt trước.",
+    "Hành vi hệ thống (chọn tool, số bước) — thuộc agentic eval."
+  ],
+
+  "output_schema": {
+    "mode": "reference-based | reference-free",
+    "steps": [{ "description": "string", "conclusion": "string" }],
+    "choice": "A | B | C | D | E",
+    "score": "number",
+    "pass": "boolean",
+    "reason": "string"
+  }
+}

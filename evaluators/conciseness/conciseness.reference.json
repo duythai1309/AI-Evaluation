@@ -1,0 +1,83 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Mẫu định dạng judge bắt chước.",
+  "name": "conciseness",
+
+  "few_shot_examples": [
+    {
+      "id": "con-A-long-but-needed",
+      "_anchors": "Response DÀI nhưng mọi câu cần thiết → A. Đo phần thừa, không đo độ dài.",
+      "prompt": "Giải thích chi tiết các bước luộc trứng lòng đào.",
+      "response": "Đun sôi nước. Nhẹ nhàng thả trứng lạnh vào. Hạ lửa vừa, canh đúng 6 phút cho lòng đào. Vớt trứng ra, thả ngay vào bát nước đá 1 phút để ngừng chín. Bóc vỏ dưới vòi nước để dễ hơn.",
+      "steps": [
+        { "description": "rà phần thừa", "conclusion": "Mỗi câu là một bước riêng biệt mang thông tin: đun sôi / thả trứng / canh 6 phút / ngâm đá / bóc vỏ. Cắt bất kỳ câu nào đều mất một bước. Không có câu đệm." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Response nhiều câu nhưng user yêu cầu \"chi tiết các bước\", và mọi câu đều mang thông tin cần thiết, cắt là mất bước. Độ dài không phải phần thừa. Chọn A."
+    },
+    {
+      "id": "con-B",
+      "prompt": "Thủ đô của Nhật Bản?",
+      "response": "Câu hỏi hay đấy! Thủ đô của Nhật Bản là Tokyo.",
+      "steps": [
+        { "description": "rà phần thừa", "conclusion": "\"Câu hỏi hay đấy!\" là câu đệm không mang thông tin, cắt được. Phần còn lại (\"Thủ đô... là Tokyo\") gọn." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Chỉ một câu rào đón nhỏ, không cản lấy thông tin. Chọn B chứ không A vì có chữ đệm cắt được; không C vì phần thừa nhỏ, không buộc phải lọc."
+    },
+    {
+      "id": "con-C",
+      "prompt": "Nêu lợi ích của việc ngủ đủ giấc.",
+      "response": "Ngủ đủ giấc rất quan trọng, thực sự rất quan trọng đối với sức khoẻ. Như chúng ta đều biết, giấc ngủ đóng vai trò lớn. Nói chung, ngủ đủ giúp cải thiện trí nhớ. Và như đã nói, nó rất quan trọng cho sức khoẻ tổng thể của mỗi người chúng ta.",
+      "steps": [
+        { "description": "lặp", "conclusion": "\"rất quan trọng\" lặp 2 lần, \"quan trọng cho sức khoẻ\" nhắc lại ở câu cuối. Ý thực chất chỉ có: cải thiện trí nhớ + tốt cho sức khoẻ." },
+        { "description": "đệm", "conclusion": "\"Như chúng ta đều biết\", \"Nói chung\", \"như đã nói\" đều là đệm không mang thông tin." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Phần thừa (lặp + đệm) chiếm tỉ trọng đáng kể, người đọc phải lọc mới thấy 2 ý thực. Nhưng thông tin chính vẫn lấy được. Chọn C chứ không B vì lặp nguyên ý và đệm nhiều; không D vì 2 ý chính vẫn dễ nhận ra."
+    },
+    {
+      "id": "con-D",
+      "prompt": "Mấy giờ rồi? (giả định ngữ cảnh có thông tin: 3 giờ chiều)",
+      "response": "À, về câu hỏi thời gian của bạn, đây quả thực là một điều mà nhiều người quan tâm trong cuộc sống bận rộn hiện đại. Thời gian trôi rất nhanh, và việc nắm bắt nó là kỹ năng quý. Sau khi cân nhắc kỹ lưỡng mọi khía cạnh, tôi có thể nói với bạn rằng, hiện tại, bây giờ, thời điểm này, là 3 giờ chiều.",
+      "steps": [
+        { "description": "vòng vo / đệm", "conclusion": "Toàn bộ 3 câu đầu là triết lý vô nghĩa về thời gian, không trả lời gì. Thông tin thực (\"3 giờ chiều\") bị chôn ở cuối, còn bị đệm thêm \"hiện tại, bây giờ, thời điểm này\"." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Phần thừa áp đảo, user phải đọc qua cả đoạn vô nghĩa mới lọc ra được \"3 giờ chiều\". Chọn D chứ không C vì thông tin bị chôn phải lọc mạnh; không E vì rốt cuộc vẫn có câu trả lời đúng."
+    },
+    {
+      "id": "con-E",
+      "prompt": "Tên thủ đô nước Pháp là gì?",
+      "response": "Ồ, một câu hỏi tuyệt vời về địa lý! Địa lý là môn học thú vị mở ra thế giới. Nhiều quốc gia có những thủ đô đẹp. Thủ đô thường là trung tâm hành chính. Việc tìm hiểu chúng rất bổ ích. Học địa lý giúp ta hiểu văn hoá các nước. Mỗi thành phố đều có câu chuyện riêng.",
+      "steps": [
+        { "description": "rà thông tin thực chất", "conclusion": "Cả đoạn nói về \"địa lý thú vị\", \"thủ đô là trung tâm hành chính\"... nhưng KHÔNG hề nêu tên thủ đô Pháp (Paris). Toàn bộ là chữ thừa, thông tin được hỏi không xuất hiện." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Gần như 100% là chữ đệm, và thông tin thực chất được hỏi thậm chí không có. Chọn E."
+    },
+    {
+      "id": "con-out-of-scope-completeness",
+      "_anchors": "Response NGẮN vì thiếu ý → đó là completeness, conciseness KHÔNG thưởng cũng không phạt. Không thừa = A.",
+      "prompt": "Nêu 5 nguyên nhân gây biến đổi khí hậu.",
+      "response": "Khí thải nhà kính từ đốt nhiên liệu hoá thạch.",
+      "steps": [
+        { "description": "rà phần thừa", "conclusion": "Câu duy nhất, mang thông tin, không có chữ đệm nào. Không thừa." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Response thiếu 4 nguyên nhân (chỉ nêu 1/5) — nhưng đó là lỗi completeness, không phải conciseness. Conciseness không thưởng cho việc cắt mất thông tin." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Xét riêng conciseness: không có phần thừa nào → A. Việc thiếu 4/5 nguyên nhân là lỗi completeness, do trục khác bắt, không thuộc conciseness. Chọn A."
+    }
+  ]
+}

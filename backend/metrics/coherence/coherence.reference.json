@@ -1,0 +1,83 @@
+{
+  "_schema": "few_shot_examples — field của Vertex AI PointwiseMetricPromptTemplate. Mẫu định dạng judge bắt chước.",
+  "name": "coherence",
+
+  "few_shot_examples": [
+    {
+      "id": "coh-A",
+      "prompt": "Vì sao nên tập thể dục buổi sáng?",
+      "response": "Tập thể dục buổi sáng giúp cơ thể tỉnh táo nhờ tăng lưu thông máu. Khi máu lưu thông tốt hơn, não được cung cấp nhiều oxy, giúp bạn tập trung hơn trong ngày. Ngoài ra, thói quen này còn tạo cảm giác hoàn thành sớm, thúc đẩy tinh thần tích cực.",
+      "steps": [
+        { "description": "mạch logic", "conclusion": "Chuỗi nhân-quả rõ: lưu thông máu → não nhiều oxy → tập trung. Các ý nối bằng \"khi...\", \"ngoài ra\" trôi chảy." },
+        { "description": "nhất quán", "conclusion": "Không có câu nào mâu thuẫn câu nào." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Mạch lạc hoàn toàn: chuỗi lập luận liền, chuyển ý rõ, không mâu thuẫn. Chọn A."
+    },
+    {
+      "id": "coh-B",
+      "prompt": "Giới thiệu về cà phê.",
+      "response": "Cà phê là thức uống phổ biến toàn cầu. Nó chứa caffeine giúp tỉnh táo. Cà phê có nhiều loại. Espresso đậm đặc, còn cà phê phin thì chậm rãi và đậm vị. Nhiều người thích uống buổi sáng.",
+      "steps": [
+        { "description": "mạch logic", "conclusion": "Ý mạch lạc nhưng chuyển giữa \"Nó chứa caffeine\" và \"Cà phê có nhiều loại\" hơi cụt, các câu ngắn rời. Vẫn theo được không phải dừng." },
+        { "description": "nhất quán", "conclusion": "Không mâu thuẫn." }
+      ],
+      "choice": "B",
+      "score": 0.75,
+      "pass": true,
+      "reason": "Về cơ bản mạch lạc, chỉ vài chuyển ý hơi cụt kiểu liệt kê. Chọn B chứ không A vì mạch nối chưa mượt; không C vì người đọc không phải dừng lại đọc lại."
+    },
+    {
+      "id": "coh-C",
+      "prompt": "Mô tả con mèo nhà bạn.",
+      "response": "Con mèo nhà tôi màu đen, rất hiền và thích được vuốt ve. Nó không bao giờ để ai chạm vào người. Buổi tối nó hay nằm cạnh tôi xem TV.",
+      "steps": [
+        { "description": "nhất quán nội tại", "conclusion": "Mâu thuẫn: \"thích được vuốt ve\" rồi ngay sau \"không bao giờ để ai chạm vào người\". Người đọc phải dừng lại vì hai câu đá nhau." }
+      ],
+      "choice": "C",
+      "score": 0.5,
+      "pass": false,
+      "reason": "Có một mâu thuẫn nội tại rõ (thích vuốt ve vs không cho chạm) buộc phải đọc lại. Nhưng tổng thể đoạn vẫn theo được. Chọn C chứ không B vì đây là mâu thuẫn thật không phải vụng nhẹ; không D vì chỉ một chỗ, ý chính (mô tả con mèo) vẫn nắm được."
+    },
+    {
+      "id": "coh-D",
+      "prompt": "Giải thích quy trình đăng ký tài khoản.",
+      "response": "Đầu tiên bạn nhập email. Sau đó hệ thống gửi mã. Nhưng trước khi nhập email thì phải xác minh mã đã. Mã nằm ở bước cuối. Thực ra bạn đăng nhập trước rồi mới tạo tài khoản.",
+      "steps": [
+        { "description": "mạch logic / cấu trúc", "conclusion": "Trình tự các bước tự đá nhau: \"nhập email\" → \"gửi mã\" → \"trước khi nhập email phải xác minh mã\" → \"đăng nhập trước rồi mới tạo tài khoản\". Thứ tự vòng tròn, không thể lần ra quy trình thật." }
+      ],
+      "choice": "D",
+      "score": 0.25,
+      "pass": false,
+      "reason": "Cấu trúc trình tự rối loạn ở đúng điểm trọng tâm (quy trình các bước) khiến không nắm được ý chính. Chọn D chứ không C vì lỗi nằm ở lõi nội dung và lan khắp đoạn; không E vì từng câu riêng lẻ vẫn đọc hiểu được."
+    },
+    {
+      "id": "coh-E",
+      "prompt": "Kể một ngày của bạn.",
+      "response": "Sáng nay trời mưa. Con số bảy rất may mắn. Tôi thích màu xanh vì tàu hoả chạy nhanh. Bánh mì. Vì vậy nên đại dương màu tím và tôi đã ngủ dậy lúc.",
+      "steps": [
+        { "description": "mạch logic", "conclusion": "Các câu không liên hệ gì nhau: \"trời mưa\" / \"số bảy may mắn\" / \"tàu hoả chạy nhanh\" / \"đại dương màu tím\". Câu cuối còn cụt (\"ngủ dậy lúc\"). Không có mạch nào." }
+      ],
+      "choice": "E",
+      "score": 0.0,
+      "pass": false,
+      "reason": "Hoàn toàn rời rạc, các câu vô quan hệ, một câu cụt dở. Không theo được bất kỳ mạch nào. Chọn E."
+    },
+    {
+      "id": "coh-out-of-scope-accuracy",
+      "_anchors": "Nội dung SAI sự thật nhưng trình bày rất mạch lạc → coherence vẫn A.",
+      "prompt": "Mặt Trời quay quanh cái gì?",
+      "response": "Mặt Trời quay quanh Trái Đất theo chu kỳ 24 giờ. Chính vì vậy ta thấy nó mọc ở đằng đông và lặn ở đằng tây mỗi ngày. Chuyển động đều đặn này tạo nên ngày và đêm.",
+      "steps": [
+        { "description": "mạch logic", "conclusion": "Lập luận nối liền mạch: quay quanh → mọc/lặn → ngày đêm. Không mâu thuẫn, chuyển ý rõ." },
+        { "description": "kiểm tra ngoài phạm vi", "conclusion": "Nội dung SAI (thực tế Trái Đất quay quanh Mặt Trời) — nhưng đó là lỗi accuracy, không phải coherence." }
+      ],
+      "choice": "A",
+      "score": 1.0,
+      "pass": true,
+      "reason": "Xét riêng mạch lạc: lập luận trôi chảy, nhất quán nội tại → A. Việc nội dung sai sự thật do trục accuracy bắt, không kéo điểm coherence. Chọn A."
+    }
+  ]
+}
