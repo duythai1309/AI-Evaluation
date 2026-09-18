@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../utils/api.js';
+import BrandMark from '../components/BrandMark.jsx';
 
 // Trang đăng nhập. Sau khi đăng nhập quay lại đúng trang người dùng định vào
 // (ProtectedRoute nhét đường dẫn đó vào location.state.from).
@@ -43,7 +44,7 @@ export default function Login() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-brand">
-          <div className="brand-mark">EP</div>
+          <BrandMark />
           <p className="brand-name">Eval Platform</p>
         </div>
         <PageHeader title="Đăng nhập" description={<> Đăng nhập để truy cập workspace đánh giá AI của bạn. </>} />

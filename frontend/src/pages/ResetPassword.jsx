@@ -2,6 +2,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../utils/api.js';
+import BrandMark from '../components/BrandMark.jsx';
 
 // Nhận ?token= từ link trong email. Đổi mật khẩu xong backend thu hồi mọi phiên
 // nên phải đăng nhập lại — kể cả phiên của kẻ đã chiếm tài khoản.
@@ -31,7 +32,7 @@ export default function ResetPassword() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-brand">
-          <div className="brand-mark">EP</div>
+          <BrandMark />
           <p className="brand-name">Eval Platform</p>
         </div>
         <PageHeader title="Đặt mật khẩu mới" />

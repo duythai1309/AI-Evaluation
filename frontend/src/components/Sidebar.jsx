@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useProject } from '../context/ProjectContext.jsx';
 import { useAssistant } from '../features/assistant/AssistantProvider.jsx';
+import BrandMark from './BrandMark.jsx';
 
 // Lucide icons (inline, matching the original markup)
 const Icon = ({ paths, extra }) => (
@@ -319,14 +320,7 @@ export default function Sidebar() {
 
           {/* Brand kiểu Kiln: logo nhỏ + wordmark font-light, không viền dưới */}
           <div className="sidebar-brand">
-            <div className="brand-mark" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
-                <path d="M12 12 20 7.5" />
-                <path d="M12 12v9" />
-                <path d="M12 12 4 7.5" />
-              </svg>
-            </div>
+            <BrandMark />
             <div>
               <p className="brand-name">eval platform</p>
             </div>

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../utils/api.js';
+import BrandMark from '../components/BrandMark.jsx';
 
 // Nhận ?token= từ link trong email, xác thực rồi vào thẳng app.
 export default function VerifyEmail() {
@@ -36,7 +37,7 @@ export default function VerifyEmail() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-brand">
-          <div className="brand-mark">EP</div>
+          <BrandMark />
           <p className="brand-name">Eval Platform</p>
         </div>
         <PageHeader title="Xác thực email" />

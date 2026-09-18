@@ -2,6 +2,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import BrandMark from '../components/BrandMark.jsx';
 
 // Đăng ký chỉ nhận email thuộc domain trong AUTH_ALLOWED_EMAIL_DOMAINS.
 // Đăng ký xong CHƯA đăng nhập được — phải bấm link xác thực trong email.
@@ -32,7 +33,7 @@ export default function Register() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-brand">
-          <div className="brand-mark">EP</div>
+          <BrandMark />
           <p className="brand-name">Eval Platform</p>
         </div>
 

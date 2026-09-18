@@ -2,6 +2,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../utils/api.js';
+import BrandMark from '../components/BrandMark.jsx';
 
 // Backend luôn trả 202 dù email có tồn tại hay không, nên màn xác nhận ở đây
 // cũng phải nói chung chung — không xác nhận gián tiếp là email có thật.
@@ -25,7 +26,7 @@ export default function ForgotPassword() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-brand">
-          <div className="brand-mark">EP</div>
+          <BrandMark />
           <p className="brand-name">Eval Platform</p>
         </div>
         <PageHeader title="Quên mật khẩu" />
