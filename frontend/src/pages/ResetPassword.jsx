@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader.jsx';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../utils/api.js';
@@ -33,7 +34,7 @@ export default function ResetPassword() {
           <div className="brand-mark">EP</div>
           <p className="brand-name">Eval Platform</p>
         </div>
-        <h1 className="login-title">Đặt mật khẩu mới</h1>
+        <PageHeader title="Đặt mật khẩu mới" />
 
         {token ? (
           <>

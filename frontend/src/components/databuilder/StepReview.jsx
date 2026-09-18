@@ -62,7 +62,7 @@ export default function StepReview({
             Đo xem câu hỏi có nghe giống người dùng thật hỏi hay không — không phải điểm
             đạt/trượt, chỉ để bạn so sánh trước và sau khi đổi cách sinh.
           </p>
-          <p className={styleFlags.length ? 'eval-picker-note' : 'muted'}>
+          <p className={styleFlags.length ? 'eval-picker-note callout' : 'muted'}>
             {styleFlags.length
               ? `⚠ Đáng chú ý: ${styleFlags.join('; ')}.`
               : '✓ Không thấy dấu hiệu rõ rệt nào cho thấy câu hỏi do máy viết.'}
@@ -208,7 +208,7 @@ export default function StepReview({
       )}
 
       {incomplete.length > 0 && (
-        <p className="eval-picker-note">
+        <p className="eval-picker-note callout">
           {incomplete.length} mục còn thiếu trường bắt buộc ({required.join(', ')}) — chúng
           sẽ KHÔNG được lưu. Quay lại bước trước bấm “Sinh đáp án”, hoặc xoá chúng đi.
         </p>

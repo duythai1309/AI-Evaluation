@@ -81,7 +81,7 @@ export default function ImportAssistantSessionModal({ evaluators, onClose, onImp
               </span>
             </button>
           ))}
-          {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13 }}>{error}</p>}
+          {error && <p role="alert" style={{ color: 'var(--error)', fontSize: 13 }}>{error}</p>}
         </div>
 
         <div className="modal-footer">

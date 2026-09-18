@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -38,7 +39,7 @@ export default function VerifyEmail() {
           <div className="brand-mark">EP</div>
           <p className="brand-name">Eval Platform</p>
         </div>
-        <h1 className="login-title">Xác thực email</h1>
+        <PageHeader title="Xác thực email" />
         {error ? (
           <>
             <p className="login-error" role="alert">

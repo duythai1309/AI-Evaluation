@@ -17,7 +17,7 @@ const FRAME_STORAGE_KEY = 'eval-platform:assistant-frame';
 const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
 
 function initialFrame() {
-  const fallback = defaultFrame(viewport());
+  const fallback = clampFrame({ ...defaultFrame(viewport()), x: window.innerWidth - 380, y: 24, width: 364, height: window.innerHeight - 40 }, viewport());
   try {
     const saved = JSON.parse(localStorage.getItem(FRAME_STORAGE_KEY));
     return saved ? clampFrame(saved, viewport()) : fallback;
@@ -52,7 +52,21 @@ function Welcome({ page, onSend }) {
   const suggestions = SUGGESTIONS[page] || SUGGESTIONS.overview;
   return (
     <div className="assistant-welcome">
-      <div className="assistant-mark" aria-hidden="true">E</div>
+      <div className="assistant-mark" aria-hidden="true">
+        <svg width="50" height="36" viewBox="0 0 50 36" fill="none">
+          <defs>
+            <linearGradient id="assistant-mark-gradient" x1="0" y1="0" x2="0" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stopColor="var(--error)" />
+              <stop offset="0.45" stopColor="var(--warning)" />
+              <stop offset="0.7" stopColor="var(--primary)" />
+            </linearGradient>
+          </defs>
+          <path d="M12 3h26a10 10 0 0 1 10 10v6a10 10 0 0 1-10 10H13L2 35V13A10 10 0 0 1 12 3Z" stroke="url(#assistant-mark-gradient)" strokeWidth="2" strokeLinejoin="round" />
+          <circle cx="15" cy="15" r="2" fill="var(--error)" />
+          <circle cx="25" cy="15" r="2" fill="var(--warning)" />
+          <circle cx="35" cy="15" r="2" fill="var(--primary)" />
+        </svg>
+      </div>
       <h2>Tôi có thể giúp gì?</h2>
       <p>
         Hỏi cách dùng một feature hoặc hỏi về màn hình hiện tại. Hành động có
@@ -60,7 +74,7 @@ function Welcome({ page, onSend }) {
       </p>
       <div className="assistant-suggestions">
         {suggestions.map((suggestion) => (
-          <button key={suggestion} type="button" onClick={() => onSend(suggestion)}>
+          <button className="outline-button" key={suggestion} type="button" onClick={() => onSend(suggestion)}>
             {suggestion}
           </button>
         ))}
@@ -128,7 +142,7 @@ function ToolApproval({ approval, onDecision }) {
         <div className="assistant-approval-actions">
           <button
             type="button"
-            className="assistant-approval-skip"
+            className="secondary-button btn-sm assistant-approval-skip"
             disabled={approval.deciding}
             onClick={() => onDecision(approval.id, 'skip')}
           >
@@ -136,7 +150,7 @@ function ToolApproval({ approval, onDecision }) {
           </button>
           <button
             type="button"
-            className="assistant-approval-run"
+            className="primary-button btn-sm assistant-approval-run"
             disabled={approval.deciding || !approval.canApprove}
             onClick={() => onDecision(approval.id, 'approve')}
             title={!approval.canApprove ? `Cần quyền ${approval.minimumRole || 'Editor'}` : ''}
@@ -320,7 +334,7 @@ export default function AssistantPanel() {
         }}
       >
         <div>
-          <strong>Evalain</strong>
+          <strong>Assistant</strong>
           <span>{assistant.appContext.page?.replaceAll('_', ' ') || 'Eval Platform'}</span>
         </div>
         <div className="assistant-header-actions">
@@ -344,7 +358,7 @@ export default function AssistantPanel() {
           </button>
           <button
             type="button"
-            className="assistant-icon-button"
+            className="assistant-icon-button assistant-close"
             onClick={() => assistant.setOpen(false)}
             aria-label="Đóng Evalain"
           >
@@ -466,13 +480,13 @@ export default function AssistantPanel() {
           aria-label="Tin nhắn cho Evalain"
         />
         {assistant.streaming ? (
-          <button type="button" className="assistant-stop" onClick={assistant.stop}>
+          <button type="button" className="secondary-button btn-sm assistant-stop" onClick={assistant.stop}>
             Dừng
           </button>
         ) : (
           <button
             type="submit"
-            className="assistant-send"
+            className="primary-button btn-sm assistant-send"
             disabled={!draft.trim() || uploading}
             aria-label="Gửi tin nhắn"
           >
@@ -482,7 +496,7 @@ export default function AssistantPanel() {
         <div className="assistant-composer-tools">
           <button
             type="button"
-            className="assistant-upload"
+            className="secondary-button btn-sm assistant-upload"
             disabled={assistant.streaming || uploading}
             onClick={() => importInputRef.current?.click()}
             title="Đính kèm CSV, JSON hoặc JSONL"

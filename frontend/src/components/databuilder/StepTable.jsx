@@ -245,14 +245,14 @@ export default function StepTable({
           <div
             style={{
               width: `${Math.min(100, (progress.have / Math.max(1, progress.target)) * 100)}%`,
-              background: progress.have >= progress.target ? '#16a34a' : 'var(--primary, #e40014)',
+              background: progress.have >= progress.target ? 'var(--success)' : 'var(--primary)',
             }}
           />
         </div>
       )}
 
       {items.length === 0 ? (
-        <p className="muted wiz-empty">
+        <p className="muted wiz-empty empty-intro">
           {isInputs
             ? 'Chưa có mục nào. Bấm “Sinh đầu vào” — hệ thống chia chỉ tiêu theo chủ đề đã chọn rồi sinh từng lô, dừng giữa chừng và chạy tiếp sau được.'
             : 'Chưa có đầu vào nào — quay lại bước trước để sinh đã.'}
@@ -335,7 +335,7 @@ export default function StepTable({
                           if (isEditing && !e.currentTarget.contains(e.relatedTarget)) commitEdit();
                         }}
                       >
-                        <td className="muted mono">
+                        <td className="muted">
                           <button
                             aria-expanded={isOpen}
                             aria-label={isOpen ? 'Thu gọn mục này' : 'Xem đầy đủ mục này'}

@@ -216,11 +216,12 @@ export default function EvaluatorsBuilder() {
   const canCreate = files.md.trim() && files.rubrics.trim() && !creating;
 
   return (
-    <div className="page-shell ds-page-shell builder-page">
+    <div className="page-shell p4-page ds-page-shell builder-page">
       <PageHeader
-        eyebrow="Data / Evaluators Builder"
+        breadcrumbs={[{ label: "Data" }]}
         title="Evaluators Builder"
-        description="Chat với AI để dựng bộ file evaluator — mô tả nhu cầu, AI build 3 file .md / .rubrics.json / .reference.json."
+        subtitle="Chat với AI để dựng bộ file evaluator"
+        description="— mô tả nhu cầu, AI build 3 file .md / .rubrics.json / .reference.json."
       />
       <div className="builder-split">
         {/* ---------- Trái: chatbot ---------- */}
@@ -314,7 +315,7 @@ export default function EvaluatorsBuilder() {
               <div className="builder-input-row">
                 <div className="builder-input-tools">
                   <button
-                    className="secondary-button builder-add-source"
+                    className="secondary-button btn-sm builder-add-source"
                     type="button"
                     onClick={() => setSourceModal(true)}
                   >
@@ -389,9 +390,9 @@ export default function EvaluatorsBuilder() {
                 type="button"
                 onClick={() => setFileTab(f.key)}
               >
-                <code>{f.label}</code>{' '}
+                <span>{f.label}</span>{' '}
                 {files[f.key] ? (
-                  <span style={{ color: '#16a34a' }}>●</span>
+                  <span style={{ color: 'var(--success)' }}>●</span>
                 ) : f.required ? (
                   <strong className="req-star">*</strong>
                 ) : (
@@ -400,7 +401,7 @@ export default function EvaluatorsBuilder() {
               </button>
             ))}
           </div>
-          {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: '10px 20px 0' }}>{error}</p>}
+          {error && <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: '10px 20px 0' }}>{error}</p>}
           <div style={{ padding: '14px 20px 20px', flex: 1, display: 'flex' }}>
             {files[fileTab] ? (
               <textarea
@@ -410,7 +411,7 @@ export default function EvaluatorsBuilder() {
                 onChange={(e) => setFiles((prev) => ({ ...prev, [fileTab]: e.target.value }))}
               />
             ) : (
-              <div className="builder-file-empty">
+              <div className="builder-file-empty empty-intro">
                 <span style={{ fontSize: 26 }}>📄</span>
                 <p className="muted" style={{ margin: 0, fontSize: 13.5, textAlign: 'center' }}>
                   Chưa có nội dung — chat với Evaluators Builder ở bên trái,

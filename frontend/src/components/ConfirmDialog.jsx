@@ -77,9 +77,9 @@ export default function ConfirmHost() {
               width: 36,
               height: 36,
               borderRadius: '50%',
-              background: danger ? '#fef2f2' : '#eff6ff',
-              color: danger ? 'var(--destructive, #e40014)' : '#2563eb',
-              boxShadow: `inset 0 0 0 1px ${danger ? 'rgba(228,0,20,0.2)' : 'rgba(37,99,235,0.2)'}`,
+              background: danger ? 'var(--danger-bg)' : 'var(--info-bg)',
+              color: danger ? 'var(--error)' : 'var(--primary)',
+              border: `1px solid ${danger ? 'var(--danger-border)' : 'var(--info-border)'}`,
             }}
           >
             {danger ? (
@@ -100,7 +100,7 @@ export default function ConfirmHost() {
             )}
           </span>
           <div style={{ minWidth: 0 }}>
-            <h2 id="confirm-dialog-title" style={{ margin: 0, fontSize: 16 }}>
+            <h2 id="confirm-dialog-title" style={{ margin: 0, fontSize: 18 }}>
               {req.title ?? (danger ? 'Xác nhận xóa' : 'Xác nhận')}
             </h2>
             <p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.5, color: 'var(--muted-foreground, #737373)' }}>
@@ -115,9 +115,8 @@ export default function ConfirmHost() {
           </button>
           <button
             ref={confirmBtn}
-            className="primary-button"
+            className={danger ? "danger-button" : "primary-button"}
             type="button"
-            style={danger ? { background: 'var(--destructive, #e40014)', borderColor: 'var(--destructive, #e40014)' } : undefined}
             onClick={() => close(true)}
           >
             {req.confirmLabel ?? (danger ? 'Xóa' : 'Đồng ý')}

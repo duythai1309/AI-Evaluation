@@ -1,5 +1,5 @@
 /* Toast notification — góc trên bên phải, trên mọi overlay.
-   Tông màu theo design-system: nền card trắng, hairline border, chữ Geist. */
+   Tông màu theo design-system: nền card trắng, hairline border, chữ Inter. */
 .toaster {
   position: fixed;
   top: 16px;
@@ -10,34 +10,32 @@
   gap: 10px;
   width: min(380px, calc(100vw - 32px));
   pointer-events: none;
-  font-family: var(--font-geist-sans, 'Geist', system-ui, sans-serif);
+  font-family: var(--font-sans);
 }
 
 .toast {
-  --toast-accent: #2563eb;
-  --toast-accent-soft: #eff6ff;
+  --toast-accent: var(--primary);
+  --toast-accent-soft: var(--info-bg);
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 13px 14px 15px;
-  border-radius: 12px;
+  border-radius: var(--radius-box);
   border: 1px solid var(--border, #e5e5e5);
-  background: color-mix(in srgb, var(--card, #fff) 92%, transparent);
+  background: var(--base-100);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: var(--foreground, #0a0a0a);
-  box-shadow:
-    0 1px 2px rgba(10, 10, 10, 0.04),
-    0 12px 32px -12px rgba(10, 10, 10, 0.22);
+  box-shadow: var(--shadow-sm);
   pointer-events: auto;
   animation: toast-in 0.32s cubic-bezier(0.21, 1.02, 0.73, 1);
 }
 
-.toast-success { --toast-accent: #16a34a; --toast-accent-soft: #f0fdf4; }
-.toast-error   { --toast-accent: var(--destructive, #e40014); --toast-accent-soft: #fef2f2; }
-.toast-info    { --toast-accent: #2563eb; --toast-accent-soft: #eff6ff; }
+.toast-success { --toast-accent: var(--success); --toast-accent-soft: var(--success-bg); }
+.toast-error   { --toast-accent: var(--error); --toast-accent-soft: var(--danger-bg); }
+.toast-info    { --toast-accent: var(--primary); --toast-accent-soft: var(--info-bg); }
 
 .toast-leaving {
   animation: toast-out 0.22s ease-in forwards;

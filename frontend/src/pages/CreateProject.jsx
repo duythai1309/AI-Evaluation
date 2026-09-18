@@ -71,15 +71,15 @@ export default function CreateProject() {
   }
 
   return (
-    <div className="page-shell">
+    <div className="page-shell p4-page create-project-page">
       <PageHeader
-        eyebrow="Workspace / Projects"
+        breadcrumbs={[{ label: "Workspace" }, { label: "Projects", to: "/projects" }]}
         title="Create project"
-        description="Tạo workspace mới cho một chu kỳ đánh giá AI nội bộ."
+        subtitle="Tạo workspace mới cho một chu kỳ đánh giá AI nội bộ."
         actions={
           <button
             aria-label="Quay lại danh sách projects"
-            className="icon-button"
+            className="ghost-button"
             type="button"
             onClick={() => navigate('/projects')}
           >

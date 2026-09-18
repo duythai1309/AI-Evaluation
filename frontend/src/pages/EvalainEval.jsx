@@ -153,11 +153,12 @@ export default function EvalainEval() {
   ][step];
 
   return (
-    <div className="page-shell wiz-page">
+    <div className="page-shell p4-page wiz-page">
       <PageHeader
-        eyebrow="Data / Eval Evalain"
+        breadcrumbs={[{ label: "Data" }]}
         title="Eval Evalain"
-        description="Đánh giá chính AI Assistant của platform bằng dữ liệu hội thoại THẬT — không sinh dữ liệu tổng hợp, chỉ nhập lại các phiên đã chat."
+        subtitle="Đánh giá chính AI Assistant của platform bằng dữ liệu hội thoại THẬT"
+        description="— không sinh dữ liệu tổng hợp, chỉ nhập lại các phiên đã chat."
       />
 
       <div className="wiz-steps">

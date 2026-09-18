@@ -11,11 +11,11 @@ export default function Projects() {
   const isEmpty = !q.loading && !q.error && (q.data ?? []).length === 0;
 
   return (
-    <div className="page-shell">
+    <div className="page-shell p4-page projects-page-card">
       <PageHeader
-        eyebrow="Workspace"
+        breadcrumbs={[{ label: "Workspace" }]}
         title="Projects"
-        description="Chọn workspace để tiếp tục thiết lập model, dataset, run và production evaluation."
+        subtitle="Chọn workspace để tiếp tục thiết lập model, dataset, run và production evaluation."
         actions={
           <Link className="primary-button" to="/projects/new">
             <PlusIcon />
@@ -31,7 +31,7 @@ export default function Projects() {
           </div>
         </div>
         {isEmpty ? (
-          <div className="projects-empty">
+          <div className="projects-empty empty-intro">
             <h2>Chưa có project nào</h2>
             <p>
               Bạn chưa là thành viên của project nào. Tạo project mới để bắt đầu, hoặc nhờ

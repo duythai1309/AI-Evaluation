@@ -58,8 +58,8 @@ export default function AddDataSourceModal({ onClose, onConfirm, initial = [] })
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section aria-modal="true" className="prototype-modal mcp-modal" role="dialog">
-        <div className="mcp-modal-head">
+      <section aria-modal="true" className="prototype-modal mcp-modal data-source-modal" role="dialog">
+        <div className="modal-header">
           <div>
             <h2>Add data source</h2>
             <p className="muted">
@@ -69,7 +69,7 @@ export default function AddDataSourceModal({ onClose, onConfirm, initial = [] })
           <button aria-label="Đóng" className="icon-button" type="button" onClick={onClose}>✕</button>
         </div>
 
-        <div className="mcp-modal-body">
+        <div className="modal-body">
           <label className="search-field catalog-search" style={{ width: '100%' }}>
             <div>
               <SearchIcon />
@@ -86,7 +86,7 @@ export default function AddDataSourceModal({ onClose, onConfirm, initial = [] })
           <div className="mcp-scroll">
             {q.loading && <p className="muted">Đang tải…</p>}
             {!q.loading && files.length === 0 && (
-              <p className="muted" style={{ margin: 0 }}>
+              <p className="muted empty-intro">
                 {(q.data ?? []).length === 0 ? (
                   <>Chưa có data source nào — upload ở <Link to={`/projects/${slug}/data/sources`}>Data Source</Link>.</>
                 ) : (
@@ -95,7 +95,7 @@ export default function AddDataSourceModal({ onClose, onConfirm, initial = [] })
               </p>
             )}
             {groups.map((g) => (
-              <div className="mcp-group" key={g.key}>
+              <div className="mcp-group settings-list" key={g.key}>
                 <div className="mcp-group-head">
                   <span className="mcp-group-title">
                     {g.label} <span className="chip">{g.items.length}</span>
@@ -106,16 +106,16 @@ export default function AddDataSourceModal({ onClose, onConfirm, initial = [] })
                   const on = picked.has(f.name);
                   return (
                     <button
-                      className={`mcp-card ${on ? 'is-picked' : ''}`}
+                      className={`mcp-card settings-row ${on ? 'is-picked' : ''}`}
                       key={f.name}
                       type="button"
                       onClick={() => toggle(f.name)}
                     >
                       <span className="mcp-card-check">{on ? '✓' : ''}</span>
                       <span className="mcp-card-body">
-                        <span className="mcp-card-title">
+                        <span className="mcp-card-title settings-row-title">
                           {f.type === 'md' ? '📄' : '🧾'} {f.name}
-                          <span className="chip mono">{f.type}</span>
+                          <span className="chip">{f.type}</span>
                         </span>
                         <span className="muted" style={{ fontSize: 12.5 }}>
                           {fmtBytes(f.size)} · dùng làm ngữ cảnh cho AI khi build evaluator.

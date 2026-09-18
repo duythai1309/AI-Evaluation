@@ -30,7 +30,7 @@ function PreviewModal({ file, onClose }) {
       <section aria-modal="true" className="prototype-modal" role="dialog" style={{ maxWidth: 720 }}>
         <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between' }}>
           <div>
-            <h2 className="mono" style={{ fontSize: 15 }}>{file.name}</h2>
+            <h2 className="source-file-name">{file.name}</h2>
             <p>
               {file.type.toUpperCase()} · {fmtBytes(file.size)} · cập nhật {fmtRelative(file.updated_at)}
             </p>
@@ -38,7 +38,7 @@ function PreviewModal({ file, onClose }) {
           <button aria-label="Đóng" className="icon-button" type="button" onClick={onClose}>✕</button>
         </div>
         <div className="modal-body">
-          {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13 }}>{error}</p>}
+          {error && <p role="alert" style={{ color: 'var(--error)', fontSize: 13 }}>{error}</p>}
           <pre className="skill-md-view" style={{ maxHeight: '58vh' }}>
             {content ?? 'Đang tải…'}
           </pre>
@@ -113,11 +113,12 @@ export default function DataSources() {
   const totalSize = (q.data ?? []).reduce((s, f) => s + f.size, 0);
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell p4-page ds-page-shell data-sources-page">
       <PageHeader
-        eyebrow="Data / Data Sources"
+        breadcrumbs={[{ label: "Data" }]}
         title="Data Source"
-        description="Upload tài liệu nguồn của app — file lưu vào backend/data_source cho Data Builder và Evaluators Builder dùng. Mọi định dạng đều được quy về text; bấm vào tên file để xem đúng phần text mà model sẽ đọc."
+        subtitle="Upload tài liệu nguồn của app"
+        description="— file lưu vào backend/data_source cho Data Builder và Evaluators Builder dùng. Mọi định dạng đều được quy về text; bấm vào tên file để xem đúng phần text mà model sẽ đọc."
       />
 
       <div
@@ -166,14 +167,14 @@ export default function DataSources() {
       {error && (
         <p
           role="alert"
-          style={{ color: '#b91c1c', fontSize: 13, margin: 0, whiteSpace: 'pre-line' }}
+          style={{ color: 'var(--error)', fontSize: 13, margin: 0, whiteSpace: 'pre-line' }}
         >
           {error}
         </p>
       )}
 
       {warnings.length > 0 && (
-        <div className="ds-upload-warning">
+        <div className="ds-upload-warning callout">
           <strong>Nhận file rồi, nhưng đọc thiếu</strong>
           {warnings.map((w) => (
             <p key={w}>{w}</p>
@@ -189,7 +190,7 @@ export default function DataSources() {
           <div>
             <h2>File đã upload</h2>
             <p>
-              Lưu tại <code className="mono">backend/data_source/</code> theo từng project.
+              Lưu tại <code className="source-file-name">backend/data_source/</code> theo từng project.
             </p>
           </div>
           <div className="member-panel-actions">
@@ -214,15 +215,15 @@ export default function DataSources() {
                 files.map((f) => (
                   <tr key={f.name} style={{ cursor: 'pointer' }} onClick={() => setPreview(f)}>
                     <td>
-                      <span className="mono" style={{ fontWeight: 600 }}>
+                      <span className="source-file-name" style={{ fontWeight: 600 }}>
                         {f.type === 'md' ? '📄' : '🧾'} {f.name}
                       </span>
                     </td>
                     <td>
-                      <span className="chip mono">{f.type}</span>
+                      <span className="chip">{f.type}</span>
                     </td>
-                    <td className="muted mono">{fmtBytes(f.size)}</td>
-                    <td className="muted mono">{fmtRelative(f.updated_at)}</td>
+                    <td className="muted">{fmtBytes(f.size)}</td>
+                    <td className="muted">{fmtRelative(f.updated_at)}</td>
                     <td onClick={(e) => e.stopPropagation()}>
                       <div className="member-actions" style={{ gap: 10 }}>
                         <button className="link-button" type="button" onClick={() => setPreview(f)}>

@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../utils/api.js';
@@ -27,7 +28,7 @@ export default function ForgotPassword() {
           <div className="brand-mark">EP</div>
           <p className="brand-name">Eval Platform</p>
         </div>
-        <h1 className="login-title">Quên mật khẩu</h1>
+        <PageHeader title="Quên mật khẩu" />
 
         {sent ? (
           <p className="login-subtitle">

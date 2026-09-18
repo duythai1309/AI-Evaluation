@@ -34,11 +34,11 @@ export function EmptyRow({ colSpan, label = 'Chưa có dữ liệu.' }) {
   return (
     <tr>
       <td colSpan={colSpan}>
-        <div className="ds-state">
+        <div className="ds-state empty-intro">
           <svg className="ds-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
           </svg>
-          <span className="ds-state-title">{label}</span>
+          <span className="ds-state-title empty-intro-title">{label}</span>
         </div>
       </td>
     </tr>

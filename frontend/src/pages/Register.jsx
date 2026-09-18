@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -37,21 +38,19 @@ export default function Register() {
 
         {done ? (
           <>
-            <h1 className="login-title">Kiểm tra hộp thư</h1>
-            <p className="login-subtitle">
+            <PageHeader title="Kiểm tra hộp thư" description={<>
               Đã gửi link xác thực tới <strong>{form.email}</strong>. Bấm vào link trong
               email để kích hoạt tài khoản, sau đó đăng nhập.
-            </p>
+             </>} />
             <p className="login-alt">
               <Link to="/login">Quay lại đăng nhập</Link>
             </p>
           </>
         ) : (
           <>
-            <h1 className="login-title">Đăng ký</h1>
-            <p className="login-subtitle">
+            <PageHeader title="Đăng ký" description={<>
               Dùng email công ty của bạn để tạo tài khoản Eval Platform.
-            </p>
+             </>} />
 
             <form className="login-form" onSubmit={submit}>
               <div className="field-card">

@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader.jsx';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -45,8 +46,7 @@ export default function Login() {
           <div className="brand-mark">EP</div>
           <p className="brand-name">Eval Platform</p>
         </div>
-        <h1 className="login-title">Đăng nhập</h1>
-        <p className="login-subtitle">Đăng nhập để truy cập workspace đánh giá AI của bạn.</p>
+        <PageHeader title="Đăng nhập" description={<> Đăng nhập để truy cập workspace đánh giá AI của bạn. </>} />
 
         <form className="login-form" onSubmit={submit}>
           <div className="field-card">

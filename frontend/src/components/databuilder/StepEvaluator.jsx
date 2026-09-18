@@ -82,14 +82,14 @@ export default function StepEvaluator({ targets, value, onChange, lockedBy = 0 }
       {/* ---- Khối 1: danh sách ---- */}
       <div className="wiz-col wiz-col-scroll">
         {locked && (
-          <p className="eval-picker-note">
+          <p className="eval-picker-note callout">
             Đã sinh <strong>{lockedBy} mục</strong> theo nhóm này nên không đổi được nữa.
             Cần đổi thì xoá hết mục ở bước “Sinh &amp; duyệt đầu vào”, hoặc bấm “Làm lại”
             ở góc trên để dựng lại từ đầu.
           </p>
         )}
         {selected.length > 1 && (
-          <p className="eval-picker-note">
+          <p className="eval-picker-note callout">
             Đã chọn {selected.length} evaluator — <strong>1 lượt gọi AI thật</strong> ở Bước 5
             sinh chung một output, mỗi evaluator tự chấm độc lập trên đó.
           </p>
@@ -179,14 +179,14 @@ export default function StepEvaluator({ targets, value, onChange, lockedBy = 0 }
           <p className="eval-aside-shape">{datasetShape(focused)}</p>
 
           {NEEDS_TOOL_CATALOG.has(focused.code) && (
-            <p className="eval-picker-note">
+            <p className="eval-picker-note callout">
               Trục này so khớp tên tool và tham số nên cần danh sách tool thật của app.
               Chưa có thì dữ liệu sinh ra sẽ toàn tên tool bịa — mọi mục sai 100% mà nhìn
               như agent hỏng. Tạm chưa dùng được.
             </p>
           )}
           {focused.runtime_variables.length > 0 && (
-            <p className="eval-picker-note">
+            <p className="eval-picker-note callout">
               Bộ dữ liệu KHÔNG chứa câu trả lời của app — thứ đó chỉ có khi chạy eval
               thật. Tự viết sẵn rồi tự chấm thì không đo được gì.
             </p>

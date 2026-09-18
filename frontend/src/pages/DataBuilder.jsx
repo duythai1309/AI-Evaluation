@@ -794,11 +794,12 @@ export default function DataBuilder() {
   // khung chat cũ, khiến panel bị co lại, nội dung tràn ra ngoài khung trắng và thanh
   // điều hướng vẽ đè lên các thẻ — vùng bị đè thì bấm không ăn.
   return (
-    <div className="page-shell wiz-page">
+    <div className="page-shell p4-page wiz-page">
       <PageHeader
-        eyebrow="Data / Data Builder"
+        breadcrumbs={[{ label: "Data" }]}
         title="Data Builder"
-        description="Chọn loại eval → bối cảnh → chủ đề → sinh dữ liệu → nghiệm thu. Cấu trúc mỗi mục do evaluator quyết định."
+        subtitle="Chọn loại eval → bối cảnh → chủ đề → sinh dữ liệu → nghiệm thu."
+        description="Cấu trúc mỗi mục do evaluator quyết định."
       />
 
       <div className="wiz-steps">
