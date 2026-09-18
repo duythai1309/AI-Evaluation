@@ -1,0 +1,174 @@
+/* CSS riêng cho khu vực "data" — theo spec docs/superpowers/specs/2026-09-18-kiln-ui-design.md.
+   Chỉ panel phụ trách khu vực này sửa file này. Ưu tiên tokens trong kiln-theme.css. */
+/* p4: Data, auth, Projects and Assistant. */
+.projects-page-card { min-height: calc(100dvh - 48px); padding: 32px 48px; border: 1px solid var(--border); border-radius: 24px; background: var(--base-100); box-shadow: var(--shadow-md); }
+.projects-page-card .workspace-panel, .projects-page-card .field-card, .wiz-panel, .builder-chat, .builder-files, .data-sources-page .ds-workbench-panel { padding: 24px; }
+.projects-page-card .create-project-grid { padding: 0; gap: 24px; }
+.projects-page-card .table-shell, .data-sources-page .table-shell, .wiz-table-wrap { border-radius: var(--radius-box); box-shadow: var(--shadow-sm); }
+.projects-page-card .status-badge { border-radius: var(--radius-badge); background: var(--base-200); color: var(--muted-foreground); }
+.projects-page-card .status-badge-active { background: var(--success-bg); color: var(--success-fg); }
+.projects-empty.empty-intro, .wiz-page .wiz-empty.empty-intro, .ds-state.empty-intro { padding: 0; }
+.projects-empty h2 { font-size: 18px; font-weight: 500; }
+.login-page { min-height: 100dvh; display: grid; place-items: center; padding: 32px 16px; background: var(--base-200); font-family: var(--font-sans); }
+.login-card { width: min(440px, 100%); padding: 32px; border: 1px solid var(--border); border-radius: var(--radius-box); background: var(--base-100); box-shadow: var(--shadow-sm); }
+.login-brand { margin-bottom: 32px; }
+.login-card .page-header { margin-bottom: 24px; }
+.login-card .page-description, .login-subtitle { font-size: 14px; font-weight: 300; line-height: 1.6; color: var(--muted-foreground); }
+.login-form { gap: 20px; }
+.login-form .field-card { border: 0; padding: 0; box-shadow: none; background: transparent; border-radius: 0; }
+.login-form .field-card label { font-weight: 500; }
+.login-form .ds-input { min-height: 48px; border-radius: var(--radius-btn); }
+.login-forgot, .login-alt a { color: var(--primary); }
+.login-error { background: var(--danger-bg); color: var(--error); border: 1px solid var(--danger-border); border-radius: var(--radius-btn); padding: 12px 16px; }
+.login-submit.primary-button { height: 48px; }
+.wiz-step.is-done .wiz-step-no { background: var(--success-bg); color: var(--success-fg); }
+.wiz-error { color: var(--error); }
+.wiz-nav { margin: 24px 0 0; padding: 16px 24px; border: 1px solid var(--border); border-radius: var(--radius-box); background: var(--base-100); box-shadow: var(--shadow-sm); }
+.wiz-col, .wiz-panel .wiz-detail { padding: 24px; border-radius: var(--radius-box); background: var(--base-100); box-shadow: var(--shadow-sm); }
+.wiz-panel .wiz-col:not(.wiz-detail) { box-shadow: none; }
+.wiz-page .eval-card { border-radius: var(--radius-box); padding: 24px 34px 24px 24px; box-shadow: var(--shadow-sm); }
+.wiz-page .eval-card-name { font-family: var(--font-sans); font-size: 14px; font-weight: 500; }
+.wiz-detail-head h3, .eval-card-count { font-family: var(--font-sans); }
+.wiz-page .eval-card-group-head h3 { font-size: 18px; font-weight: 500; }
+.wiz-page .eval-card-group-head p, .eval-card-vi { font-size: 14px; font-weight: 300; }
+.wiz-purpose-card, .wiz-design, .wiz-audit { border-radius: var(--radius-box); padding: 24px; box-shadow: var(--shadow-sm); }
+.wiz-topic, .wiz-trap-grid, .eval-aside-shape { border-radius: var(--radius-btn); }
+.wiz-page .eval-picker-note { background: var(--info-bg); border-color: var(--info-border); color: var(--base-content); border-radius: 6px; }
+.wiz-page .wiz-table th, .data-sources-page th, .projects-page-card th { background: var(--base-100); font-size: 12px; font-weight: 700; color: rgb(22 22 22 / .6); padding: 12px 16px; border-bottom-color: var(--base-200); }
+.wiz-page .wiz-table td, .data-sources-page td, .projects-page-card td { font-size: 14px; padding: 12px 16px; border-bottom-color: var(--base-200); }
+.builder-page { height: auto; }
+.builder-split { min-height: 560px; height: auto; align-items: stretch; }
+.builder-chat, .builder-files { height: auto; min-width: 0; }
+.builder-chat-scroll { min-height: 300px; padding: 0 0 24px; }
+.builder-chat-input { padding: 16px 0 0; }
+.builder-input-box { border-radius: var(--radius-btn); background: var(--base-100); box-shadow: none; }
+.builder-input-box:focus-within { border-color: var(--primary); box-shadow: none; }
+.builder-page .chat-msg.user .chat-bubble { background: var(--info-bg); border-color: var(--info-border); color: var(--base-content); }
+.builder-file-empty.empty-intro { padding: 0; align-self: center; }
+.builder-page .req-star, .wiz-page .req-star { color: var(--error); }
+.data-sources-page .upload-dropzone { padding: 32px 24px; background: var(--base-200); border-radius: var(--radius-box); border-color: var(--border); box-shadow: none; }
+.data-sources-page .upload-dropzone.is-over { border-color: var(--primary); background: var(--info-bg); }
+.data-sources-page .ds-upload-warning { display: grid; background: var(--warning-bg); border-color: var(--warning-border); color: var(--base-content); }
+.data-sources-page .chip { border-radius: var(--radius-badge); }
+.assistant-panel { font-family: var(--font-sans); }
+.assistant-welcome h2 { font-size: 18px; font-weight: 500; }
+.assistant-welcome p { font-size: 14px; font-weight: 300; }
+.assistant-approval-run.primary-button, .assistant-send.primary-button { background: var(--primary); border-color: var(--primary); color: var(--primary-content); }
+.assistant-approval-run.primary-button:hover, .assistant-send.primary-button:hover { background: var(--primary-hover); }
+.assistant-approval-skip.secondary-button, .assistant-stop.secondary-button, .assistant-upload.secondary-button { background: var(--neutral); border-color: transparent; color: var(--neutral-content); }
+.assistant-send.primary-button.btn-sm { width: 38px; height: 38px; padding: 0; }
+.assistant-message-content th { background: var(--base-100); font-size: 12px; font-weight: 700; color: rgb(22 22 22 / .6); }
+.assistant-message-content th, .assistant-message-content td { border: 0; border-bottom: 1px solid var(--base-200); padding: 12px 16px; }
+@media (max-width: 960px) { .projects-page-card { padding: 20px 16px; border-radius: var(--radius-box); min-height: calc(100dvh - 24px); } }
+@media (max-width: 600px) { .login-card { padding: 24px; } .builder-input-row { flex-wrap: wrap; } .builder-input-right { margin-left: auto; } }
+.create-project-page .create-project-grid { padding: 0; gap: 24px; }
+.create-project-page .field-card { padding: 24px; }
+.create-project-page .ds-input, .create-project-page .ds-select { min-height: 48px; }
+.create-project-page .workspace-panel { padding: 24px; }
+.login-card { max-width: 440px; }
+.builder-files .panel-toolbar { padding: 0 0 16px; flex-wrap: wrap; gap: 16px; }
+.builder-files .member-panel-actions { flex-wrap: wrap; }
+.builder-page .primary-button, .builder-page .secondary-button { white-space: nowrap; flex-shrink: 0; }
+.builder-input-row { flex-wrap: wrap; }
+.builder-input-right { margin-left: auto; }
+.builder-page .chat-bubble { border-radius: var(--radius-box); background: var(--base-200); }
+.builder-file-empty.empty-intro { border: 0; border-radius: 0; flex: none; }
+.data-sources-page .upload-dropzone { margin-bottom: 24px; }
+.data-source-modal .modal-header { display: flex; gap: 16px; align-items: flex-start; }
+.data-source-modal .modal-body { display: grid; }
+.data-source-modal .mcp-card { border: 0; border-radius: var(--radius-btn); box-shadow: none; padding: 16px 24px; }
+.data-source-modal .mcp-card.is-picked { background: var(--info-bg); color: var(--base-content); }
+.data-source-modal .mcp-card-check { border-color: var(--border); border-radius: var(--radius-badge); }
+.data-source-modal .mcp-card.is-picked .mcp-card-check { background: var(--primary); color: var(--primary-content); border-color: var(--primary); }
+.data-source-modal .chip { border-radius: var(--radius-badge); }
+.data-source-modal .mcp-card-body { min-width: 0; overflow-wrap: anywhere; }
+.wiz-page .eval-picker-note.callout { display: block; }
+.builder-page .msg-feedback button.is-on-dislike { background: var(--danger-bg); }
+.data-source-modal p.empty-intro { display: block; line-height: 1.6; }
+.data-source-modal .catalog-search { max-width: none; }
+.data-source-modal .catalog-search > div { width: 100%; }
+/* Round 2: measured against the local Kiln reference screenshots. */
+.p4-page .page-breadcrumbs li:last-child::after { content: '›'; margin-left: 8px; color: var(--muted-foreground); }
+.p4-page .page-subtitle { color: var(--base-content); font-size: 16px; font-weight: 500; line-height: 24px; }
+.p4-page .page-description { font-size: 14px; font-weight: 300; line-height: 20px; }
+.projects-page-card > .workspace-panel,
+.create-project-page > .workspace-panel,
+.data-sources-page > .ds-workbench-panel,
+.wiz-page > .wiz-panel { border: 0; border-radius: 0; padding: 0; box-shadow: none; background: transparent; }
+.p4-page .panel-toolbar { padding: 0 0 24px; border: 0; }
+.p4-page .panel-toolbar h2 { font-size: 18px; font-weight: 500; }
+.p4-page .panel-toolbar p { font-size: 14px; font-weight: 300; }
+.p4-page .table-shell, .p4-page .wiz-table-wrap { border: 1px solid var(--border); border-radius: var(--radius-btn); box-shadow: none; overflow: auto; }
+.p4-page th { background: transparent; font-size: 12px; font-weight: 700; color: rgb(22 22 22 / .6); }
+.p4-page tbody tr { height: 56px; }
+.p4-page td { font-size: 14px; }
+.p4-page td .link-button { font-weight: 500; }
+.projects-page-card .status-badge { border: 0; padding: 4px 10px; font-size: 12px; font-weight: 500; }
+.projects-page-card .icon-button { border: 0; background: var(--base-200); border-radius: var(--radius-btn); }
+.create-project-page .field-card { border: 0; border-radius: 0; padding: 0; box-shadow: none; gap: 8px; }
+.create-project-page .create-project-grid { gap: 32px 48px; }
+.create-project-page .field-card label { font-weight: 500; }
+.create-project-page .field-card-actions { margin-top: 16px; }
+.login-card { padding: 40px; border-radius: 24px; box-shadow: var(--shadow-md); }
+.login-form { gap: 24px; }
+.wiz-steps { margin-bottom: 24px; }
+.wiz-cols { gap: 32px; }
+.wiz-panel .wiz-detail, .wiz-col { padding: 24px; border-radius: var(--radius-btn); box-shadow: none; }
+.wiz-panel .wiz-detail { border: 1px solid var(--border); }
+.wiz-page .eval-card-grid { gap: 16px; }
+.wiz-page .eval-card { border-radius: var(--radius-btn); box-shadow: none; }
+.wiz-page .eval-card.is-on { background: var(--base-100); border-color: var(--primary); }
+.wiz-page .eval-card-group { gap: 16px; margin-top: 32px; }
+.wiz-page .eval-card-group:first-of-type { margin-top: 0; }
+.wiz-nav { padding: 16px 0; border: 0; border-radius: 0; box-shadow: none; margin-top: 24px; }
+.p4-page .callout, .wiz-page .eval-picker-note.callout, .wiz-purpose-card, .wiz-design, .wiz-audit { border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--base-100); box-shadow: none; }
+.wiz-field { font-size: 14px; gap: 8px; }
+.wiz-field > span { font-weight: 500; }
+.wiz-form { gap: 24px; }
+.wiz-topics-cols { gap: 32px; }
+.data-sources-page .upload-dropzone { border-radius: var(--radius-btn); background: var(--base-100); border-width: 1px; margin-bottom: 32px; }
+.data-sources-page .source-file-name { font-family: var(--font-sans); }
+.builder-split { gap: 24px; }
+.builder-chat, .builder-files { border-radius: var(--radius-btn); box-shadow: none; }
+.builder-page .modal-tabs button { font-family: var(--font-sans); }
+.builder-page .chat-bubble { font-size: 14px; border-radius: var(--radius-btn); }
+.assistant-panel { border-radius: 24px; box-shadow: var(--shadow-md); }
+.assistant-panel.is-interacting { box-shadow: var(--shadow-md); }
+.assistant-header { padding: 16px; border: 0; align-items: flex-start; }
+.assistant-header strong { font-size: 18px; line-height: 28px; font-weight: 500; }
+.assistant-header span { font-size: 12px; }
+.assistant-close { width: 32px; height: 32px; border-radius: var(--radius-badge); color: var(--base-content); }
+.assistant-body { padding: 24px 32px; }
+.assistant-welcome { max-width: 300px; margin: 0 auto; padding: 24px 0; }
+.assistant-welcome p { font-size: 14px; font-weight: 300; line-height: 20px; margin: 12px auto 24px; }
+.assistant-mark { background: var(--base-100); color: var(--primary); border: 1px solid var(--primary); border-radius: var(--radius-btn); }
+.assistant-suggestions { gap: 8px; }
+.assistant-suggestions .outline-button { min-height: 48px; height: auto; padding: 12px 16px; font-size: 14px; font-weight: 500; line-height: 20px; border: 1px solid var(--input); border-radius: var(--radius-btn); white-space: normal; }
+.assistant-suggestions .outline-button:hover { background: var(--base-200); color: var(--base-content); }
+.assistant-composer { margin: 0 20px 20px; padding: 0; border: 0; }
+.assistant-composer textarea { min-height: 80px; padding: 12px 44px 12px 16px; font: inherit; font-size: 14px; border-radius: var(--radius-btn); }
+.assistant-send.primary-button.btn-sm, .assistant-stop.secondary-button.btn-sm { position: absolute; right: 8px; top: 40px; height: 32px; min-height: 32px; width: 32px; padding: 0; border-radius: var(--radius-badge); }
+.assistant-stop.secondary-button.btn-sm { width: auto; padding: 0 12px; }
+.assistant-approval-skip.secondary-button, .assistant-stop.secondary-button, .assistant-upload.secondary-button { background: var(--base-200); color: var(--base-content); }
+.assistant-send.primary-button:disabled, .assistant-approval-run.primary-button:disabled { background: var(--base-200); color: var(--base-300); border-color: transparent; }
+.assistant-composer > textarea { grid-column: 1 / -1; }
+.assistant-composer-tools { margin-top: 4px; }
+.assistant-session, .assistant-approval { border-radius: var(--radius-btn); }
+@media (max-width: 640px) { .login-card { padding: 32px 24px; } .assistant-panel { border-radius: 0; } .assistant-body { padding: 24px; } }
+.assistant-welcome { align-content: start; padding-top: 92px; gap: 16px; }
+.assistant-welcome h2 { order: 1; }
+.assistant-suggestions { order: 2; }
+.assistant-welcome p { order: 3; margin: 0; }
+.assistant-mark { margin-bottom: 0; }
+.assistant-suggestions .outline-button { display: flex; justify-content: flex-start; text-align: left; }
+@media (max-height: 720px), (max-width: 640px) { .assistant-welcome { padding-top: 24px; } }
+
+.assistant-welcome .assistant-mark { display: flex; align-items: flex-start; justify-content: center; width: 50px; height: 58px; border: 0; background: transparent; }
+.data-sources-page .ds-table-frame { margin: 0; padding: 0; }
+.builder-input-row { gap: 8px; }
+.builder-input-right .primary-button { padding-inline: 12px; }
+
+/* Shared table empty state: Kiln intro typography. */
+.ds-state.empty-intro { gap: 16px; font-size: 14px; font-weight: 300; }
+.ds-state.empty-intro .ds-state-title { font-size: 18px; font-weight: 500; line-height: 28px; }
+.ds-state.empty-intro .ds-state-sub { font-size: 14px; font-weight: 300; line-height: 20px; }

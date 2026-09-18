@@ -15,7 +15,10 @@ export default function Layout({ children }) {
   return (
     <div className="portal-shell">
       <Sidebar />
-      <main className="portal-main">{children}</main>
+      {/* Khung Kiln: nội dung nằm trong một card trắng bo góc trên nền xám */}
+      <main className="portal-main">
+        <div className="portal-content">{children}</div>
+      </main>
     </div>
   );
 }

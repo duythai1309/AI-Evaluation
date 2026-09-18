@@ -1,0 +1,859 @@
+/* CSS riêng cho khu vực "runs" — theo spec docs/superpowers/specs/2026-09-18-kiln-ui-design.md.
+   Chỉ panel phụ trách khu vực này sửa file này. Ưu tiên tokens trong kiln-theme.css.
+
+   Phạm vi: Datasets, DatasetDetail, UploadDataset, GoldenDataset, OfflineEval, RunDetail,
+   JudgeCompare, OnlineEvalSetup, OnlineEval, OnlineEvalDetail + NewRunDrawer, NewRunModal,
+   RowDetailModal, OfflineTraceDetail (trace-studio), RunHeatmap, GoldenItemModal,
+   GoldenSuiteModal, StatusPill.
+
+   Mọi trang trong khu vực gắn class `.runs-page` ở root; modal gắn `.runs-modal`.
+   `.dataset-module`, `.run-drawer`, `.trace-studio` chỉ dùng trong khu vực này nên đè thẳng.
+
+   LƯU Ý: bên trong `.dataset-module`, `--muted` là MÀU CHỮ (map sang --muted-foreground),
+   không phải nền — nền xám dùng `--base-200`. */
+
+/* ── Tokens riêng khu vực ───────────────────────────────────────────── */
+:root {
+  /* 4 dải màu của heatmap (RunHeatmap.jsx đọc qua var) — tông Kiln thay cho đỏ Tailwind */
+  --heat-1-bg: rgb(231 77 49 / 0.32);
+  --heat-1-fg: #7a2415;
+  --heat-2-bg: rgb(231 77 49 / 0.14);
+  --heat-2-fg: #b3361d;
+  --heat-3-bg: rgb(244 181 68 / 0.28);
+  --heat-3-fg: #8a5a00;
+  --heat-4-bg: rgb(51 183 157 / 0.18);
+  --heat-4-fg: #1f7a68;
+}
+
+/* ── Khung trang ────────────────────────────────────────────────────── */
+.runs-page { display: flex; flex-direction: column; gap: 0; }
+.runs-page.evaluator-detail { display: grid; gap: 24px; }
+/* design-system còn rule cũ .run-detail-shell 2 cột + margin-top 18px — về 1 cột, sát header */
+.runs-page.run-detail-shell { grid-template-columns: minmax(0, 1fr); margin-top: 0; gap: 24px; }
+.runs-page.evaluator-detail .page-header { margin-bottom: 8px; }
+.runs-page .page-header { flex-wrap: wrap; }
+.runs-page .page-description { max-width: none; }
+.runs-page .page-actions { flex-wrap: wrap; justify-content: flex-end; }
+
+/* Cụm meta dưới tiêu đề (DatasetDetail): chip + dấu chấm phân cách */
+.runs-page .page-meta {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.runs-page .page-meta .dot::before { content: '·'; color: var(--base-300); }
+.runs-page .page-meta .chip,
+.runs-page .page-title-meta .badge-raw {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 22px; padding: 0 10px;
+  border: 0; border-radius: var(--radius-badge);
+  background: var(--base-200); color: var(--base-content);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0;
+}
+.runs-page .page-title-meta .badge-raw { background: var(--secondary); color: var(--secondary-content); font-size: 11px; letter-spacing: 0.04em; }
+
+/* Thông báo lỗi inline */
+.runs-page .form-alert { margin: 0 0 12px; color: var(--error); font-size: 14px; font-weight: 500; }
+
+/* ── Nút chung trong khu vực ────────────────────────────────────────── */
+.runs-page .icon-button,
+.runs-modal .icon-button,
+.run-drawer .icon-button {
+  width: 32px; height: 32px;
+  border: 0; border-radius: 999px;
+  background: transparent; color: var(--base-content);
+  transition: background-color 0.15s ease;
+}
+.runs-page .icon-button:hover,
+.runs-modal .icon-button:hover,
+.run-drawer .icon-button:hover { background: rgb(22 22 22 / 0.08); border-color: transparent; transform: none; }
+.runs-page .icon-button:disabled { color: rgb(22 22 22 / 0.3); background: transparent; cursor: not-allowed; }
+.runs-page .link-inline { color: var(--primary); font-weight: 500; text-decoration: none; }
+.runs-page .link-inline:hover { text-decoration: underline; }
+.runs-page .link-button.danger { color: var(--error); }
+.runs-page .eval-back-link { display: none; }
+
+/* ── Bảng/toolbar kiểu .dataset-module (Datasets, Golden, OfflineEval, OnlineEval) ── */
+.dataset-module { --r: var(--radius-box); --r-sm: var(--radius-btn); --r-xs: var(--radius-badge); font-size: 14px; }
+.dataset-module .toolbar {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  background: var(--base-100);
+  box-shadow: var(--shadow-sm);
+}
+.dataset-module .search {
+  height: 40px; padding: 0 14px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-btn);
+}
+.dataset-module .search:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.dataset-module .search input { font-size: 14px; }
+.dataset-module .toolbar .secondary-button { height: 40px; min-height: 40px; padding: 0 16px; font-size: 14px; }
+.dataset-module .btn {
+  height: 40px; padding: 0 14px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-btn);
+  font-size: 14px;
+}
+.dataset-module .btn.ghost { border-color: transparent; }
+.dataset-module .btn.ghost:hover { background: rgb(22 22 22 / 0.08); }
+.dataset-module .btn.icon { width: 32px; height: 32px; border-radius: 999px; }
+.dataset-module select.btn { padding-right: 32px; appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 16px;
+}
+.dataset-module .list-summary { font-family: var(--font-sans); font-size: 12px; gap: 14px; color: var(--muted-foreground); }
+.dataset-module .list-summary strong { font-weight: 600; }
+.dataset-module .toolbar > label { font-size: 14px; }
+
+.dataset-module .tbl-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  box-shadow: var(--shadow-sm);
+}
+.dataset-module .tbl { font-size: 14px; }
+.dataset-module .tbl th,
+.dataset-module .tbl td { padding: 12px 16px; border-bottom: 1px solid var(--base-200); }
+.dataset-module .tbl th {
+  background: var(--base-100);
+  color: rgb(22 22 22 / 0.6);
+  font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: 0;
+}
+.dataset-module .tbl tbody tr:hover { background: var(--base-200); }
+.dataset-module .tbl tbody tr:hover td { background: transparent; }
+.dataset-module .tbl td.mono,
+.dataset-module .tbl td.num,
+.dataset-module .num,
+.dataset-module .run-name .n,
+.dataset-module .run-name .id,
+.dataset-module .dset-name .id,
+.dataset-module .dataset-cell .dn,
+.dataset-module .dataset-cell .dv,
+.dataset-module .status-cell .progress,
+.dataset-module .col-pills .more,
+.dataset-module .chip.mono,
+.dataset-module .muted.mono { font-family: var(--font-sans); }
+.dataset-module .tbl td.mono,
+.dataset-module .tbl td.num,
+.dataset-module .num { font-size: 14px; font-variant-numeric: tabular-nums; }
+.dataset-module .run-name .n,
+.dataset-module .dset-name .n { font-size: 14px; font-weight: 500; }
+.dataset-module .run-name .id,
+.dataset-module .dset-name .id,
+.dataset-module .dataset-cell .dv { font-size: 12px; font-weight: 300; }
+.dataset-module .dataset-cell .dn { font-size: 14px; }
+.dataset-module .pag {
+  padding: 12px 16px;
+  border-top: 1px solid var(--base-200);
+  font-family: var(--font-sans); font-size: 12px; color: var(--muted-foreground);
+}
+
+/* Chip/tag → badge bo tròn */
+.dataset-module .chip,
+.dataset-module .tag,
+.dataset-module .col-pills .more {
+  height: 22px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-badge);
+  background: var(--base-200); color: var(--base-content);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0;
+}
+.dataset-module .tag { color: var(--muted-foreground); }
+.dataset-module .col-pills .more { background: transparent; border: 1px dashed var(--base-300); color: var(--muted-foreground); }
+.dataset-module .dset-name .tag { height: 18px; padding: 0 6px; font-size: 11px; }
+.dataset-module .data-test-badge { border: 0; background: var(--base-200); }
+
+/* Pill trạng thái run (StatusPill) — màu Kiln, đè bộ đen/trắng của .dataset-module */
+.dataset-module .status-pill {
+  height: 24px; padding: 0 10px;
+  border: 0; border-radius: var(--radius-badge);
+  font-size: 12px; font-weight: 500; letter-spacing: 0;
+}
+.dataset-module .status-pill .dot { background: currentColor; opacity: 0.8; }
+.dataset-module .status-pill.s-done { background: var(--success-bg); color: var(--success-fg); }
+.dataset-module .status-pill.s-done .dot { background: currentColor; }
+.dataset-module .status-pill.s-running { background: var(--info-bg); color: var(--info-fg); border: 0; }
+.dataset-module .status-pill.s-running .dot { background: currentColor; }
+.dataset-module .status-pill.s-queued, .dataset-module .status-pill.s-pending { background: var(--warning-bg); color: var(--warning-fg); }
+.dataset-module .status-pill.s-queued .dot { background: currentColor; }
+.dataset-module .status-pill.s-failed { background: var(--danger-bg); color: var(--danger-fg); border: 0; }
+.dataset-module .status-pill.s-failed .dot { background: currentColor; }
+
+/* Điểm trung bình → badge theo ngưỡng */
+.dataset-module .score-cell {
+  height: 24px; min-width: 48px; padding: 0 10px;
+  border: 0; border-radius: var(--radius-badge);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.dataset-module .score-cell.s-hi { background: var(--success-bg); color: var(--success-fg); }
+.dataset-module .score-cell.s-mid { background: var(--warning-bg); color: var(--warning-fg); }
+.dataset-module .score-cell.s-lo { background: var(--danger-bg); color: var(--danger-fg); border: 0; }
+.dataset-module .score-cell.s-na { background: transparent; color: var(--muted-foreground); font-weight: 400; }
+
+/* Tabs Data / Versions (DatasetDetail) — tabs-bordered */
+.dataset-module .tabs { gap: 0; padding: 0; margin-bottom: 24px; }
+.dataset-module .tab {
+  min-height: 40px; padding: 0 16px;
+  font-size: 14px; font-weight: 500; color: var(--muted-foreground);
+  border-bottom: 2px solid transparent;
+}
+.dataset-module .tab:hover { color: var(--base-content); }
+.dataset-module .tab.active { color: var(--base-content); border-bottom-color: var(--base-content); font-weight: 500; }
+.dataset-module .tab .count {
+  font-family: var(--font-sans); font-size: 11px; font-weight: 500;
+  padding: 0 6px; height: 18px; display: inline-flex; align-items: center;
+  border-radius: var(--radius-badge); background: var(--base-200); color: var(--muted-foreground);
+}
+
+/* Cụm phân trang dưới bảng */
+.runs-page .dataset-pager,
+.runs-page .ds-detail-pager { padding-top: 12px; font-size: 13px; color: var(--muted-foreground); }
+.runs-page .dataset-pager .ds-select,
+.runs-page .ds-detail-pager .ds-select { min-height: 36px; height: 36px; padding: 0 32px 0 12px; font-size: 13px; }
+.runs-page .ds-detail-pager .muted.mono { font-family: var(--font-sans); }
+
+/* Menu ⋯ / popover cột / popover filter */
+.row-menu,
+.tag-filter-pop,
+.cols-popover {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-xl);
+  background: var(--base-100);
+}
+.row-menu button { padding: 8px 12px; border-radius: var(--radius-btn); font-size: 14px; }
+.row-menu button:hover { background: var(--base-200); }
+.row-menu button.danger { color: var(--error); }
+.tag-filter-pop .metric-add-option { border-radius: var(--radius-btn); font-size: 14px; }
+.cols-popover label { border-radius: var(--radius-btn); font-size: 13px; }
+
+/* Bảng kiểu .ds-data-table trong khu vực (RunDetail logs, OnlineEvalSetup, Upload preview) */
+.runs-page .table-shell,
+.runs-page .ds-table-frame {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--base-100);
+  box-shadow: none;
+}
+.runs-page .ds-data-table th {
+  padding: 12px 16px;
+  background: var(--base-100);
+  color: rgb(22 22 22 / 0.6);
+  font-size: 12px; font-weight: 700; line-height: 16px;
+  border-bottom: 1px solid var(--base-200);
+}
+.runs-page .ds-data-table td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid var(--base-200); }
+.runs-page .ds-data-table tbody tr:hover { background: var(--base-200); }
+.runs-page .ds-data-table tbody tr:last-child td { border-bottom: 0; }
+.runs-page .mono-cell,
+.runs-page .mono-num,
+.runs-page .ds-data-table .mono,
+.runs-page .ds-data-table .muted.mono { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.runs-page .ds-data-table th.mono { font-family: var(--font-sans); }
+.runs-page .fit-table th .chip { margin-left: 4px; }
+
+/* Panel trắng (workspace-panel) trong khu vực: radius 16, padding 24 */
+.runs-page .workspace-panel {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  background: var(--base-100);
+  box-shadow: var(--shadow-sm);
+}
+.runs-page .workspace-panel.ds-workbench-panel,
+.run-detail-shell .workspace-panel { padding: 0; overflow: hidden; }
+.runs-page .ds-panel-toolbar,
+.runs-page .panel-toolbar.ds-panel-toolbar {
+  padding: 20px 24px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--base-200);
+  background: var(--base-100);
+  align-items: center;
+}
+.runs-page .panel-toolbar h2 { font-size: 18px; font-weight: 500; line-height: 28px; }
+.runs-page .panel-toolbar p { font-size: 14px; font-weight: 300; margin-top: 2px; }
+.runs-page .panel-toolbar .chip {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; margin-left: 6px;
+  border-radius: var(--radius-badge); background: var(--base-200);
+  font-size: 12px; font-weight: 500; vertical-align: middle;
+}
+.runs-page .ds-workbench-panel .ds-table-frame { margin: 24px; }
+.runs-page .panel-body { padding: 20px 24px 24px; display: grid; gap: 16px; }
+
+/* Ô thống kê (upload-stats / rubric-tile) */
+.runs-page .rubric-tile {
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--base-100);
+  box-shadow: var(--shadow-sm);
+}
+.runs-page .rubric-tile-label { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
+.runs-page .upload-stat-value { font-family: var(--font-sans); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.runs-page .rubric-tile .muted { font-weight: 300; }
+
+/* Badge trạng thái (.status-toggle) trong khu vực */
+.runs-page .status-toggle,
+.runs-modal .status-toggle,
+.trace-studio .status-toggle {
+  display: inline-flex; align-items: center;
+  min-height: 24px; padding: 0 10px;
+  border: 0; border-radius: var(--radius-badge);
+  background: var(--base-200); color: var(--muted-foreground);
+  font-size: 12px; font-weight: 500; cursor: default;
+}
+.runs-page .status-toggle.is-active,
+.runs-modal .status-toggle.is-active,
+.trace-studio .status-toggle.is-active { background: var(--success-bg); color: var(--success-fg); }
+.runs-page .status-toggle.is-error,
+.runs-modal .status-toggle.is-error,
+.trace-studio .status-toggle.is-error { background: var(--danger-bg); color: var(--danger-fg); }
+.runs-page .status-toggle.is-warn,
+.runs-modal .status-toggle.is-warn { background: var(--warning-bg); color: var(--warning-fg); }
+
+/* Bộ lọc dạng badge (OnlineEval) */
+.runs-page .badge { border: 0; background: var(--base-200); font-weight: 500; cursor: pointer; }
+.runs-page .badge:hover { background: var(--neutral); }
+.runs-page .badge-active, .runs-page .badge-active:hover { background: var(--secondary); color: var(--secondary-content); }
+
+/* Callout cảnh báo (golden review bar, ds-upload-warning, jc-note) */
+.runs-page .golden-review-bar,
+.runs-page .ds-upload-warning,
+.runs-page .run-missing-needs { border-radius: 6px; }
+
+/* ── Upload dataset ─────────────────────────────────────────────────── */
+.upload-dataset { gap: 16px; }
+.upload-dataset .page-header { margin-bottom: 16px; }
+.upload-stepper { display: flex; gap: 4px; align-self: center; }
+.upload-step {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px;
+  border: 0; border-radius: var(--radius-badge);
+  color: var(--muted-foreground);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none;
+}
+.upload-step.is-active { background: var(--neutral); color: var(--neutral-content); font-weight: 600; border: 0; }
+.upload-dropzone {
+  padding: 48px 24px;
+  border: 2px dashed rgb(22 22 22 / 0.2);
+  border-radius: var(--radius-box);
+  background: var(--base-200);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.upload-dropzone:hover { border-color: var(--base-300); }
+.upload-dropzone.is-over { border-color: var(--primary); background: rgb(65 92 245 / 0.06); }
+.upload-dropzone > span:first-child { color: var(--primary); }
+.upload-drop-title { font-size: 18px; font-weight: 500; }
+.upload-dataset .workspace-panel.upload-sample-panel,
+.upload-dataset .workspace-panel.upload-footer-note,
+.upload-dataset .workspace-panel.upload-file-card { padding: 16px 24px; }
+.upload-sample-panel strong { font-size: 16px; font-weight: 500; }
+.upload-file-ico {
+  border-radius: var(--radius-btn);
+  background: var(--base-200); color: var(--base-content);
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+}
+.upload-file-card .muted.mono { font-family: var(--font-sans); }
+.upload-dataset .field-label { font-size: 14px; font-weight: 500; }
+
+/* ── Run detail (Offline / Online) ──────────────────────────────────── */
+.run-tabs-row {
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.runs-page .modal-tabs { gap: 0; padding: 0; border-bottom: 1px solid var(--border); }
+.runs-page .modal-tabs button {
+  min-height: 40px; padding: 0 16px;
+  font-size: 14px; font-weight: 500; color: var(--muted-foreground);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.runs-page .modal-tabs button:hover { color: var(--base-content); }
+.runs-page .modal-tabs button.is-active { color: var(--base-content); border-bottom-color: var(--base-content); }
+.run-tabs-status { padding: 4px 0; }
+.run-tabs-status .secondary-button { min-height: 32px; height: 32px; padding: 0 12px; font-size: 12px; }
+.run-report-actions::before { background: var(--border); }
+
+.run-meta-bar {
+  padding: 12px 20px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.run-meta-cell dt { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; }
+.run-meta-cell dd { font-size: 14px; font-weight: 500; }
+.run-meta-cell dd.mono { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+
+.run-insight-hero {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--error);
+  border-radius: var(--radius-box);
+  background: var(--base-100);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+}
+.run-insight-hero.is-good { border-left-color: var(--success); }
+.run-insight-eyebrow { color: var(--primary); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; }
+.run-insight-copy h2, .run-insight-hero .insight-main h2 { font-size: 20px; font-weight: 600; line-height: 1.4; }
+.run-insight-chips span { border: 0; border-radius: var(--radius-badge); background: var(--base-200); font-weight: 500; }
+.run-insight-score {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--base-200);
+}
+.run-insight-score > strong { font-family: var(--font-sans); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; }
+.run-insight-score i { background: var(--error); }
+.run-insight-hero.is-good .run-insight-score i { background: var(--success); }
+.run-insight-score > div { background: var(--base-100); }
+.run-conclusion-recommendations { border-radius: var(--radius-box); }
+
+.run-score-bar { height: 8px; gap: 2px; }
+.run-detail-shell .ds-detail-pager { padding: 0 24px 20px; }
+.runs-page .offline-log-filters { padding: 12px 24px; }
+.runs-page .offline-log-filter {
+  height: 28px; padding: 0 12px;
+  border: 0; background: var(--base-200); color: var(--muted-foreground);
+  font-size: 12px; font-weight: 500;
+}
+.runs-page .offline-log-filter span { font-family: var(--font-sans); }
+.runs-page .offline-log-filter::after { content: none; }
+.runs-page .offline-log-filter:hover { background: var(--neutral); color: var(--base-content); border-color: transparent; }
+.runs-page .offline-log-filter.is-active { background: var(--secondary); color: var(--secondary-content); border-color: transparent; }
+.runs-page .offline-log-filter.is-pass.is-active { background: var(--success); color: var(--success-content); border-color: transparent; }
+.runs-page .offline-log-filter.is-warn.is-active { background: var(--warning); color: var(--warning-content); border-color: transparent; }
+.runs-page .offline-log-filter.is-fail.is-active { background: var(--error); color: var(--error-content); border-color: transparent; }
+.runs-page .offline-logs-showing { font-family: var(--font-sans); font-size: 12px; }
+.run-detail-shell .table-shell.ds-table-frame,
+.runs-page.evaluator-detail .table-shell.ds-table-frame { margin: 0 24px 16px; }
+.runs-page .criteria-bar { background: var(--base-200); }
+.runs-page .criteria-grid { padding: 8px 24px 24px; }
+.runs-page .criteria-item { border-bottom-color: var(--base-200); }
+.runs-page .criteria-item .mono { font-family: var(--font-sans); }
+
+/* Điểm theo tiêu chí */
+.overall-metric-grid { gap: 12px; padding: 20px 24px 24px; background: var(--base-100); }
+.overall-metric { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--base-100); }
+.overall-metric > div:first-child span { font-family: var(--font-sans); border-radius: var(--radius-badge); background: var(--base-200); }
+.overall-metric i { background: var(--primary); }
+
+/* Vấn đề & cách xử lý + Insights */
+.run-issues-panel .run-issue-row { background: var(--base-100); }
+.run-issue-rank { border-radius: 999px; }
+.run-issue-count { font-family: var(--font-sans); font-weight: 600; font-size: 12px; }
+.run-issue-title { font-size: 14px; font-weight: 500; }
+.run-issue-meta > span { border-radius: var(--radius-badge); }
+.run-issue-meta code, .run-finding-top code { border-radius: var(--radius-badge); }
+.run-issue-block > strong { font-size: 11px; letter-spacing: 0.04em; }
+.run-issue-block .run-trace-chip-grid button,
+.run-finding-evidence .run-trace-chip-grid button { border-radius: var(--radius-badge); }
+.run-findings { padding: 20px 24px 24px; background: var(--base-100); }
+.run-finding { border-radius: var(--radius-lg); background: var(--base-100); box-shadow: none; }
+.run-finding::before { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+.run-finding-top > span { border-radius: 999px; }
+.run-finding-top b { border-radius: var(--radius-badge); }
+.run-finding-evidence, .run-finding-reco { border-radius: var(--radius-lg); }
+.run-finding h3 { font-weight: 500; }
+.run-insights-state h2 { font-size: 18px; font-weight: 500; }
+.run-insights-spinner { border-top-color: var(--primary); }
+.run-insights-state.is-error, .run-issues-status.is-error { color: var(--error); }
+
+/* Seg toggle (Tất cả / single / multi) */
+.runs-page .seg-toggle { border: 0; border-radius: var(--radius-btn); background: var(--base-200); padding: 3px; gap: 2px; }
+.runs-page .seg-toggle button {
+  border-radius: 6px; background: transparent;
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500; padding: 5px 12px;
+}
+.runs-page .seg-toggle button.is-active { background: var(--base-100); color: var(--base-content); box-shadow: var(--shadow-sm); }
+
+/* Trạng thái rỗng kiểu .ds-state */
+.runs-page .ds-state-title { font-size: 18px; font-weight: 500; }
+.runs-page .ds-state-sub { font-weight: 300; }
+.runs-page .ds-state-spinner { border-top-color: var(--primary); }
+
+/* Heatmap */
+.run-heatmap-wrap { margin: 0 24px 12px; border-radius: var(--radius-lg); }
+.run-heatmap-table thead th { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; }
+.run-heatmap-table .run-heatmap-rowhead { font-weight: 500; }
+.run-heatmap-cell { border-radius: 6px; font-weight: 600; }
+.run-heatmap-cell:hover, .run-heatmap-cell:focus-visible { outline-color: var(--primary); }
+.run-heatmap-legend { padding: 2px 24px 20px; }
+.run-heatmap-legend-bar {
+  background: linear-gradient(
+    90deg,
+    var(--heat-1-bg) 0% 25%, var(--heat-2-bg) 25% 50%, var(--heat-3-bg) 50% 75%, var(--heat-4-bg) 75% 100%
+  );
+}
+
+/* ── So sánh judge ──────────────────────────────────────────────────── */
+.jc-verdict {
+  padding: 24px;
+  border: 1px solid var(--success-border);
+  border-left: 4px solid var(--success);
+  border-radius: var(--radius-box);
+  background: var(--success-bg);
+}
+.jc-verdict.is-caveat { border-color: var(--warning-border); border-left-color: var(--warning); background: var(--warning-bg); }
+.jc-verdict h2 { font-size: 20px; font-weight: 600; }
+.jc-verdict-eyebrow { font-size: 11px; letter-spacing: 0.04em; }
+.jc-verdict-caveat { border-top-color: rgb(22 22 22 / 0.08); }
+.jc-note {
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--base-200);
+}
+.jc-note.is-warn { border-color: var(--warning-border); background: var(--warning-bg); }
+.jc-note strong { font-weight: 500; }
+.jc-note .primary-button { margin-top: 4px; }
+.jc-evaluator-title { font-size: 18px; font-weight: 500; }
+.jc-evaluator-title code { font-size: 16px; }
+.jc-question,
+.jc-headtohead {
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  background: var(--base-100);
+  box-shadow: var(--shadow-sm);
+}
+.jc-question { margin-bottom: 16px; }
+.jc-question-num { background: var(--secondary); color: var(--secondary-content); }
+.jc-question-head h3 { font-size: 16px; font-weight: 500; }
+.jc-question-head p { font-size: 14px; font-weight: 300; }
+.jc-row { font-size: 14px; }
+.jc-row-name { font-weight: 500; }
+.jc-row-fact b { font-weight: 600; }
+.jc-row-value { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; }
+.jc-bar { background: var(--base-200); }
+.jc-bar-fill.is-good { background: var(--success); }
+.jc-bar-fill.is-warn { background: var(--warning); }
+.jc-bar-fill.is-bad { background: var(--error); }
+.jc-row-value.is-bad, .jc-row-fact.is-bad { color: var(--error); }
+.jc-headtohead h2 { font-size: 18px; font-weight: 500; }
+.jc-row-block { border-top-color: var(--base-200); }
+.jc-hint { border-top-color: var(--base-200); }
+.jc-footer { margin-top: 24px; }
+
+/* ── Drawer (New run / Tạo phiên online / Kết nối nguồn) ───────────── */
+.drawer-backdrop { background: rgb(0 0 0 / 0.4); }
+.run-drawer {
+  border: 0;
+  border-radius: 24px 0 0 24px;
+  box-shadow: var(--shadow-xl);
+  background: var(--base-100);
+}
+.run-drawer-head { padding: 24px 24px 12px; border-bottom: 0; }
+.run-drawer-head h2 { font-size: 18px; font-weight: 500; line-height: 28px; }
+.run-drawer-head p { font-size: 14px; font-weight: 300; color: var(--muted-foreground); }
+.run-drawer-head .eval-back-link { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--muted-foreground); }
+.run-drawer-head .chip {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-badge); background: var(--base-200);
+  font-family: var(--font-sans); font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+}
+.run-drawer-steps { padding: 8px 24px; font-family: var(--font-sans); font-size: 12px; font-weight: 500; }
+.run-step-bar { background: var(--base-200); }
+.run-step-bar.is-done { background: var(--primary); }
+.run-drawer-body { padding: 16px 24px; gap: 16px; }
+.run-drawer-foot { padding: 16px 24px 24px; border-top: 0; }
+.run-drawer .field-label { font-size: 14px; font-weight: 500; }
+.run-drawer .field-hint { font-weight: 300; }
+.run-drawer .rubric-section-label { font-size: 12px; letter-spacing: 0.04em; }
+.run-drawer .ds-input, .run-drawer .ds-select {
+  min-height: 48px; padding: 8px 16px;
+  border: 1px solid var(--input); border-radius: var(--radius-btn);
+  font-size: 14px; line-height: 20px;
+}
+.run-drawer .ds-input.mono { font-family: var(--font-sans); }
+.run-drawer .ds-select { padding-right: 36px; -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
+}
+.run-drawer .ds-input:focus-visible, .run-drawer .ds-select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.run-step-intro {
+  padding: 16px;
+  border: 1px solid rgb(65 92 245 / 0.3);
+  border-radius: 6px;
+  background: rgb(65 92 245 / 0.05);
+}
+.run-step-intro strong { font-size: 16px; font-weight: 500; }
+.run-step-intro p { font-size: 14px; }
+.review-row { border-radius: var(--radius-btn); font-size: 14px; }
+.review-row .mono { font-family: var(--font-sans); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+.run-drawer .map-label.mono { font-family: var(--font-sans); }
+.run-drawer .muted.mono { font-family: var(--font-sans); }
+.setup-toggle-row { border-radius: var(--radius-btn); font-size: 14px; }
+.setup-toggle-row strong { font-weight: 500; }
+.switch { background: rgb(22 22 22 / 0.2); }
+.switch.is-on { background: var(--primary); }
+.source-kind-card { border-radius: var(--radius-btn); font-size: 14px; }
+.source-kind-card.is-active { border-color: var(--primary); background: rgb(65 92 245 / 0.06); }
+.source-kind-card .chip {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-badge); background: var(--base-200);
+  font-size: 11px; font-weight: 500;
+}
+.test-note { border-radius: var(--radius-btn); background: var(--base-200); font-weight: 500; }
+.test-note.is-ok { border-color: var(--success-border); background: var(--success-bg); color: var(--success-fg); }
+.run-drawer .agent-variable-card { border-radius: var(--radius-btn); }
+.run-drawer .form-error-summary { border-radius: var(--radius-btn); }
+
+/* ── Modal (RowDetail, GoldenItem, GoldenSuite, NewRunModal) ─────────── */
+.runs-modal .modal-header p { margin: 2px 0 0; font-size: 14px; font-weight: 300; color: var(--muted-foreground); }
+.runs-modal .modal-field > .muted { font-weight: 300; }
+.runs-modal .modal-field textarea { font-family: inherit; }
+.runs-modal .modal-field textarea.mono { font-family: var(--font-mono); font-size: 12px; }
+.runs-modal .row-detail-label { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+.runs-modal .row-detail-value { border-radius: var(--radius-btn); background: var(--base-200); }
+.runs-modal .muted.mono { font-family: var(--font-sans); }
+.runs-modal .modal-footer { flex-wrap: wrap; }
+.runs-modal .modal-body label > .mono { font-family: var(--font-sans); font-size: 13px; font-weight: 500; }
+.runs-modal .check-list {
+  max-height: 200px; overflow: auto; padding: 8px;
+  border: 1px solid var(--input); border-radius: var(--radius-btn);
+  display: grid; gap: 6px;
+}
+
+/* ── Trace Studio (OfflineTraceDetail) — về tông trắng/xám Kiln ─────── */
+.prototype-modal.offline-trace-modal.trace-studio {
+  width: min(1040px, 100% - 2rem);
+  max-width: 1040px;
+  border: 0;
+  border-radius: var(--radius-box);
+  background: var(--base-100);
+  box-shadow: var(--shadow-xl);
+}
+.trace-studio .offline-trace-header {
+  padding: 24px 24px 12px;
+  color: var(--base-content);
+  background: var(--base-100);
+  border-bottom: 0;
+  backdrop-filter: none;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.trace-studio .offline-trace-header::before { content: none; }
+.trace-studio .offline-trace-header h2 { color: var(--base-content); font-size: 18px; font-weight: 500; letter-spacing: 0; }
+.trace-studio .offline-trace-header .trace-detail-kicker {
+  margin: 0 0 2px; color: var(--muted-foreground);
+  font: 500 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none;
+}
+.trace-studio .offline-trace-header .trace-detail-id { margin: 2px 0 0; color: var(--muted-foreground); font: 300 12px/16px var(--font-sans); }
+.trace-studio .offline-trace-header .status-toggle {
+  padding: 0 10px; border-radius: var(--radius-badge); text-transform: none;
+  font: 500 12px var(--font-sans); letter-spacing: 0; margin-top: 4px;
+}
+.trace-studio .offline-trace-header .icon-button,
+.trace-studio .offline-trace-header .icon-button:hover {
+  width: 32px; height: 32px; border: 0; border-radius: 999px;
+  color: var(--base-content); background: transparent; font-size: 20px;
+}
+.trace-studio .offline-trace-header .icon-button:hover { background: rgb(22 22 22 / 0.08); }
+.trace-studio .trace-detail-body { padding: 8px 24px 24px; gap: 16px; background: var(--base-100); }
+.trace-studio .trace-score-strip { gap: 12px; }
+.trace-studio .trace-score-card,
+.trace-studio .trace-score-card:hover {
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg);
+  background: var(--base-100) !important;
+  box-shadow: var(--shadow-sm);
+  transform: none;
+}
+.trace-studio .trace-score-card > span { color: var(--muted-foreground); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
+.trace-studio .trace-score-card > small { color: var(--muted-foreground); font-size: 12px; font-weight: 300; }
+.trace-studio .trace-score-card > strong {
+  color: var(--base-content);
+  background: radial-gradient(circle at center, var(--base-100) 58%, transparent 60%),
+    conic-gradient(var(--primary) var(--score-angle), var(--base-200) 0);
+  font: 600 13px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.trace-judge-warning {
+  margin: 0; padding: 12px 16px;
+  border: 1px solid var(--warning-border); border-radius: 6px;
+  background: var(--warning-bg); color: var(--warning-fg); font-size: 14px;
+}
+.trace-studio .trace-detail-grid { gap: 16px; }
+.trace-studio .trace-detail-pane {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--base-100);
+  box-shadow: none;
+}
+.trace-studio .trace-section-title {
+  min-height: 44px; padding: 0 16px;
+  border-bottom: 1px solid var(--base-200);
+  color: var(--base-content); background: var(--base-100);
+  font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none;
+}
+.trace-studio .trace-section-title span {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border: 0; border-radius: var(--radius-badge);
+  color: var(--muted-foreground); background: var(--base-200);
+  font-size: 11px; font-weight: 500;
+}
+.trace-studio .trace-transcript, .trace-studio .trace-criteria-list { padding: 16px; scrollbar-color: var(--base-300) transparent; }
+.trace-studio .trace-message > span { color: var(--muted-foreground); font-size: 10px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; }
+.trace-studio .trace-message > span > i { border-radius: 999px; color: #fff; background: var(--primary); box-shadow: none; font-size: 11px; font-weight: 600; }
+.trace-studio .trace-message > div {
+  border: 1px solid var(--border); border-radius: 4px 12px 12px 12px;
+  color: var(--base-content); background: var(--base-100); box-shadow: none;
+  font-size: 14px; line-height: 1.6; scrollbar-color: var(--base-300) transparent;
+}
+.trace-studio .trace-message-user > span > i { background: var(--secondary); }
+.trace-studio .trace-message-user > div { color: var(--base-content); background: var(--base-200); border-color: var(--base-200); border-radius: 12px 4px 12px 12px; }
+.trace-studio .trace-message-expected > span > i { background: var(--success); }
+.trace-studio .trace-message-expected > div { border-color: var(--success-border); background: var(--success-bg); }
+.trace-studio .trace-criteria-list { gap: 12px; }
+.trace-studio .trace-criterion {
+  padding: 14px 16px;
+  border: 1px solid var(--border); border-left: 1px solid var(--border);
+  border-radius: var(--radius-lg); background: var(--base-100); box-shadow: none;
+}
+.trace-studio .trace-criterion::before { background: var(--error); }
+.trace-studio .trace-criterion.is-pass::before { background: var(--success); }
+.trace-studio .trace-criterion.is-neutral::before { background: var(--base-300); }
+.trace-studio .trace-criterion::after { background: linear-gradient(90deg, var(--error) var(--criterion-score), var(--danger-bg) 0); }
+.trace-studio .trace-criterion.is-pass::after { background: linear-gradient(90deg, var(--success) var(--criterion-score), var(--success-bg) 0); }
+.trace-studio .trace-criterion.is-neutral::after { content: none; }
+.trace-studio .trace-criterion-head strong { color: var(--base-content); font-size: 14px; font-weight: 500; }
+.trace-studio .trace-criterion-head code { border-radius: var(--radius-badge); background: var(--base-200); font-size: 11px; }
+.trace-studio .trace-criterion-head > span {
+  border-radius: var(--radius-badge) !important; padding: 0 10px !important; height: 24px;
+  display: inline-flex; align-items: center;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.trace-studio .trace-criterion.is-pass .trace-criterion-head > span { background: var(--success-bg); color: var(--success-fg); }
+.trace-studio .trace-criterion.is-fail .trace-criterion-head > span { background: var(--danger-bg); color: var(--danger-fg); }
+.trace-studio .trace-criterion-reason { border-top: 1px dashed var(--border); color: var(--muted-foreground); font-size: 14px; font-weight: 300; line-height: 1.6; }
+.trace-studio .trace-criterion-reason b { color: var(--base-content); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
+.trace-studio .trace-collapse { border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--base-200); }
+.trace-studio .trace-collapse > summary { color: var(--muted-foreground); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; }
+.trace-studio .trace-collapse > summary:hover { color: var(--base-content); }
+.trace-studio .trace-collapse > summary > span { color: var(--muted-foreground); font-weight: 400; }
+.trace-studio .trace-collapse > pre { color: var(--base-content); scrollbar-color: var(--base-300) transparent; font-size: 12px; }
+.trace-studio .trace-context-chips > span { border: 0; background: var(--base-200); color: var(--base-content); font-size: 12px; }
+.trace-studio .trace-context-chips b { color: var(--muted-foreground); font-size: 10px; }
+@media (max-width: 900px) {
+  .trace-studio { border-radius: var(--radius-box); }
+  .trace-studio .trace-score-card { border-bottom: 1px solid var(--border); }
+}
+
+/* ── Golden toolbar (select trần) ───────────────────────────────────── */
+.golden-toolbar select {
+  height: 40px; border: 1px solid var(--input); border-radius: var(--radius-btn); font-size: 14px;
+}
+.golden-toolbar select:focus-visible { border-color: var(--input); outline: 2px solid var(--primary); outline-offset: 2px; }
+.golden-toolbar .search { height: 40px; }
+.golden-toolbar .btn.icon.ghost { width: 36px; height: 36px; }
+.golden-reviewer.ds-input { height: 40px; min-height: 40px; border-radius: var(--radius-btn); font-size: 14px; }
+.golden-approve { border-radius: var(--radius-badge); font-size: 12px; font-weight: 500; }
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .run-drawer { border-radius: 16px 0 0 16px; }
+  .runs-page .ds-workbench-panel .ds-table-frame { margin: 16px; }
+  .run-detail-shell .table-shell.ds-table-frame,
+  .runs-page.evaluator-detail .table-shell.ds-table-frame { margin: 0 16px 16px; }
+  .run-heatmap-wrap { margin: 0 16px 12px; }
+  .runs-page .ds-panel-toolbar { padding: 16px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   VÒNG 2 — đối chiếu ảnh Kiln thật (/tmp/kiln-ref, spec mục 8)
+   · card/bảng: viền 1px, bo 8px, KHÔNG shadow
+   · toolbar lọc: không đóng khung; control cao 48px, viền nhạt, bo 8px
+   · bảng: th 12px xám không nền, hàng ~56px, chữ 14px
+   · bỏ panel lồng panel (bảng nằm sát mép card, chỉ có đường kẻ trên)
+   · khoảng trắng 24–32px giữa khối
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Card + bảng: bo 8px, không shadow */
+.runs-page .workspace-panel,
+.runs-page .rubric-tile,
+.runs-page .table-shell,
+.runs-page .ds-table-frame,
+.dataset-module .tbl-wrap,
+.run-insight-hero,
+.run-insight-score,
+.run-meta-bar,
+.run-conclusion-recommendations,
+.jc-verdict,
+.jc-question,
+.jc-headtohead,
+.overall-metric,
+.run-finding,
+.trace-studio .trace-detail-pane,
+.trace-studio .trace-score-card,
+.trace-studio .trace-criterion {
+  border-radius: 8px;
+  box-shadow: none;
+}
+.run-finding::before { border-radius: 8px 0 0 8px; }
+.runs-page .workspace-panel.ds-workbench-panel,
+.run-detail-shell .workspace-panel { border-radius: 8px; }
+
+/* Toolbar lọc: không đóng khung, control 48px */
+.dataset-module .toolbar {
+  padding: 0;
+  margin-bottom: 20px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 12px;
+}
+.dataset-module .search { height: 48px; width: 300px; padding: 0 16px; }
+.dataset-module .btn,
+.dataset-module .toolbar .secondary-button,
+.golden-toolbar select,
+.golden-toolbar .search,
+.golden-reviewer.ds-input { height: 48px; min-height: 48px; }
+.dataset-module .toolbar .secondary-button { padding: 0 20px; }
+.dataset-module select.btn { height: 48px; padding-left: 16px; padding-right: 36px; }
+.dataset-module .btn.icon { width: 32px; height: 32px; }
+.golden-toolbar .btn.icon.ghost { width: 40px; height: 40px; }
+.dataset-module .list-summary { font-size: 13px; }
+.runs-page .dataset-pager,
+.runs-page .ds-detail-pager { padding-top: 16px; }
+
+/* Bảng: th 12px xám không nền, hàng ~56px */
+.dataset-module .tbl th,
+.runs-page .ds-data-table th {
+  padding: 12px 16px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px; font-weight: 600; line-height: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.dataset-module .tbl td,
+.runs-page .ds-data-table td { padding: 16px; font-size: 14px; line-height: 20px; }
+.dataset-module .tbl tbody tr { min-height: 56px; }
+.runs-page .ds-data-table tbody tr { height: 56px; }
+.dataset-module .pag { padding: 14px 16px; }
+
+/* Bỏ panel lồng panel: bảng nằm sát mép card, chỉ còn đường kẻ trên */
+.runs-page .workspace-panel .table-shell,
+.runs-page .workspace-panel .ds-table-frame,
+.run-detail-shell .table-shell.ds-table-frame,
+.runs-page.evaluator-detail .table-shell.ds-table-frame,
+.runs-page .ds-workbench-panel .ds-table-frame {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.runs-page .ds-workbench-panel .ds-table-frame { border-top: 0; }
+.run-detail-shell .offline-log-filters { border-bottom: 1px solid var(--base-200); }
+.runs-page .ds-panel-toolbar,
+.runs-page .panel-toolbar.ds-panel-toolbar { padding: 20px 24px; }
+.run-heatmap-wrap { border-radius: 8px; }
+
+/* Khoảng trắng giữa các khối */
+.upload-dataset { gap: 24px; }
+.upload-dataset .page-header { margin-bottom: 8px; }
+.dataset-module .tabs { margin-bottom: 24px; }
+.run-tabs-row { margin-bottom: 8px; }
+.jc-question { margin-bottom: 16px; }
+.jc-note, .jc-verdict { margin-bottom: 24px; }
+
+/* Ô thống kê nằm trong card nên bỏ viền lồng → nền xám nhạt phẳng */
+.runs-page .workspace-panel .rubric-tile { border: 0; background: var(--base-200); }
+
+/* Nút outline nhỏ (Kiln .btn-outline) trong khu vực */
+.runs-page .outline-button { flex: none; }
+.upload-file-card .outline-button { height: 40px; }

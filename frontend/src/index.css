@@ -2,6 +2,8 @@
 @import './assets/design-system.css';
 /* Sau design-system: ghi đè bề rộng sidebar khi thu gọn. */
 @import './assets/sidebar-collapse.css';
+/* Lớp theme Kiln (assets/kiln-theme.css) và CSS khu vực (assets/pages/*.css) được
+   nạp trong main.jsx SAU file này, để thắng cả các rule bổ sung bên dưới. */
 
 /* ── Font: kích hoạt lại Geist ────────────────────────────────────────
    design-system.css sao từ một app Next.js. next/font sinh biến font trên

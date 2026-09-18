@@ -317,10 +317,18 @@ export default function Sidebar() {
             <span className="sr-only">Đóng sidebar</span>
           </button>
 
+          {/* Brand kiểu Kiln: logo nhỏ + wordmark font-light, không viền dưới */}
           <div className="sidebar-brand">
-            <div className="brand-mark">EP</div>
+            <div className="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+                <path d="M12 12 20 7.5" />
+                <path d="M12 12v9" />
+                <path d="M12 12 4 7.5" />
+              </svg>
+            </div>
             <div>
-              <p className="brand-name">Eval Platform</p>
+              <p className="brand-name">eval platform</p>
             </div>
             <button
               aria-label={collapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}
@@ -354,7 +362,9 @@ export default function Sidebar() {
             to={`/projects?current=${slug}`}
             className="sidebar-project sidebar-project-active"
             aria-label="Mở danh sách dự án"
+            title="Chuyển dự án"
           >
+            {/* Kiểu "task selector" của Kiln: 2 dòng tên project / vai trò, mũi tên ⇕ bên phải (CSS) */}
             <p className="sidebar-project-label">Project</p>
             <p className="sidebar-project-name">{project?.name ?? '…'}</p>
             <span className="sidebar-role">{project?.role ?? 'Thành viên'}</span>

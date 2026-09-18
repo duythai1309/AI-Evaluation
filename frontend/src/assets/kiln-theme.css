@@ -1,0 +1,617 @@
+/* ── Kiln theme ──────────────────────────────────────────────────────
+   Lớp theme đè lên design-system.css để giao diện giống Kiln (kiln.tech).
+   Tokens và số đo lấy từ repo Kiln-AI/Kiln (DaisyUI theme `kilntheme`,
+   +layout.svelte, app_page.svelte, dialog.svelte…). Spec:
+   docs/superpowers/specs/2026-09-18-kiln-ui-design.md
+
+   PHẢI import SAU design-system.css: file gốc có block
+   `@supports (color:lab())` ghi đè lại :root, nên tokens ở đây thắng nhờ
+   đứng sau trong cascade. */
+
+/* ── Font: Inter variable (self-host, OFL) ───────────────────────── */
+@font-face {
+  font-family: 'InterVariable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/InterVariable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'InterVariable';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/InterVariable-Italic.woff2') format('woff2');
+}
+
+/* ── Tokens ──────────────────────────────────────────────────────── */
+:root {
+  /* DaisyUI kilntheme */
+  --primary: #415cf5;
+  --primary-hover: #3049d6;
+  --primary-foreground: #fff;
+  --primary-content: #fff;
+  --secondary: #131517;
+  --secondary-content: #fff;
+  --accent: #e74d31;
+  --accent-content: #fff;
+  --neutral: #e7e5e4;
+  --neutral-hover: #d6d3d1;
+  --neutral-content: #131517;
+  --base-100: #fff;
+  --base-200: #f5f5f5;
+  --base-300: #bebebe;
+  --base-content: #161616;
+  --info: #d7aaf9;
+  --info-content: #0a1616;
+  --success: #33b79d;
+  --success-content: #fff;
+  --warning: #f4b544;
+  --warning-content: #0a1616;
+  --error: #e74d31;
+  --error-content: #fff;
+
+  /* DaisyUI radii */
+  --radius-btn: 8px;
+  --radius-box: 16px;
+  --radius-badge: 999px;
+
+  /* Tailwind shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* Map tokens cũ → Kiln, để CSS cũ tự đổi màu */
+  --background: var(--base-200);
+  --card: var(--base-100);
+  --foreground: var(--base-content);
+  --foreground-secondary: #262626;
+  --muted-foreground: #6b7280;
+  --muted: var(--base-200);
+  --border: #e5e7eb;
+  --input: rgb(22 22 22 / 0.2);
+  --destructive: var(--error);
+  --ring: var(--primary);
+  --sidebar: transparent;
+  --sidebar-foreground: var(--base-content);
+  --sidebar-accent: var(--neutral);
+  --sidebar-primary: var(--primary);
+  --sidebar-border: transparent;
+  --success-bg: rgb(51 183 157 / 0.12);
+  --success-border: rgb(51 183 157 / 0.4);
+  --success-fg: #1f7a68;
+  --warning-bg: rgb(244 181 68 / 0.16);
+  --warning-border: rgb(244 181 68 / 0.5);
+  --warning-fg: #8a5a00;
+  --danger-bg: rgb(231 77 49 / 0.1);
+  --danger-border: rgb(231 77 49 / 0.4);
+  --danger-fg: #b3361d;
+  --info-bg: rgb(65 92 245 / 0.08);
+  --info-border: rgb(65 92 245 / 0.3);
+  --info-fg: #2b41b8;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --surface-raised: var(--base-100);
+  --surface-wash: var(--base-200);
+  --hairline: var(--border);
+  --shadow-ambient: var(--shadow-sm);
+  --shadow-tight: none;
+
+  --layout-sidebar-width: 224px;
+  --layout-sidebar-width-collapsed: 64px;
+  --layout-content-padding-x: 0px;
+  --layout-content-padding-y: 0px;
+  --layout-nav-item-height: 32px;
+  --layout-nav-item-bg-active: var(--neutral);
+  --layout-focus-ring: var(--primary);
+  --layout-bg: var(--base-200);
+  --layout-surface-bg: var(--base-100);
+
+  --font-sans: 'InterVariable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html, body { background: var(--base-200); }
+body { color: var(--base-content); font-family: var(--font-sans); }
+a { color: var(--primary); }
+
+/* ── Khung layout: sidebar trên nền xám, nội dung là card trắng bo 24px ── */
+.portal-shell { background: var(--base-200); }
+.portal-sidebar {
+  background: transparent;
+  border-right: 0;
+  color: var(--base-content);
+}
+.portal-main { background: var(--base-200); }
+.portal-content {
+  min-height: calc(100dvh - 48px);
+  margin: 24px 24px 24px 0;
+  padding: 32px 48px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--base-100);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+}
+.portal-content > .page-shell { padding: 0; }
+.portal-main-standalone { padding: 24px; }
+@media (max-width: 960px) {
+  .portal-content {
+    min-height: 0;
+    margin: 0 12px 12px;
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+  .portal-content > .page-shell { padding: 0; }
+  .portal-main-standalone { padding: 12px; }
+}
+
+/* ── Sidebar ─────────────────────────────────────────────────────── */
+.sidebar-drawer-panel { padding: 12px; }
+.sidebar-brand {
+  border-bottom: 0;
+  min-height: 0;
+  padding: 8px 8px 4px;
+  gap: 6px;
+}
+.brand-mark {
+  width: 28px; height: 28px; flex-basis: 28px;
+  border-radius: 8px;
+  background: var(--secondary);
+  color: #fff;
+  font-size: 12px; font-weight: 700;
+}
+.brand-name {
+  font-size: 20px; font-weight: 300; line-height: 1; letter-spacing: -0.01em;
+  color: var(--base-content);
+}
+.sidebar-collapse-toggle { border-radius: 6px; }
+.sidebar-collapse-toggle:hover { background: var(--neutral); }
+
+/* Nút chọn project — như "task selector" của Kiln */
+.sidebar-project {
+  margin: 8px 0 16px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  gap: 0;
+  text-decoration: none;
+  position: relative;
+  padding-right: 28px;
+}
+.sidebar-project:hover { background: var(--neutral); border-color: transparent; }
+.sidebar-project-active { border-color: transparent; background: transparent; box-shadow: none; }
+.sidebar-project-active .sidebar-project-label { color: var(--muted-foreground); }
+.sidebar-project::after {
+  content: '';
+  position: absolute; right: 10px; top: 50%;
+  width: 14px; height: 14px; margin-top: -7px;
+  background: currentColor;
+  color: var(--muted-foreground);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.sidebar-project-label { display: none; }
+.sidebar-project-name { font-size: 12px; font-weight: 500; line-height: 16px; }
+.sidebar-role {
+  border: 0; background: transparent; padding: 0; min-height: 0;
+  font-size: 12px; font-weight: 400; line-height: 16px;
+  color: var(--muted-foreground);
+}
+
+.sidebar-nav { padding: 0; gap: 14px; }
+.nav-section { gap: 4px; }
+.nav-section-title {
+  padding: 0 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+}
+.nav-items { gap: 4px; }
+.nav-item {
+  height: auto;
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  gap: 8px;
+  font-size: 12px; font-weight: 400; line-height: 16px;
+  color: var(--base-content);
+}
+.nav-item svg { width: 20px; height: 20px; stroke-width: 1.5; flex: none; }
+.nav-item:hover { background: rgb(22 22 22 / 0.08); color: var(--base-content); }
+.nav-item-active,
+.nav-item-active:hover {
+  background: var(--neutral);
+  color: var(--neutral-content);
+  font-weight: 400;
+}
+.nav-item-active::before { display: none; }
+.assistant-sidebar-entry { margin-bottom: 4px; }
+
+.sidebar-user-wrap {
+  border-top: 0;
+  background: transparent;
+  padding: 8px 0 0;
+}
+.sidebar-user { padding: 6px 8px; border-radius: 8px; }
+.sidebar-user:hover { background: var(--neutral); border-color: transparent; }
+.sidebar-user-avatar { background: var(--secondary); color: #fff; font-size: 12px; }
+.sidebar-user-name { font-size: 12px; font-weight: 500; }
+.sidebar-user-plan { font-size: 12px; }
+.sidebar-user-menu { border-radius: 12px; box-shadow: var(--shadow-xl); }
+.sidebar-user-menu a { font-size: 12px; }
+
+@media (min-width: 961px) {
+  .portal-sidebar[data-collapsed='true'] .sidebar-drawer-panel {
+    background: var(--base-200);
+    border-right: 0;
+  }
+  .portal-sidebar[data-collapsed='true'] .sidebar-project::after { display: none; }
+  .portal-sidebar[data-collapsed='true'] .sidebar-project-initial { color: var(--base-content); }
+}
+/* Mobile drawer */
+.sidebar-drawer-toggle { border: 0; background: var(--neutral); border-radius: 8px; }
+.sidebar-drawer-close { border: 0; border-radius: 999px; background: transparent; }
+.sidebar-drawer-close:hover { background: var(--neutral); }
+@media (max-width: 960px) {
+  .sidebar-drawer-panel { background: var(--base-200); }
+}
+
+/* ── Page header (AppPage của Kiln) ──────────────────────────────── */
+.page-header {
+  margin-bottom: 32px;
+  gap: 16px;
+  align-items: flex-start;
+}
+.page-header-text { min-width: 0; flex: 1; }
+.page-breadcrumbs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 0 0 8px;
+  padding: 0; list-style: none;
+  font-size: 14px; line-height: 20px;
+  color: var(--muted-foreground);
+}
+.page-breadcrumbs a { color: inherit; text-decoration: none; }
+.page-breadcrumbs a:hover { text-decoration: underline; }
+.page-breadcrumbs li + li::before { content: '›'; margin-right: 6px; opacity: 0.6; }
+.page-header h1,
+.page-shell > h1,
+.page-header .page-title {
+  margin: 0;
+  font-size: 24px; font-weight: 700; line-height: 32px;
+  letter-spacing: -0.01em;
+  color: var(--base-content);
+}
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 14px; font-weight: 400; line-height: 20px;
+  letter-spacing: 0; text-transform: none;
+  color: var(--muted-foreground);
+}
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.page-title-meta { display: inline-flex; align-items: center; gap: 8px; }
+.page-subtitle { margin: 4px 0 0; font-size: 16px; font-weight: 500; line-height: 24px; }
+.page-description,
+.page-header .page-description {
+  margin: 4px 0 0;
+  max-width: 720px;
+  font-size: 14px; font-weight: 300; line-height: 20px;
+  color: var(--muted-foreground);
+}
+.page-actions { gap: 8px; align-items: flex-start; flex-shrink: 0; }
+
+/* ── Buttons (DaisyUI btn) ───────────────────────────────────────── */
+.primary-button,
+.secondary-button,
+.ghost-button,
+.danger-button,
+.sidebar-drawer-toggle {
+  min-height: 40px;
+  height: 40px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  font-size: 14px; font-weight: 600; line-height: 20px;
+  gap: 8px;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.primary-button:active,
+.secondary-button:active,
+.ghost-button:active,
+.danger-button:active,
+.outline-button:active { transform: scale(0.97); }
+
+.primary-button { background: var(--primary); border-color: var(--primary); color: var(--primary-content); }
+.primary-button:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.primary-button:disabled { background: rgb(22 22 22 / 0.2); border-color: transparent; color: rgb(22 22 22 / 0.4); }
+
+/* DaisyUI .btn mặc định = base-200, hover đậm hơn (đối chiếu ảnh Kiln thật: "Add Data", "Select") */
+.secondary-button { background: var(--base-200); border-color: var(--base-200); color: var(--base-content); box-shadow: none; }
+.secondary-button:hover { background: var(--neutral); border-color: var(--neutral); color: var(--base-content); }
+
+/* btn-outline (Kiln: "Compare Run Configurations") — nền trắng, viền đen mảnh */
+.outline-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 32px; height: 32px; padding: 0 12px;
+  border: 1px solid var(--base-content); border-radius: var(--radius-btn);
+  background: transparent; color: var(--base-content);
+  font-size: 12px; font-weight: 600; line-height: 16px; cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.outline-button:hover { background: var(--base-content); color: #fff; }
+.outline-button:disabled { opacity: 0.4; cursor: not-allowed; }
+.secondary-button:disabled { background: rgb(22 22 22 / 0.2); border-color: transparent; color: rgb(22 22 22 / 0.4); }
+
+.ghost-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--base-content); cursor: pointer;
+}
+.ghost-button:hover { background: rgb(22 22 22 / 0.08); }
+.ghost-button:disabled { color: rgb(22 22 22 / 0.4); cursor: not-allowed; }
+
+.danger-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--error); border-color: var(--error); color: var(--error-content); cursor: pointer;
+}
+.danger-button:hover { background: #cf4229; border-color: #cf4229; }
+.danger-button:disabled { background: rgb(22 22 22 / 0.2); border-color: transparent; color: rgb(22 22 22 / 0.4); cursor: not-allowed; }
+
+/* Kích cỡ: .btn-sm (h 32) / .btn-lg (h 48 = DaisyUI md) */
+.primary-button.btn-sm, .secondary-button.btn-sm, .ghost-button.btn-sm, .danger-button.btn-sm {
+  min-height: 32px; height: 32px; padding: 0 12px; font-size: 12px;
+}
+.primary-button.btn-lg, .secondary-button.btn-lg, .ghost-button.btn-lg, .danger-button.btn-lg {
+  min-height: 48px; height: 48px; padding: 0 24px;
+}
+.page-actions .primary-button,
+.page-actions .secondary-button,
+.page-actions .ghost-button,
+.page-actions .danger-button { min-height: 48px; height: 48px; }
+
+.link-button { color: var(--primary); font-weight: 500; font-size: 14px; }
+.link-button:hover { text-decoration: underline; }
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible,
+.ghost-button:focus-visible,
+.danger-button:focus-visible,
+.nav-item:focus-visible,
+.sidebar-project:focus-visible,
+.sidebar-user:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ── Inputs (DaisyUI input-bordered) ─────────────────────────────── */
+.ds-input,
+.ds-select,
+.ds-textarea,
+.members-ds-control,
+.members-ds-field select,
+.modal-field input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.modal-field select,
+.modal-field textarea,
+.search-field > div,
+.search-field select {
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-btn);
+  background: var(--base-100);
+  color: var(--base-content);
+  font-family: inherit;
+  font-size: 14px; line-height: 20px;
+  box-shadow: none;
+}
+.ds-select, .modal-field select, .search-field select, .members-ds-field select {
+  padding-right: 36px;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+textarea.ds-input, .ds-textarea, .modal-field textarea { min-height: 64px; padding-top: 12px; }
+.ds-input:focus-visible, .ds-select:focus-visible, .ds-textarea:focus-visible,
+.modal-field input:focus-visible, .modal-field select:focus-visible, .modal-field textarea:focus-visible,
+.search-field > div:focus-within, .search-field select:focus-visible,
+.members-ds-control:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-color: var(--input);
+}
+.ds-input::placeholder, .modal-field input::placeholder, .modal-field textarea::placeholder { color: rgb(22 22 22 / 0.4); }
+.modal-field, .search-field {
+  font-size: 14px; font-weight: 500; color: var(--base-content);
+}
+.modal-helper, .form-helper { font-size: 12px; font-weight: 300; color: var(--muted-foreground); }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--primary); }
+.switch { background: rgb(22 22 22 / 0.2); }
+.switch[aria-checked='true'], .switch.is-on, .switch[data-on='true'] { background: var(--primary); }
+
+/* .search-field: khung viền nằm ở div bọc, input bên trong không viền */
+.search-field > div { height: auto; padding: 0 12px 0 16px; gap: 10px; color: var(--muted-foreground); }
+.search-field input { border: 0; outline: 0; background: transparent; font-size: 14px; }
+.search-field input:focus-visible { outline: 0; }
+
+/* ── Card / panel ────────────────────────────────────────────────── */
+.workspace-panel, .login-panel, .field-card, .eval-card, .tab-panel, .members-ds-panel, .runs-table-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-box);
+  background: var(--base-100);
+  box-shadow: var(--shadow-sm);
+}
+.workspace-panel { padding: 24px; }
+.table-shell {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+.callout {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 16px;
+  border: 1px solid rgb(65 92 245 / 0.3);
+  border-radius: 6px;
+  background: rgb(65 92 245 / 0.05);
+  box-shadow: var(--shadow-sm);
+}
+.callout-icon {
+  flex: none; width: 36px; height: 36px;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: rgb(65 92 245 / 0.1);
+  color: var(--primary);
+}
+.callout-icon svg { width: 20px; height: 20px; }
+.callout-title { font-size: 16px; font-weight: 500; }
+.callout-text { font-size: 14px; color: var(--muted-foreground); }
+
+/* ── Section header + settings rows (kiln_section / settings_item) ── */
+.section-header {
+  padding-bottom: 12px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.section-header h2 { margin: 0; font-size: 18px; font-weight: 500; line-height: 28px; color: #111827; }
+.section-header p { margin: 2px 0 0; font-size: 14px; color: var(--muted-foreground); }
+.settings-list { display: flex; flex-direction: column; gap: 4px; }
+.settings-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  width: 100%;
+  padding: 16px 24px;
+  border: 0; border-radius: 8px;
+  background: transparent;
+  text-align: left; font: inherit; color: inherit; cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.settings-row:hover { background: #f9fafb; }
+.settings-row-title { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 16px; font-weight: 500; color: #111827; }
+.settings-row-desc { font-size: 14px; font-weight: 300; line-height: 1.6; color: var(--muted-foreground); }
+.settings-row > .secondary-button, .settings-row > .primary-button { min-width: 192px; flex: none; }
+.settings-row:hover > .secondary-button { background: var(--primary); border-color: var(--primary); color: var(--primary-content); }
+
+/* ── Empty state (intro.svelte) ──────────────────────────────────── */
+.empty-intro {
+  display: flex; flex-direction: column; gap: 16px;
+  max-width: 300px; margin: 48px auto;
+  text-align: center;
+  font-size: 14px; font-weight: 300;
+}
+.empty-intro-icon { display: flex; justify-content: center; color: var(--base-content); }
+.empty-intro-icon svg { width: 40px; height: 40px; }
+.empty-intro-title { font-size: 18px; font-weight: 500; }
+.empty-intro-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+
+/* ── Table (DaisyUI table) ───────────────────────────────────────── */
+table { min-width: 0; }
+th, td { padding: 12px 16px; border-bottom: 1px solid var(--base-200); }
+th {
+  background: transparent;
+  font-size: 12px; font-weight: 700; line-height: 16px;
+  color: rgb(22 22 22 / 0.6);
+}
+td { font-size: 14px; color: var(--base-content); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--base-200); }
+.table-shell thead th { border-bottom: 1px solid var(--base-200); }
+/* Các bảng có scope riêng trong design-system (specificity cao hơn `th`) */
+.workspace-panel th, .table-shell th, .members-ds-panel th, .ds-data-table th, .runs-table-card th,
+.agent-table th, .catalog-table th, .members-table th, .kiln-table th, .rubric-table th,
+.wiz-table th, .ref-editor-table th, .score-band-table th, .eval-report-topic-table th {
+  background: transparent;
+  font-size: 12px; font-weight: 700; line-height: 16px;
+  color: rgb(22 22 22 / 0.6);
+}
+
+/* ── Badge / pill (DaisyUI badge) ────────────────────────────────── */
+.status-pill, .state-badge, .meta-chip, .member-role, .level-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 24px; padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-badge);
+  font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: 0;
+}
+.meta-chip { height: 20px; padding: 0 8px; font-size: 11px; background: var(--base-200); color: var(--muted-foreground); }
+.status-pill.s-done { background: var(--success); color: var(--success-content); }
+.status-pill.s-running { background: var(--primary); color: var(--primary-content); }
+.status-pill.s-queued, .status-pill.s-pending { background: var(--warning); color: var(--warning-content); }
+.status-pill.s-failed { background: var(--error); color: var(--error-content); }
+.status-pill .dot { background: currentColor; opacity: 0.8; }
+.state-badge.state-input { background: rgb(65 92 245 / 0.12); color: var(--info-fg); border-color: transparent; }
+.state-badge.state-golden { background: rgb(51 183 157 / 0.15); color: var(--success-fg); border-color: transparent; }
+.state-badge.state-simulated { background: rgb(244 181 68 / 0.2); color: var(--warning-fg); border-color: transparent; }
+.member-role { background: var(--base-200); color: var(--muted-foreground); border: 0; font-weight: 500; }
+.member-role.owner { background: var(--secondary); color: var(--secondary-content); border-color: var(--secondary); }
+.filter-chip { border-radius: var(--radius-badge); height: 28px; font-weight: 500; }
+.filter-chip-active, .filter-chip-active:hover { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+
+/* ── Tabs (DaisyUI tabs-bordered) ───────────────────────────────── */
+.tab-list {
+  border: 0; border-bottom: 1px solid var(--border);
+  border-radius: 0; background: transparent; box-shadow: none;
+  gap: 0; padding: 0;
+}
+.tab, .tab-active {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  margin-bottom: -1px;
+  background: transparent;
+  font-size: 14px; font-weight: 500;
+  color: var(--muted-foreground);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.tab:hover { color: var(--base-content); }
+.tab-active, .tab-active:hover { color: var(--base-content); border-bottom-color: var(--base-content); background: transparent; box-shadow: none; }
+
+/* ── Modal (DaisyUI modal-box) ───────────────────────────────────── */
+.modal-backdrop { background: rgb(0 0 0 / 0.4); padding: 24px; }
+.prototype-modal, .modal-card {
+  width: min(512px, 100% - 2rem);
+  border: 0;
+  border-radius: var(--radius-box);
+  background: var(--base-100);
+  box-shadow: var(--shadow-xl);
+}
+.prototype-modal.modal-wide { width: min(768px, 100% - 2rem); }
+.modal-header { padding: 24px 24px 0; border-bottom: 0; }
+.modal-header h2, .modal-header h3 {
+  margin: 0;
+  font-size: 18px; font-weight: 500; line-height: 28px;
+}
+.modal-header p { margin: 2px 0 0; font-size: 14px; font-weight: 300; color: var(--muted-foreground); }
+.modal-header > button:last-child {
+  width: 32px; height: 32px;
+  border: 0 !important; border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--base-content);
+}
+.modal-header > button:last-child:hover { background: rgb(22 22 22 / 0.08) !important; }
+.modal-body { padding: 16px 24px 24px; gap: 16px; }
+.modal-footer { padding: 0 24px 24px; border-top: 0; gap: 8px; }
+.modal-tabs { border-bottom: 1px solid var(--border); }
+
+/* ── Drawer ──────────────────────────────────────────────────────── */
+.drawer-scrim { background: rgb(0 0 0 / 0.4); }
+.drawer-panel {
+  border-left: 0;
+  border-radius: 24px 0 0 24px;
+  box-shadow: var(--shadow-xl);
+}
+.drawer-head { padding: 24px 24px 16px; border-bottom: 0; }
+.drawer-head h2, .drawer-head h3 { margin: 0; font-size: 18px; font-weight: 500; line-height: 28px; }
+.drawer-close { border-radius: 999px; }
+.drawer-close:hover { background: rgb(22 22 22 / 0.08); }
+
+/* ── Misc ────────────────────────────────────────────────────────── */
+.eyebrow + h1 { margin-top: 0; }
+hr { border: 0; border-top: 1px solid var(--border); }
+code, pre, .mono { font-family: var(--font-mono); }
+::selection { background: rgb(65 92 245 / 0.2); }
