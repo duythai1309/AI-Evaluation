@@ -97,11 +97,12 @@ export default function Overview() {
   ];
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell ds-page-shell setup-page">
       <PageHeader
-        eyebrow="Workspace / Project"
+        description="Các khu vực chính, quyền truy cập và hoạt động gần nhất của workspace."
+        breadcrumbs={[{ label: 'Workspace' }]}
         title={project?.name ?? (loading ? 'Đang tải…' : slug)}
-        description={
+        subtitle={
           project?.description ??
           'Hub điều hướng cho workspace đang mở, tập trung vào cấu hình, runs và production evaluation.'
         }
@@ -110,13 +111,12 @@ export default function Overview() {
         <div className="panel-toolbar ds-panel-toolbar">
           <div>
             <h2 id="workspace-overview-title">Workspace overview</h2>
-            <p>Các khu vực chính, quyền truy cập và hoạt động gần nhất của workspace.</p>
           </div>
         </div>
-        <div className="workspace-overview-grid" style={{ padding: '16px 20px 20px' }}>
-          <div className="workspace-hub-grid">
+        <div className="workspace-overview-grid">
+          <div className="workspace-hub-grid settings-list">
             {HUB_LINKS.map((link) => (
-              <Link className="workspace-hub-link" to={link.to} key={link.to}>
+              <Link className="workspace-hub-link settings-row" to={link.to} key={link.to}>
                 <span className="workspace-hub-icon">
                   <Icon>{link.icon}</Icon>
                 </span>

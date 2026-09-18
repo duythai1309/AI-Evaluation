@@ -53,11 +53,11 @@ export default function TagsLabels() {
   const paged = filtered?.slice(safePage * PER_PAGE, (safePage + 1) * PER_PAGE);
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell ds-page-shell setup-page">
       <PageHeader
-        eyebrow="Workspace / Tags & Labels"
+        breadcrumbs={[{ label: 'Workspace' }]}
         title="Nhãn"
-        description="Danh mục nhãn dùng chung cho dataset, evaluator và mô hình chấm điểm."
+        subtitle="Danh mục nhãn dùng chung cho dataset, evaluator và mô hình chấm điểm."
         actions={
           <button className="primary-button" type="button" onClick={() => setModal({ tag: null })}>
             <PlusIcon />
@@ -68,8 +68,7 @@ export default function TagsLabels() {
       <section className="workspace-panel ds-workbench-panel" aria-labelledby="tag-list-title">
         <div className="panel-toolbar ds-panel-toolbar">
           <div>
-            <h2 id="tag-list-title">Nhãn</h2>
-            <p>Danh mục nhãn dùng chung cho dataset, evaluator và mô hình chấm điểm.</p>
+            <h2 id="tag-list-title" className="sr-only">Nhãn</h2>
           </div>
           <div className="member-panel-actions">
             <span className="member-role muted">{q.data ? `${filtered?.length ?? 0} nhãn` : '… nhãn'}</span>
@@ -193,7 +192,7 @@ export default function TagsLabels() {
                         <div className="member-actions" style={{ justifyContent: 'flex-start' }}>
                           <button
                             aria-label={`Sửa nhãn: ${t.name}`}
-                            className="member-icon-action"
+                            className="ghost-button btn-sm member-icon-action"
                             title={`Sửa nhãn: ${t.name}`}
                             type="button"
                             onClick={() => setModal({ tag: t })}
@@ -202,7 +201,7 @@ export default function TagsLabels() {
                           </button>
                           <button
                             aria-label={`Xóa nhãn: ${t.name}`}
-                            className="member-icon-action member-icon-action-danger"
+                            className="ghost-button btn-sm member-icon-action member-icon-action-danger"
                             disabled={deleting === t.id}
                             title={`Xóa nhãn: ${t.name}`}
                             type="button"
@@ -230,7 +229,7 @@ export default function TagsLabels() {
         >
           <button
             aria-label="Trang trước"
-            className="icon-button"
+            className="ghost-button btn-sm icon-button"
             disabled={safePage === 0}
             type="button"
             onClick={() => setPage((p) => Math.max(0, p - 1))}
@@ -254,7 +253,7 @@ export default function TagsLabels() {
           </span>
           <button
             aria-label="Trang sau"
-            className="icon-button"
+            className="ghost-button btn-sm icon-button"
             disabled={safePage + 1 >= pageCount}
             type="button"
             onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}

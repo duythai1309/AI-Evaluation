@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PenIcon, PlusIcon, TrashIcon, ChevronDownIcon } from '../components/Icons.jsx';
@@ -148,8 +149,8 @@ export default function EvaluationSetDetail() {
 
   if (q.error) {
     return (
-      <div className="page-shell ds-page-shell">
-        <p role="alert" style={{ color: '#b91c1c' }}>{q.error.message}</p>
+      <div className="page-shell ds-page-shell setup-page">
+        <p role="alert" style={{ color: 'var(--error)' }}>{q.error.message}</p>
         <Link className="secondary-button" to={`${BASE}/setup/evaluators`}>
           ← Quay lại Evaluation Set
         </Link>
@@ -158,15 +159,11 @@ export default function EvaluationSetDetail() {
   }
 
   return (
-    <div className="page-shell ds-page-shell evaluator-detail">
-      <div>
-        <Link className="eval-back-link" to={`${BASE}/setup/evaluators`}>
-          ← SETUP / EVALUATION SET
-        </Link>
-        <h1 style={{ margin: '6px 0 0', fontSize: 24 }}>
-          {d?.name ?? (q.loading ? 'Đang tải…' : id)}
-        </h1>
-      </div>
+    <div className="page-shell ds-page-shell setup-page evaluator-detail">
+      <PageHeader
+        breadcrumbs={[{ label: 'SETUP', to: `${BASE}/setup/evaluators` }]}
+        title={d?.name ?? (q.loading ? 'Đang tải…' : id)}
+      />
 
       <section className="workspace-panel">
         <div className="panel-toolbar ds-panel-toolbar">
@@ -221,8 +218,7 @@ export default function EvaluationSetDetail() {
                   <PenIcon /> Sửa
                 </button>
                 <button
-                  className="secondary-button"
-                  style={{ color: '#b91c1c', borderColor: '#fecaca' }}
+                  className="danger-button btn-sm"
                   type="button"
                   onClick={removeSet}
                 >
@@ -252,7 +248,7 @@ export default function EvaluationSetDetail() {
             )}
           </div>
 
-          {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>}
+          {error && <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: 0 }}>{error}</p>}
 
           <div>
             <p className="rubric-section-label">
@@ -266,7 +262,7 @@ export default function EvaluationSetDetail() {
                   {editing && (
                     <button
                       aria-label={`Xóa metric ${name}`}
-                      className="link-button danger"
+                      className="ghost-button btn-sm setup-danger-action"
                       type="button"
                       onClick={() =>
                         setDraft((p) => ({ ...p, evaluators: p.evaluators.filter((x) => x !== name) }))
@@ -286,7 +282,7 @@ export default function EvaluationSetDetail() {
                 <button
                   aria-expanded={addOpen}
                   className="link-button"
-                  style={{ color: 'var(--primary, #e7000b)', fontWeight: 600 }}
+                  style={{ color: 'var(--primary)', fontWeight: 600 }}
                   type="button"
                   onClick={() => setAddOpen((v) => !v)}
                 >

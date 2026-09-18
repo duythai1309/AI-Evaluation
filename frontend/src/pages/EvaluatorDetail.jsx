@@ -1,3 +1,4 @@
+import PageHeader from '../components/PageHeader.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PenIcon, PlusIcon } from '../components/Icons.jsx';
@@ -237,8 +238,8 @@ export default function EvaluatorDetail() {
 
   if (q.error) {
     return (
-      <div className="page-shell ds-page-shell">
-        <p role="alert" style={{ color: '#b91c1c' }}>{q.error.message}</p>
+      <div className="page-shell ds-page-shell setup-page">
+        <p role="alert" style={{ color: 'var(--error)' }}>{q.error.message}</p>
         <Link className="secondary-button" to={`${BASE}/setup/metrics`}>
           ← Quay lại Evaluators
         </Link>
@@ -247,16 +248,12 @@ export default function EvaluatorDetail() {
   }
 
   return (
-    <div className="page-shell ds-page-shell evaluator-detail">
-      <div className="eval-detail-head">
-        <div>
-          <Link className="eval-back-link" to={`${BASE}/setup/metrics`}>
-            ← SETUP / EVALUATORS
-          </Link>
-          <h1>{d?.name ?? (q.loading ? 'Đang tải…' : code)}</h1>
-          {d?.description && <p className="muted" style={{ margin: '4px 0 0' }}>{d.description}</p>}
-        </div>
-        {d && (
+    <div className="page-shell ds-page-shell setup-page evaluator-detail">
+      <PageHeader
+        breadcrumbs={[{ label: 'SETUP', to: `${BASE}/setup/metrics` }]}
+        title={d?.name ?? (q.loading ? 'Đang tải…' : code)}
+        subtitle={d?.description}
+        actions={d && (
           <div className="eval-head-meta">
             <span className={`status-toggle ${d.status === 'active' ? 'is-active' : ''}`}>
               {d.status === 'active' ? 'Active' : 'Draft'}
@@ -297,13 +294,13 @@ export default function EvaluatorDetail() {
                 ))}
               </select>
             ) : (
-              <button aria-label="Add label" className="icon-button" style={{ width: 26, height: 26 }} type="button" onClick={() => setAddingTag(true)}>
+              <button aria-label="Add label" className="ghost-button btn-sm icon-button" style={{ width: 26, height: 26 }} type="button" onClick={() => setAddingTag(true)}>
                 <PlusIcon size={13} />
               </button>
             )}
           </div>
         )}
-      </div>
+      />
 
       {/* ---------- Prompt (Skill Definition) ---------- */}
       <section aria-labelledby="eval-prompt-title" className="workspace-panel">
@@ -338,7 +335,7 @@ export default function EvaluatorDetail() {
                     </option>
                   ))}
                 </select>
-                <button aria-label="Edit" className="icon-button" title="Edit" type="button" onClick={startEdit} disabled={!d}>
+                <button aria-label="Edit" className="ghost-button btn-sm icon-button" title="Edit" type="button" onClick={startEdit} disabled={!d}>
                   <PenIcon />
                 </button>
               </>
@@ -380,7 +377,7 @@ export default function EvaluatorDetail() {
             <p>Output type, pass threshold and score criteria.</p>
           </div>
         </div>
-        {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: '8px 20px 0' }}>{error}</p>}
+        {error && <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: '8px 20px 0' }}>{error}</p>}
         <div style={{ padding: '14px 20px 20px', display: 'grid', gap: 16 }}>
           <div className="rubric-tiles">
             <div className="rubric-tile">
@@ -659,8 +656,7 @@ export default function EvaluatorDetail() {
       {d?.source === 'internal' && (
         <div>
           <button
-            className="secondary-button"
-            style={{ color: '#b91c1c' }}
+            className="danger-button"
             type="button"
             onClick={async () => {
               if (!(await confirmDialog(`Xóa evaluator "${d.name}" và toàn bộ versions?`))) return;

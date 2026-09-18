@@ -31,7 +31,7 @@ export default function QuickBrief({ brief, done, disabled, onSubmit }) {
   }
 
   return (
-    <div className={`brief-card${done ? ' is-done' : ''}`}>
+    <div className={`callout brief-card${done ? ' is-done' : ''}`}>
       <div>
         <p className="brief-title">? {brief.title || 'Quick brief'}</p>
         {brief.intro && <p className="brief-intro">{brief.intro}</p>}
@@ -41,7 +41,7 @@ export default function QuickBrief({ brief, done, disabled, onSubmit }) {
           <span className="brief-q-label">{q.label}</span>
           {q.type === 'text' ? (
             <input
-              className="brief-input"
+              className="ds-input brief-input"
               disabled={done}
               placeholder={q.placeholder || ''}
               type="text"

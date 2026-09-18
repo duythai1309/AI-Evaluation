@@ -39,7 +39,7 @@ export default function TestModelModal({ model, onClose, onDone }) {
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section aria-modal="true" className="prototype-modal" role="dialog" style={{ maxWidth: 520 }}>
+      <section aria-modal="true" className="prototype-modal setup-modal" role="dialog">
         <div className="modal-header">
           <h2>Testing model</h2>
           <p>Calling the model with a minimal ping prompt.</p>
@@ -51,7 +51,7 @@ export default function TestModelModal({ model, onClose, onDone }) {
             </p>
           )}
           {error && (
-            <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>
+            <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: 0 }}>{error}</p>
           )}
           {result && (
             <div className="test-result-box">

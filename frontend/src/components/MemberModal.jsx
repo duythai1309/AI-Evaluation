@@ -71,9 +71,8 @@ export default function MemberModal({ open, member, onClose, onDone }) {
       <section
         aria-labelledby="member-modal-title"
         aria-modal="true"
-        className="prototype-modal"
+        className="prototype-modal setup-modal"
         role="dialog"
-        style={{ maxWidth: 480 }}
       >
         <div className="modal-header">
           <h2 id="member-modal-title">{editing ? 'Sửa thành viên' : 'Thêm thành viên'}</h2>
@@ -128,7 +127,7 @@ export default function MemberModal({ open, member, onClose, onDone }) {
             </p>
           )}
           {error && (
-            <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>
+            <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: 0 }}>
               {error}
             </p>
           )}

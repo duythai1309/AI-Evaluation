@@ -154,9 +154,8 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
       <section
         aria-labelledby="add-tag-title"
         aria-modal="true"
-        className="prototype-modal"
+        className="prototype-modal setup-modal"
         role="dialog"
-        style={{ maxWidth: 520 }}
       >
         <div className="modal-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <h2 id="add-tag-title" style={{ margin: 0 }}>{editing ? 'Sửa nhãn' : 'Nhãn mới'}</h2>
@@ -198,7 +197,7 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
 
           <label className="modal-field">
             <span style={fieldLabel}>
-              Tên nhãn <span aria-hidden="true" style={{ color: 'var(--destructive, #e40014)' }}>*</span>
+              Tên nhãn <span aria-hidden="true" style={{ color: 'var(--error)' }}>*</span>
             </span>
             <input
               autoFocus
@@ -218,7 +217,7 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
                 gap: 2,
                 padding: 3,
                 marginBottom: 10,
-                borderRadius: 10,
+                borderRadius: 'var(--radius-btn)',
                 background: 'var(--muted, #f5f5f5)',
               }}
             >
@@ -241,7 +240,7 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
                     cursor: 'pointer',
                     background: colorTab === t.id ? 'var(--card, #fff)' : 'transparent',
                     color: colorTab === t.id ? 'var(--foreground, #0a0a0a)' : 'var(--muted-foreground, #737373)',
-                    boxShadow: colorTab === t.id ? '0 1px 2px rgba(10,10,10,0.08)' : 'none',
+                    boxShadow: colorTab === t.id ? 'var(--shadow-sm)' : 'none',
                   }}
                 >
                   {t.label}
@@ -317,7 +316,7 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
           </div>
 
           {error && (
-            <p role="alert" style={{ color: 'var(--destructive, #e40014)', fontSize: 13, margin: 0 }}>
+            <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: 0 }}>
               {error}
             </p>
           )}

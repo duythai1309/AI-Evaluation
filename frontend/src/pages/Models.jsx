@@ -46,11 +46,12 @@ export default function Models() {
   }
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell ds-page-shell setup-page">
       <PageHeader
-        eyebrow="Setup / LLM Models"
+        description="Provider, model ID, trạng thái key và kết quả kiểm tra gần nhất."
+        breadcrumbs={[{ label: 'Setup' }]}
         title="LLM Models"
-        description="Cấu hình LLM-as-judge. Owner/admin có thể thêm, sửa, bật/tắt và xoá model."
+        subtitle="Cấu hình LLM-as-judge. Owner/admin có thể thêm, sửa, bật/tắt và xoá model."
         actions={
           <button className="primary-button" type="button" onClick={() => setDrawer({ model: null })}>
             <PlusIcon />
@@ -66,7 +67,6 @@ export default function Models() {
         <div className="panel-toolbar ds-panel-toolbar">
           <div>
             <h2 id="judge-model-list-title">Danh sách model chấm điểm</h2>
-            <p>Provider, model ID, trạng thái key và kết quả kiểm tra gần nhất.</p>
           </div>
           <div className="member-panel-actions">
             <span className="member-role muted">{q.data ? `${q.data.length} models` : '… models'}</span>
@@ -92,9 +92,9 @@ export default function Models() {
               <col />
               <col style={{ width: 110 }} />
               <col style={{ width: 175 }} />
-              <col style={{ width: 215 }} />
+              <col style={{ width: 175 }} />
               <col style={{ width: 60 }} />
-              <col style={{ width: 150 }} />
+              <col style={{ width: 200 }} />
             </colgroup>
             <thead>
               <tr>
@@ -149,13 +149,9 @@ export default function Models() {
                         {/* Trước đây chỉ mở được drawer sửa bằng cách bấm vào TÊN model —
                             không có dấu hiệu nào cho biết tên là thứ bấm được, nên thao
                             tác sửa gần như ẩn. Đặt hẳn một nút trong cột Actions. */}
-                        {/* Trung tính, không đỏ: --primary và --destructive cùng là #e40014,
-                            nên để mặc định thì Sửa/Test/Xoá đỏ như nhau và thao tác xoá
-                            mất hết dấu hiệu cảnh báo. */}
                         <button
                           aria-label={`Sửa ${m.name}`}
-                          className="link-button"
-                          style={{ color: 'var(--foreground-secondary)' }}
+                          className="ghost-button btn-sm"
                           type="button"
                           onClick={() => setDrawer({ model: m })}
                         >
@@ -163,8 +159,7 @@ export default function Models() {
                         </button>
                         <button
                           aria-label={`Test ${m.name}`}
-                          className="link-button"
-                          style={{ color: 'var(--primary, #e7000b)', fontWeight: 700 }}
+                          className="outline-button"
                           type="button"
                           onClick={() => setTestingFor(m)}
                         >
@@ -183,7 +178,7 @@ export default function Models() {
                         />
                         <button
                           aria-label={`Xoá ${m.name}`}
-                          className="link-button danger"
+                          className="ghost-button btn-sm setup-danger-action"
                           type="button"
                           disabled={busy === m.code}
                           onClick={() => remove(m)}

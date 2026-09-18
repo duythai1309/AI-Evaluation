@@ -62,7 +62,7 @@ export default function ModelSelect({ models, value, onChange, disabled }) {
       <button
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="model-select-btn"
+        className="secondary-button btn-sm model-select-btn"
         disabled={disabled}
         title="Model dùng để chat và build file"
         type="button"

@@ -12,12 +12,12 @@ import { fmtDate, fmtRelative } from '../utils/format.js';
 
 // Màu chip nhãn — chọn ổn định theo tên tag
 const TAG_PALETTE = [
-  ['#D1FAE5', '#065F46'],
-  ['#EDE9FE', '#5B21B6'],
-  ['#FEF9C3', '#854D0E'],
-  ['#FEE2E2', '#991B1B'],
-  ['#DBEAFE', '#1E40AF'],
-  ['#FCE7F3', '#9D174D'],
+  ['var(--success-bg)', 'var(--success-fg)'],
+  ['var(--info)', 'var(--info-content)'],
+  ['var(--warning-bg)', 'var(--warning-fg)'],
+  ['var(--danger-bg)', 'var(--danger-fg)'],
+  ['var(--info-bg)', 'var(--info-fg)'],
+  ['var(--base-200)', 'var(--muted-foreground)'],
 ];
 const tagColor = (tag) => {
   let h = 0;
@@ -99,11 +99,12 @@ export default function Evaluators() {
   const open = (ev) => navigate(`/projects/${slug}/setup/metrics/${ev.code}`);
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell ds-page-shell setup-page">
       <PageHeader
-        eyebrow="Setup / Evaluators"
+        description="Danh sách evaluator markdown được quản lý tập trung. Chỉ evaluator Active mới xuất hiện trong run setup."
+        breadcrumbs={[{ label: 'Setup' }]}
         title="Evaluators"
-        description="Quản lý evaluator đánh giá, upload từ zip file nội bộ và theo dõi trạng thái."
+        subtitle="Quản lý evaluator đánh giá, upload từ zip file nội bộ và theo dõi trạng thái."
         actions={
           <button className="primary-button" type="button" onClick={() => setAddOpen(true)}>
             <PlusIcon />
@@ -115,10 +116,6 @@ export default function Evaluators() {
         <div className="panel-toolbar ds-panel-toolbar">
           <div>
             <h2 id="evaluator-library-title">Evaluator library</h2>
-            <p>
-              Danh sách evaluator markdown được quản lý tập trung. Chỉ evaluator Active mới xuất hiện
-              trong run setup.
-            </p>
           </div>
           <div className="member-panel-actions">
             <span className="member-role muted">{q.data ? `${q.data.length} evaluators` : '…'}</span>
@@ -127,6 +124,7 @@ export default function Evaluators() {
         <div className="catalog-toolbar ds-panel-toolbar ds-panel-toolbar-filters">
           <div className="catalog-toolbar-row">
             <label className="search-field catalog-search">
+              <span>Search evaluators</span>
               <div>
                 <SearchIcon />
                 <input

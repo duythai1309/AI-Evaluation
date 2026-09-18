@@ -41,11 +41,12 @@ export default function EvaluationSets() {
   }
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell ds-page-shell setup-page">
       <PageHeader
-        eyebrow="Setup / Evaluation Set"
+        description="Bấm vào một evaluation set để xem chi tiết và cấu hình."
+        breadcrumbs={[{ label: 'Setup' }]}
         title="Evaluation Set"
-        description="Mỗi evaluation set là một bộ tiêu chí gồm nhiều evaluator. Bấm vào một evaluation set để xem chi tiết và cấu hình."
+        subtitle="Mỗi evaluation set là một bộ tiêu chí gồm nhiều evaluator."
         actions={
           <button className="primary-button" type="button" onClick={() => setAddOpen(true)}>
             <PlusIcon />
@@ -57,7 +58,6 @@ export default function EvaluationSets() {
         <div className="panel-toolbar ds-panel-toolbar">
           <div>
             <h2 id="ev-selector-title">Danh mục evaluation set</h2>
-            <p>Bấm vào một evaluation set để xem chi tiết và cấu hình.</p>
           </div>
           <div className="member-panel-actions">
             <span className="member-role muted">
@@ -68,6 +68,7 @@ export default function EvaluationSets() {
         <div className="catalog-toolbar ds-panel-toolbar ds-panel-toolbar-filters">
           <div className="catalog-toolbar-row">
             <label className="search-field catalog-search">
+              <span>Tìm evaluation set</span>
               <div>
                 <SearchIcon />
                 <input
@@ -144,7 +145,7 @@ export default function EvaluationSets() {
                     <td>
                       <button
                         aria-label="Xóa evaluation set"
-                        className="link-button danger"
+                        className="ghost-button btn-sm setup-danger-action"
                         disabled={busy === s.id}
                         title="Xóa evaluation set"
                         type="button"

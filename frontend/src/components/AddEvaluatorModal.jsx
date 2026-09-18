@@ -144,16 +144,10 @@ export default function AddEvaluatorModal({ onClose, onSaved }) {
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      {/* .prototype-modal ghim width:min(512px, 100% - 2rem) — là WIDTH nên
-          maxWidth đặt ở đây trước giờ vô hiệu, modal luôn 512px và mọi thứ bị
-          bó: tiêu đề khung yêu cầu xuống 2 dòng, nút Download templates cũng
-          xuống 2 dòng, textarea template gần như không đọc được. Phải ghi đè
-          chính width mới nới ra được. */}
       <section
         aria-modal="true"
-        className="prototype-modal"
+        className="prototype-modal setup-modal modal-wide"
         role="dialog"
-        style={{ width: 'min(760px, 100% - 2rem)' }}
       >
         <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between' }}>
           <h2>Thêm evaluator</h2>
@@ -252,7 +246,7 @@ export default function AddEvaluatorModal({ onClose, onSaved }) {
               </div>
 
               {error && (
-                <p role="alert" style={{ color: 'var(--danger-fg, #991b1b)', fontSize: 13, margin: 0 }}>
+                <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: 0 }}>
                   {error}
                 </p>
               )}
@@ -325,7 +319,7 @@ export default function AddEvaluatorModal({ onClose, onSaved }) {
                 value={files[fileTab]}
                 onChange={(e) => setFiles((prev) => ({ ...prev, [fileTab]: e.target.value }))}
               />
-              {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>}
+              {error && <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: 0 }}>{error}</p>}
             </div>
             <div className="modal-footer">
               <button className="secondary-button" type="button" onClick={cancel}>

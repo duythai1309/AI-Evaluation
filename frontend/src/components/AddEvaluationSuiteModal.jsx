@@ -121,7 +121,7 @@ export default function AddEvaluationSuiteModal({ onClose, onSaved }) {
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section aria-modal="true" className="prototype-modal" role="dialog" style={{ maxWidth: 780 }}>
+      <section aria-modal="true" className="prototype-modal setup-modal modal-wide" role="dialog">
         <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between' }}>
           <h2>Thêm evaluation suite</h2>
           <button aria-label="Đóng" className="icon-button" type="button" onClick={onClose}>
@@ -291,7 +291,7 @@ export default function AddEvaluationSuiteModal({ onClose, onSaved }) {
                 </>
               )}
 
-              {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>}
+              {error && <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: 0 }}>{error}</p>}
             </div>
             <div className="modal-footer">
               <button className="secondary-button" type="button" onClick={() => setStep(1)}>

@@ -215,7 +215,7 @@ export default function AddEndpointDrawer({ open, connector = null, onClose, onC
   return (
     <>
       <button type="button" className="drawer-scrim is-open" aria-label="Đóng" onClick={onClose} />
-      <aside aria-labelledby="agent-drawer-title" aria-modal="true" className="drawer-panel agent-drawer-panel is-open" role="dialog">
+      <aside aria-labelledby="agent-drawer-title" aria-modal="true" className="drawer-panel agent-drawer-panel setup-drawer is-open" role="dialog">
         <div className="drawer-head">
           <h2 id="agent-drawer-title">{editing ? 'Edit endpoint' : 'New endpoint'}</h2>
           <button aria-label="Close" className="drawer-close" type="button" onClick={onClose}>
@@ -499,7 +499,7 @@ export default function AddEndpointDrawer({ open, connector = null, onClose, onC
           )}
 
           {error && (
-            <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: '8px 0 0' }}>
+            <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: '8px 0 0' }}>
               {error}
             </p>
           )}

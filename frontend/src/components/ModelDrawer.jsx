@@ -229,7 +229,7 @@ export default function ModelDrawer({ open, model = null, onClose, onSaved }) {
   return (
     <>
       <button type="button" className="drawer-scrim is-open" aria-label="Đóng" onClick={onClose} />
-      <aside aria-labelledby="model-drawer-title" aria-modal="true" className="drawer-panel agent-drawer-panel is-open" role="dialog">
+      <aside aria-labelledby="model-drawer-title" aria-modal="true" className="drawer-panel agent-drawer-panel setup-drawer is-open" role="dialog">
         <div className="drawer-head">
           <h2 id="model-drawer-title">{editing ? 'Edit model' : 'New model'}</h2>
           <button aria-label="Close" className="drawer-close" type="button" onClick={onClose}>
@@ -474,7 +474,7 @@ export default function ModelDrawer({ open, model = null, onClose, onSaved }) {
           )}
 
           {error && (
-            <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: '8px 0 0' }}>
+            <p role="alert" style={{ color: 'var(--error)', fontSize: 13, margin: '8px 0 0' }}>
               {error}
             </p>
           )}

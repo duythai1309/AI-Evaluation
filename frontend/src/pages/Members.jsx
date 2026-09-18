@@ -49,11 +49,11 @@ export default function Members() {
   const hasFilter = search || role !== 'all' || status !== 'all';
 
   return (
-    <div className="page-shell ds-page-shell members-page-shell">
+    <div className="page-shell ds-page-shell setup-page members-page-shell">
       <PageHeader
-        eyebrow="Workspace / Members"
+        breadcrumbs={[{ label: 'Workspace' }]}
         title="Thành viên project"
-        description="Danh sách thành viên của project, kèm đổi vai trò và xóa khỏi project."
+        subtitle="Danh sách thành viên của project, kèm đổi vai trò và xóa khỏi project."
         actions={
           <button
             className="primary-button"
@@ -157,7 +157,7 @@ export default function Members() {
                       <div className="member-actions">
                         <button
                           aria-label={`Sửa ${m.name}`}
-                          className="member-icon-action"
+                          className="ghost-button btn-sm member-icon-action"
                           disabled={!canManage}
                           title={canManage ? `Sửa ${m.name}` : denyHint}
                           type="button"
@@ -168,7 +168,7 @@ export default function Members() {
                         </button>
                         <button
                           aria-label={`Xóa ${m.name}`}
-                          className="member-icon-action member-icon-action-danger"
+                          className="ghost-button btn-sm member-icon-action member-icon-action-danger"
                           disabled={
                             !canManage || m.role.toLowerCase() === 'owner' || deleting === m.id
                           }

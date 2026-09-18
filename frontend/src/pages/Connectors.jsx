@@ -34,11 +34,12 @@ export default function Connectors() {
   const active = q.data?.filter((c) => c.status === 'connected').length ?? 0;
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell ds-page-shell setup-page">
       <PageHeader
-        eyebrow="Setup / Connectors"
+        description="Endpoint và readiness. Body, auth, headers và mapping nằm trong chi tiết endpoint."
+        breadcrumbs={[{ label: 'Setup' }]}
         title="Connectors"
-        description="Cấu hình endpoint dùng để generate output và synthetic data. Judge model vẫn nằm ở tab LLM Models riêng."
+        subtitle="Cấu hình endpoint dùng để generate output và synthetic data. Judge model vẫn nằm ở tab LLM Models riêng."
         actions={
           <button className="primary-button" type="button" onClick={() => setShowAdd(true)}>
             <PlusIcon />
@@ -48,7 +49,6 @@ export default function Connectors() {
       />
       <section className="workspace-panel ds-workbench-panel">
         <div className="panel-toolbar ds-panel-toolbar">
-          <p>Endpoint và readiness. Body, auth, headers và mapping nằm trong chi tiết endpoint.</p>
           <div className="member-panel-actions">
             <span className="member-role muted">{q.data ? `${q.data.length} endpoints` : '…'}</span>
           </div>
@@ -69,7 +69,7 @@ export default function Connectors() {
               <col style={{ width: 90 }} />
               <col style={{ width: 120 }} />
               <col style={{ width: 160 }} />
-              <col style={{ width: 150 }} />
+              <col style={{ width: 200 }} />
             </colgroup>
             <thead>
               <tr>
@@ -113,15 +113,9 @@ export default function Connectors() {
                       </td>
                       <td>
                         <div className="member-actions">
-                          {/* Trước đây chỉ mở được drawer sửa bằng cách bấm vào TÊN endpoint —
-                              tên không có dấu hiệu nào cho biết là thứ bấm được, nên thao tác
-                              sửa gần như ẩn. Màu trung tính, không đỏ: --primary và
-                              --destructive cùng là #e40014, để mặc định thì cả ba nút đỏ như
-                              nhau và thao tác xoá mất hết dấu hiệu cảnh báo. */}
                           <button
                             aria-label={`Sửa ${c.name}`}
-                            className="link-button"
-                            style={{ color: 'var(--foreground-secondary)' }}
+                            className="ghost-button btn-sm"
                             type="button"
                             onClick={() => setEditing(c)}
                           >
@@ -129,8 +123,7 @@ export default function Connectors() {
                           </button>
                           <button
                             aria-label={`Test ${c.name}`}
-                            className="link-button"
-                            style={{ color: 'var(--primary, #e7000b)', fontWeight: 700 }}
+                            className="outline-button"
                             type="button"
                             onClick={() => setTestingFor(c)}
                           >
@@ -149,7 +142,7 @@ export default function Connectors() {
                           />
                           <button
                             aria-label={`Xoá ${c.name}`}
-                            className="link-button danger"
+                            className="ghost-button btn-sm setup-danger-action"
                             type="button"
                             disabled={deleting === c.id}
                             onClick={() => remove(c)}
@@ -165,7 +158,7 @@ export default function Connectors() {
             </tbody>
           </table>
         </div>
-        <p className="readiness-note">Member role sees this list but cannot create, edit or test endpoints.</p>
+        <p className="readiness-note callout">Member role sees this list but cannot create, edit or test endpoints.</p>
       </section>
       <AddEndpointDrawer open={showAdd} onClose={() => setShowAdd(false)} onCreated={q.reload} />
       <AddEndpointDrawer
