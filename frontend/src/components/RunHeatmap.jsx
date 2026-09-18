@@ -15,11 +15,13 @@ import { fmtScore } from '../utils/format.js';
  * dataset, online có trace id), nên phần đó nhận qua props thay vì fork component.
  */
 
+// Màu lấy từ token --heat-* (assets/pages/runs.css) — tông error/warning/success của
+// Kiln, để đổi theme chỉ cần sửa CSS chứ không đụng vào đây.
 const HEAT_BANDS = [
-  { max: 0.24, bg: '#fecaca', fg: '#991b1b' }, // đỏ đậm
-  { max: 0.49, bg: '#fee2e2', fg: '#b91c1c' }, // đỏ nhạt
-  { max: 0.74, bg: '#fef3c7', fg: '#92400e' }, // vàng
-  { max: Infinity, bg: '#dcfce7', fg: '#166534' }, // xanh lá
+  { max: 0.24, bg: 'var(--heat-1-bg)', fg: 'var(--heat-1-fg)' }, // đỏ đậm
+  { max: 0.49, bg: 'var(--heat-2-bg)', fg: 'var(--heat-2-fg)' }, // đỏ nhạt
+  { max: 0.74, bg: 'var(--heat-3-bg)', fg: 'var(--heat-3-fg)' }, // vàng
+  { max: Infinity, bg: 'var(--heat-4-bg)', fg: 'var(--heat-4-fg)' }, // xanh lá
 ];
 
 export function heatColor(value) {

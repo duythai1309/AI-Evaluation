@@ -80,17 +80,31 @@ export default function JudgeCompare() {
 
   if (runIds.length < 2) {
     return (
-      <div className="page-shell">
-        <p role="alert">Cần chọn ít nhất 2 run để so sánh judge.</p>
-        <Link className="secondary-button" to={`${BASE}/runs`}>← Về danh sách Offline Eval</Link>
+      <div className="page-shell runs-page">
+        <PageHeader
+          breadcrumbs={[{ label: 'Runs' }, { label: 'Offline Eval', to: `${BASE}/runs` }]}
+          title="So sánh LLM judge"
+        />
+        <div className="empty-intro">
+          <p className="empty-intro-title" role="alert">Cần chọn ít nhất 2 run để so sánh judge.</p>
+          <div className="empty-intro-actions">
+            <Link className="secondary-button" to={`${BASE}/runs`}>← Về danh sách Offline Eval</Link>
+          </div>
+        </div>
       </div>
     );
   }
   if (q.error) {
     return (
-      <div className="page-shell">
-        <p role="alert" style={{ color: 'var(--destructive)' }}>{q.error.message}</p>
-        <Link className="secondary-button" to={`${BASE}/runs`}>← Về danh sách Offline Eval</Link>
+      <div className="page-shell runs-page">
+        <PageHeader
+          breadcrumbs={[{ label: 'Runs' }, { label: 'Offline Eval', to: `${BASE}/runs` }]}
+          title="So sánh LLM judge"
+        />
+        <p className="form-alert" role="alert">{q.error.message}</p>
+        <div>
+          <Link className="secondary-button" to={`${BASE}/runs`}>← Về danh sách Offline Eval</Link>
+        </div>
       </div>
     );
   }
@@ -122,11 +136,11 @@ export default function JudgeCompare() {
   const verdictTrusted = blindSpots.length === 0;
 
   return (
-    <div className="page-shell">
+    <div className="page-shell runs-page">
       <PageHeader
-        eyebrow="Runs / Offline Eval"
+        breadcrumbs={[{ label: 'Runs' }, { label: 'Offline Eval', to: `${BASE}/runs` }]}
         title="So sánh LLM judge"
-        description={
+        subtitle={
           d
             ? `${d.runs.map((r) => r.judge || r.name).join(' vs ')} · ${d.dataset_code} · ${d.evaluation_set}`
             : 'Đang tải…'
@@ -359,7 +373,7 @@ export default function JudgeCompare() {
         <button className="secondary-button" disabled={exporting} type="button" onClick={downloadDisagreements}>
           {exporting ? 'Đang tạo…' : '⬇ Tải trace bất đồng để chấm tay (CSV)'}
         </button>
-        <button className="secondary-button" type="button" onClick={() => setShowRaw((v) => !v)}>
+        <button className="outline-button" type="button" onClick={() => setShowRaw((v) => !v)}>
           {showRaw ? 'Ẩn số liệu thô' : 'Xem số liệu thô'}
         </button>
       </div>

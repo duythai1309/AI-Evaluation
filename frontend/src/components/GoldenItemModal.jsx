@@ -86,7 +86,7 @@ export default function GoldenItemModal({ open, onClose, onDone, datasetCode, it
       <section
         aria-labelledby="golden-item-title"
         aria-modal="true"
-        className="prototype-modal"
+        className="prototype-modal runs-modal"
         role="dialog"
         style={{ maxWidth: 640 }}
       >
@@ -172,7 +172,7 @@ export default function GoldenItemModal({ open, onClose, onDone, datasetCode, it
             />
           </label>
           {error && (
-            <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>
+            <p className="form-alert" role="alert" style={{ margin: 0 }}>
               {error}
             </p>
           )}

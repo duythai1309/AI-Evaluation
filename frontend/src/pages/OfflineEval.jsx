@@ -112,11 +112,11 @@ export default function OfflineEval() {
   }
 
   return (
-    <div className="page-shell">
+    <div className="page-shell runs-page">
       <PageHeader
-        eyebrow="Runs / Offline Eval"
+        breadcrumbs={[{ label: 'Runs' }, { label: 'Offline Eval' }]}
         title="Offline Eval"
-        description={`${q.data?.length ?? '…'} experiment run — full dataset chạy trên executor + evaluator. Bắt đầu từ New run, hoặc từ Run Eval trên một dataset.`}
+        subtitle={`${q.data?.length ?? '…'} experiment run — full dataset chạy trên executor + evaluator. Bắt đầu từ New run, hoặc từ Run Eval trên một dataset.`}
         actions={
           <>
           {picked.length >= 2 && (
@@ -242,12 +242,12 @@ export default function OfflineEval() {
                       <td>
                         <StatusPill status={r.status} />
                         {r.status === 'running' && r.rows_total != null && (
-                          <div className="muted mono" style={{ fontSize: 11, marginTop: 2 }}>
+                          <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
                             {r.done_count}/{r.rows_total} row
                           </div>
                         )}
                         {r.status === 'failed' && r.error && (
-                          <div className="muted mono" style={{ fontSize: 11, marginTop: 2 }}>
+                          <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
                             {String(r.error).slice(0, 40)}
                           </div>
                         )}

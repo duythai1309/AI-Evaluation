@@ -130,11 +130,11 @@ export default function Datasets() {
   }
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell ds-page-shell runs-page">
       <PageHeader
-        eyebrow="Runs / Datasets"
+        breadcrumbs={[{ label: 'Runs' }, { label: 'Datasets' }]}
         title="Offline Datasets"
-        description={`${q.data?.length ?? '…'} dataset · một Draft sống và các published version bất biến.`}
+        subtitle={`${q.data?.length ?? '…'} dataset · một Draft sống và các published version bất biến.`}
         actions={
           <Link className="primary-button" to={`${BASE}/runs/datasets/upload`}>
             <PlusIcon />
@@ -215,7 +215,7 @@ export default function Datasets() {
                 </div>
               )}
             </div>
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <input
                 checked={showGenerated}
                 type="checkbox"
@@ -237,11 +237,11 @@ export default function Datasets() {
             </div>
           </div>
           {actionError && (
-            <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: '0 0 8px' }}>
+            <p className="form-alert" role="alert">
               {actionError}
             </p>
           )}
-          <p className="muted mono" style={{ textAlign: 'right', fontSize: 11.5, margin: '0 0 6px' }}>
+          <p className="muted" style={{ textAlign: 'right', fontSize: 12, margin: '0 0 6px' }}>
             Cuộn ngang để xem đủ cột →
           </p>
           <div className="tbl-wrap">

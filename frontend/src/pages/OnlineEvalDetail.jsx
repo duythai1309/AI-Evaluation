@@ -8,6 +8,7 @@ import { useProject } from '../context/ProjectContext.jsx';
 import { fmtNumber, fmtScore, fmtDateTime } from '../utils/format.js';
 import OfflineTraceDetail from '../components/OfflineTraceDetail.jsx';
 import RunHeatmap from '../components/RunHeatmap.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 
 const PASS = 0.75;
 const onlineTracePasses = (trace) => {
@@ -138,23 +139,23 @@ const detailPreStyle = {
   overflow: 'auto',
   whiteSpace: 'pre-wrap',
   wordBreak: 'break-word',
-  background: '#fafafa',
-  border: '1px solid #e4e4e7',
-  borderRadius: 8,
+  background: 'var(--base-200)',
+  border: '1px solid var(--border)',
+  borderRadius: 'var(--radius-btn)',
   padding: 10,
   fontSize: 12,
   lineHeight: 1.55,
 };
 
 const detailTableStyle = {
-  border: '1px solid #dbeafe',
-  borderRadius: 6,
+  border: '1px solid var(--border)',
+  borderRadius: 'var(--radius-btn)',
   overflow: 'hidden',
-  background: '#f0fdf4',
+  background: 'var(--base-100)',
 };
 
 const detailCellStyle = {
-  borderTop: '1px solid #dbeafe',
+  borderTop: '1px solid var(--base-200)',
   padding: '7px 10px',
   verticalAlign: 'top',
   wordBreak: 'break-word',
@@ -207,14 +208,14 @@ function FormattedDetailSection({ title, value }) {
               {flattenJsonRows(parsed).map((row) => (
                 <tr key={`${title}-${row.path}`}>
                   <td className="mono" style={detailCellStyle}>{row.path}</td>
-                  <td className="mono" style={{ ...detailCellStyle, color: '#047857' }}>{prettyJson(row.value)}</td>
+                  <td className="mono" style={{ ...detailCellStyle, color: 'var(--success-fg)' }}>{prettyJson(row.value)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : (
-        <div style={{ background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: 6, padding: '10px 12px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', lineHeight: 1.55 }}>
+        <div style={{ background: 'var(--base-200)', border: '1px solid var(--border)', borderRadius: 'var(--radius-btn)', padding: '10px 12px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', lineHeight: 1.55 }}>
           {compactText(value)}
         </div>
       )}
@@ -335,8 +336,8 @@ export default function OnlineEvalDetail() {
 
   if (q.error) {
     return (
-      <div className="page-shell ds-page-shell">
-        <p role="alert" style={{ color: '#b91c1c' }}>{q.error.message}</p>
+      <div className="page-shell ds-page-shell runs-page">
+        <p className="form-alert" role="alert">{q.error.message}</p>
         <Link className="secondary-button" to={`${BASE}/production/evals`}>← Về danh sách Online Eval</Link>
       </div>
     );
@@ -360,22 +361,21 @@ export default function OnlineEvalDetail() {
   ].filter((c) => c.value != null && c.value !== '' && c.value !== '—');
 
   return (
-    <div className="page-shell ds-page-shell evaluator-detail">
-      <div>
-        <Link className="eval-back-link" to={`${BASE}/production/evals`}>← VỀ DANH SÁCH ONLINE EVAL</Link>
-        <h1 style={{ margin: '6px 0 0', fontSize: 22 }}>{d?.name ?? '…'}</h1>
-        <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-          Dashboard để đọc tín hiệu của lần chạy; Logs để truy vết từng case production.
-        </p>
-      </div>
+    <div className="page-shell ds-page-shell evaluator-detail runs-page">
+      <PageHeader
+        breadcrumbs={[{ label: 'Production' }, { label: 'Online Eval', to: `${BASE}/production/evals` }]}
+        title={d?.name ?? '…'}
+        meta={d && <StatusPill status={d.status} progress={d.progress} />}
+        subtitle="Dashboard để đọc tín hiệu của lần chạy; Logs để truy vết từng case production."
+      />
 
       {/* Dải meta — chỉ render ô có dữ liệu thật. Trước đây in cứng 5 ô kèm emoji
           (📦 🤖 ◎ ⚠) mà detail.meta luôn null, nên gần như luôn là một hàng dấu
           gạch ngang: không nói được gì, lại làm người đọc tưởng dữ liệu bị lỗi.
           Nhãn viết chữ thay cho emoji — emoji hiện khác nhau tuỳ hệ điều hành,
           riêng ⚠ còn mang nghĩa cảnh báo trong khi nó chỉ đếm số trace. */}
+      {metaCells.length > 0 && (
       <div className="run-meta-bar">
-        {d && <StatusPill status={d.status} progress={d.progress} />}
         {metaCells.length > 0 && (
           <dl className="run-meta-cells">
             {metaCells.map((c) => (
@@ -387,6 +387,7 @@ export default function OnlineEvalDetail() {
           </dl>
         )}
       </div>
+      )}
 
       <div className="modal-tabs" style={{ padding: 0 }}>
         <button className={tab === 'dashboard' ? 'is-active' : ''} type="button" onClick={() => setTab('dashboard')}>
@@ -433,9 +434,9 @@ export default function OnlineEvalDetail() {
             <div className="insight-main">
               <p className="run-insight-eyebrow">AI INSIGHTS · KẾT LUẬN RUN</p>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <h2 style={{ margin: 0, fontSize: 21 }}>{onlineInsight?.headline || (insightLoading ? 'Đang tổng hợp reasoning từ Langfuse traces…' : insight?.headline)}</h2>
+                <h2 style={{ margin: 0 }}>{onlineInsight?.headline || (insightLoading ? 'Đang tổng hợp reasoning từ Langfuse traces…' : insight?.headline)}</h2>
               </div>
-              <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.65 }}>{onlineInsight?.narrative || insightError || insight?.narrative}</p>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.65, color: 'var(--muted-foreground)' }}>{onlineInsight?.narrative || insightError || insight?.narrative}</p>
             </div>
             <div className="run-insight-score"><strong>{Math.round(logCounts.pass * 100 / Math.max(traces.length, 1))}%</strong><span>Tỷ lệ đạt</span><div><i style={{width:`${logCounts.pass * 100 / Math.max(traces.length,1)}%`}} /></div><small>{logCounts.pass}/{traces.length} đạt</small></div>
           </section>}
@@ -462,7 +463,7 @@ export default function OnlineEvalDetail() {
                 ))}
               </div>
             </div>
-            <div style={{ padding: '14px 20px 20px', display: 'grid', gap: 14 }}>
+            <div className="panel-body">
               <div className="upload-stats">
                 <div className="rubric-tile">
                   <p className="rubric-tile-label">Điểm trung bình</p>
@@ -487,10 +488,10 @@ export default function OnlineEvalDetail() {
               {stats && segment === 'all' ? (
                 <>
                   <div className="run-score-bar">
-                    <span style={{ flex: stats.pass, background: '#16a34a' }} />
-                    <span style={{ flex: stats.fail, background: '#92400e' }} />
-                    <span style={{ flex: stats.priority, background: '#dc2626' }} />
-                    <span style={{ flex: Math.max(stats.total - stats.pass - stats.fail - stats.priority, 0), background: '#e4e4e7' }} />
+                    <span style={{ flex: stats.pass, background: 'var(--success)' }} />
+                    <span style={{ flex: stats.fail, background: 'var(--warning)' }} />
+                    <span style={{ flex: stats.priority, background: 'var(--error)' }} />
+                    <span style={{ flex: Math.max(stats.total - stats.pass - stats.fail - stats.priority, 0), background: 'var(--base-200)' }} />
                   </div>
                   <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
                     🟢 Đạt {stats.pass} · 🟤 Không đạt {stats.fail} · 🔴 Cần ưu tiên {stats.priority} · ≥ 2 tiêu chí dưới 0.50
@@ -524,7 +525,7 @@ export default function OnlineEvalDetail() {
                         <span
                           style={{
                             width: `${c.score * 100}%`,
-                            background: c.score >= 0.75 ? '#15803d' : '#b45309',
+                            background: c.score >= 0.75 ? 'var(--success)' : 'var(--warning)',
                           }}
                         />
                       </div>
@@ -637,9 +638,9 @@ export default function OnlineEvalDetail() {
                               <div style={{ display: 'grid', gap: 6 }}>
                                 <span className="mono" style={{ fontSize: 12, fontWeight: 700 }}>{fmtScore(value)}</span>
                                 <div className="criteria-bar" style={{ width: 70 }}>
-                                  <span style={{ width: `${pct}%`, background: pct >= 75 ? '#15803d' : '#b91c1c' }} />
+                                  <span style={{ width: `${pct}%`, background: pct >= 75 ? 'var(--success)' : 'var(--error)' }} />
                                 </div>
-                                <span className="mono" style={{ fontSize: 12, color: pct >= 75 ? '#15803d' : '#b91c1c' }}>{pct}%</span>
+                                <span className="mono" style={{ fontSize: 12, color: pct >= 75 ? 'var(--success-fg)' : 'var(--error)' }}>{pct}%</span>
                               </div>
                             )}
                           </td>
@@ -689,16 +690,16 @@ export default function OnlineEvalDetail() {
             width: 'min(560px, 96vw)',
             height: '100dvh',
             zIndex: 80,
-            background: '#fff',
-            borderLeft: '1px solid #e5e7eb',
-            boxShadow: '-16px 0 40px rgba(15, 23, 42, 0.12)',
+            background: 'var(--base-100)',
+            borderLeft: 0,
+            boxShadow: 'var(--shadow-xl)',
             display: 'flex',
             flexDirection: 'column',
           }}
         >
           <div
             style={{
-              borderBottom: '1px solid #e5e7eb',
+              borderBottom: '1px solid var(--border)',
               padding: '14px 18px',
               display: 'flex',
               alignItems: 'flex-start',
@@ -718,8 +719,8 @@ export default function OnlineEvalDetail() {
             </button>
           </div>
 
-          <div style={{ borderBottom: '1px solid #e5e7eb', padding: '8px 18px', background: '#f8fafc' }}>
-            <div style={{ display: 'inline-flex', border: '1px solid #d1d5db', borderRadius: 8, overflow: 'hidden', background: '#eef2f7' }}>
+          <div style={{ borderBottom: '1px solid var(--border)', padding: '8px 18px', background: 'var(--base-200)' }}>
+            <div style={{ display: 'inline-flex', border: '1px solid var(--border)', borderRadius: 'var(--radius-btn)', overflow: 'hidden', background: 'var(--base-200)' }}>
               {['formatted', 'json'].map((mode) => (
                 <button
                   key={mode}
@@ -729,8 +730,8 @@ export default function OnlineEvalDetail() {
                     border: 0,
                     padding: '6px 10px',
                     fontWeight: 700,
-                    background: detailMode === mode ? '#fff' : 'transparent',
-                    color: detailMode === mode ? '#111827' : '#64748b',
+                    background: detailMode === mode ? 'var(--base-100)' : 'transparent',
+                    color: detailMode === mode ? 'var(--base-content)' : 'var(--muted-foreground)',
                     cursor: 'pointer',
                   }}
                 >

@@ -6,6 +6,7 @@ import { useProject } from '../context/ProjectContext.jsx';
 import { fmtNumber } from '../utils/format.js';
 import { parseTabularFile as parseFile } from '../utils/parseTabularFile.js';
 import RowDetailModal from '../components/RowDetailModal.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 
 const MAX_ROWS = 50000;
 const PER_PAGE_OPTIONS = [25, 50, 100, 200];
@@ -107,29 +108,31 @@ export default function UploadDataset() {
   const overLimit = (parsed?.rows.length ?? 0) > MAX_ROWS;
 
   return (
-    <div className="page-shell ds-page-shell upload-dataset">
-      <div className="upload-head">
-        <p className="upload-breadcrumb">
-          <Link to={`${BASE}/runs/datasets`}>Datasets</Link> <span>›</span> Add · Upload
-        </p>
-        <div className="upload-stepper mono">
-          {STEPS.map((label, i) => (
-            <span className={`upload-step ${step === i + 1 ? 'is-active' : ''}`} key={label}>
-              {i + 1} {label.toUpperCase()}
-            </span>
-          ))}
-        </div>
-      </div>
+    <div className="page-shell ds-page-shell upload-dataset runs-page">
+      <PageHeader
+        breadcrumbs={[{ label: 'Datasets', to: `${BASE}/runs/datasets` }, { label: 'Add · Upload' }]}
+        title={step === 1 ? 'Upload dataset' : step === 2 ? 'Preview & validate' : 'Confirm import'}
+        subtitle={
+          step === 1
+            ? 'Kéo thả hoặc chọn file để bắt đầu. File vào ở dạng generic — map role sau ở bước Eval setup.'
+            : step === 2
+              ? 'Đã parse xong. Kiểm tra sample và danh sách dòng bị reject trước khi import.'
+              : 'Đặt tên dataset và chọn tag (tuỳ chọn). Dataset ở dạng raw — map role sau ở Eval setup.'
+        }
+        actions={
+          <div aria-label="Các bước upload" className="upload-stepper">
+            {STEPS.map((label, i) => (
+              <span className={`upload-step ${step === i + 1 ? 'is-active' : ''}`} key={label}>
+                {i + 1} {label.toUpperCase()}
+              </span>
+            ))}
+          </div>
+        }
+      />
 
       {step === 1 && (
         <>
-          <div>
-            <h1 className="upload-title">Upload dataset</h1>
-            <p className="muted" style={{ margin: '4px 0 0' }}>
-              Kéo thả hoặc chọn file để bắt đầu. File vào ở dạng generic — map role sau ở bước Eval setup.
-            </p>
-          </div>
-          {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>}
+          {error && <p className="form-alert" role="alert" style={{ margin: 0 }}>{error}</p>}
           <div
             className={`upload-dropzone ${dragOver ? 'is-over' : ''}`}
             onDragLeave={() => setDragOver(false)}
@@ -184,18 +187,9 @@ export default function UploadDataset() {
 
       {step >= 2 && parsed && (
         <>
-          <div>
-            <h1 className="upload-title">{step === 2 ? 'Preview & validate' : 'Confirm import'}</h1>
-            <p className="muted" style={{ margin: '4px 0 0' }}>
-              {step === 2
-                ? 'Đã parse xong. Kiểm tra sample và danh sách dòng bị reject trước khi import.'
-                : 'Đặt tên dataset và chọn tag (tuỳ chọn). Dataset ở dạng raw — map role sau ở Eval setup.'}
-            </p>
-          </div>
-
           <div className="workspace-panel upload-file-card">
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span className="upload-file-ico mono">{file.name.split('.').pop()}</span>
+              <span className="upload-file-ico">{file.name.split('.').pop()}</span>
               <div>
                 <strong>{file.name}</strong>
                 <p className="muted mono" style={{ margin: '2px 0 0', fontSize: 12 }}>
@@ -204,7 +198,7 @@ export default function UploadDataset() {
               </div>
             </div>
             <button
-              className="secondary-button"
+              className="outline-button"
               type="button"
               onClick={() => {
                 setFile(null);
@@ -241,7 +235,7 @@ export default function UploadDataset() {
             </div>
             <div className="rubric-tile">
               <p className="rubric-tile-label">Kích cỡ dataset</p>
-              <p className="upload-stat-value mono" style={overLimit ? { color: '#b91c1c' } : undefined}>
+              <p className="upload-stat-value mono" style={overLimit ? { color: 'var(--error)' } : undefined}>
                 {fmtNumber(parsed.rows.length)}
               </p>
               <p className="muted" style={{ margin: 0, fontSize: 12 }}>giới hạn 50k (MSG02)</p>
@@ -334,7 +328,7 @@ export default function UploadDataset() {
               >
                 ‹
               </button>
-              <span className="muted mono" style={{ fontSize: 12.5 }}>
+              <span className="muted" style={{ fontSize: 13 }}>
                 {safePage + 1} / {pageCount}
               </span>
               <button
@@ -376,7 +370,7 @@ export default function UploadDataset() {
             </div>
           )}
 
-          {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>}
+          {error && <p className="form-alert" role="alert" style={{ margin: 0 }}>{error}</p>}
 
           <div className="workspace-panel upload-footer-note">
             <p className="muted" style={{ margin: 0, fontSize: 13 }}>

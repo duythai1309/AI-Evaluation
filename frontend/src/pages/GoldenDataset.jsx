@@ -168,11 +168,11 @@ export default function GoldenDataset() {
   const total = itemsQ.data?.total;
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell ds-page-shell runs-page">
       <PageHeader
-        eyebrow="Runs / Golden Dataset"
+        breadcrumbs={[{ label: 'Runs' }, { label: 'Golden Dataset' }]}
         title="Golden Dataset"
-        description={
+        subtitle={
           isSuite
             ? `Suite "${currentSuite?.name ?? suiteCode}" — ${total ?? '…'} item gộp từ ${
                 itemsQ.data?.datasets?.length ?? '…'
@@ -330,7 +330,7 @@ export default function GoldenDataset() {
           )}
 
           {notice && (
-            <p aria-live="polite" className="muted" style={{ margin: '0 0 12px', fontSize: 13 }}>
+            <p aria-live="polite" className="muted" style={{ margin: '0 0 12px', fontSize: 14 }}>
               {notice}
             </p>
           )}
@@ -486,7 +486,7 @@ export default function GoldenDataset() {
                 >
                   ‹
                 </button>
-                <span className="muted mono" style={{ fontSize: 12.5 }}>
+                <span className="muted" style={{ fontSize: 13 }}>
                   {page + 1} / {pageCount}
                 </span>
                 <button

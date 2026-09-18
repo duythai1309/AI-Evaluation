@@ -412,7 +412,7 @@ export default function NewRunDrawer({ open, onClose, onStarted, runs = [], init
             </>
           )}
 
-          {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>}
+          {error && <p className="form-alert" role="alert" style={{ margin: 0 }}>{error}</p>}
         </div>
 
         <div className="run-drawer-foot">

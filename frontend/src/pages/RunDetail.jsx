@@ -17,6 +17,7 @@ import {
   scoresOf,
 } from '../utils/runVerdict.js';
 import RunHeatmap from '../components/RunHeatmap.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 
 const scorePct = (value) => {
   const n = Number(value);
@@ -266,24 +267,60 @@ export default function RunDetail() {
 
   if (q.error) {
     return (
-      <div className="page-shell ds-page-shell">
-        <p role="alert" style={{ color: '#b91c1c' }}>{q.error.message}</p>
+      <div className="page-shell ds-page-shell runs-page">
+        <p className="form-alert" role="alert">{q.error.message}</p>
         <Link className="secondary-button" to={`${BASE}/runs`}>← Về danh sách Offline Eval</Link>
       </div>
     );
   }
 
   return (
-    <div className="page-shell ds-page-shell evaluator-detail run-detail-shell">
-      <div>
-        <Link className="eval-back-link" to={`${BASE}/runs`}>← VỀ DANH SÁCH OFFLINE EVAL</Link>
-        <h1 style={{ margin: '6px 0 0', fontSize: 21 }}>
-          Run #{runId} · {d?.name ?? '…'}
-        </h1>
-        <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-          📦 {d?.dataset ?? '—'} · ⚖ {d?.evaluator_set ?? '—'}
-        </p>
-      </div>
+    <div className="page-shell ds-page-shell evaluator-detail run-detail-shell runs-page">
+      <PageHeader
+        breadcrumbs={[{ label: 'Runs' }, { label: 'Offline Eval', to: `${BASE}/runs` }]}
+        title={`Run #${runId} · ${d?.name ?? '…'}`}
+        meta={d && <StatusPill status={d.status} />}
+        description={`📦 ${d?.dataset ?? '—'} · ⚖ ${d?.evaluator_set ?? '—'}`}
+        actions={
+          <>
+            {!active && errorRows.length > 0 && (
+              <button
+                className="secondary-button"
+                disabled={retrying}
+                title={`${errorRows.length} trace có ít nhất 1 tiêu chí bị lỗi mạng/timeout lúc chấm`}
+                type="button"
+                onClick={retryFailed}
+              >
+                {retrying ? 'Đang gửi lại…' : `↻ Chạy lại ${errorRows.length} ô lỗi`}
+              </button>
+            )}
+            {/* Báo cáo lấy dữ liệu ĐÃ LƯU của run — chỉ hiện khi run dừng hẳn, vì
+                endpoint từ chối run đang chạy (số liệu còn thay đổi từng giây). */}
+            {reportReady && (
+              <>
+                <button
+                  className="secondary-button"
+                  disabled={!!reportBusy}
+                  onClick={openReport}
+                  title="Mở báo cáo Overall + Logs + Insight trong tab mới"
+                  type="button"
+                >
+                  {reportBusy === 'view' ? 'Đang tải…' : '📄 Xem báo cáo'}
+                </button>
+                <button
+                  className="primary-button"
+                  disabled={!!reportBusy}
+                  onClick={downloadReport}
+                  title="Tải file .html về máy — mở offline vẫn đầy đủ"
+                  type="button"
+                >
+                  {reportBusy === 'download' ? 'Đang tải…' : '⬇ Tải HTML'}
+                </button>
+              </>
+            )}
+          </>
+        }
+      />
 
       {/* Tabs */}
       <div className="run-tabs-row">
@@ -297,44 +334,6 @@ export default function RunDetail() {
           <button className={tab === 'insights' ? 'is-active' : ''} type="button" onClick={() => setTab('insights')}>
             Insights
           </button>
-        </div>
-        <div className="run-tabs-status" title={d?.status === 'failed' ? d?.error : undefined}>
-          {!active && errorRows.length > 0 && (
-            <button
-              className="secondary-button"
-              disabled={retrying}
-              title={`${errorRows.length} trace có ít nhất 1 tiêu chí bị lỗi mạng/timeout lúc chấm`}
-              type="button"
-              onClick={retryFailed}
-            >
-              {retrying ? 'Đang gửi lại…' : `↻ Chạy lại ${errorRows.length} ô lỗi`}
-            </button>
-          )}
-          {/* Báo cáo lấy dữ liệu ĐÃ LƯU của run — chỉ hiện khi run dừng hẳn, vì
-              endpoint từ chối run đang chạy (số liệu còn thay đổi từng giây). */}
-          {reportReady && (
-            <div className="run-report-actions">
-              <button
-                className="secondary-button"
-                disabled={!!reportBusy}
-                onClick={openReport}
-                title="Mở báo cáo Overall + Logs + Insight trong tab mới"
-                type="button"
-              >
-                {reportBusy === 'view' ? 'Đang tải…' : '📄 Xem báo cáo'}
-              </button>
-              <button
-                className="secondary-button"
-                disabled={!!reportBusy}
-                onClick={downloadReport}
-                title="Tải file .html về máy — mở offline vẫn đầy đủ"
-                type="button"
-              >
-                {reportBusy === 'download' ? 'Đang tải…' : '⬇ Tải HTML'}
-              </button>
-            </div>
-          )}
-          {d && <StatusPill status={d.status} />}
         </div>
       </div>
 
@@ -373,7 +372,7 @@ export default function RunDetail() {
                 </div>
               </div>
             </div>
-            <div style={{ padding: '14px 20px 20px', display: 'grid', gap: 14 }}>
+            <div className="panel-body">
               <div className="upload-stats">
                 <div className="rubric-tile">
                   <p className="rubric-tile-label">Điểm trung bình</p>
@@ -661,7 +660,7 @@ export default function RunDetail() {
               >
                 ‹
               </button>
-              <span className="muted mono" style={{ fontSize: 12.5 }}>
+              <span className="muted" style={{ fontSize: 13 }}>
                 {logSafePage + 1} / {logPageCount}
               </span>
               <button

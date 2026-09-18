@@ -579,7 +579,7 @@ function SourceDrawer({ onClose, onSaved }) {
               ? `${testResult.ok ? '✓' : testResult.ok === null ? '⏳' : '✕'} ${testResult.message}`
               : 'Chưa kiểm tra - bấm Test kết nối để xác minh trước khi lưu.'}
           </div>
-          {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>}
+          {error && <p className="form-alert" role="alert" style={{ margin: 0 }}>{error}</p>}
         </div>
         <div className="run-drawer-foot">
           <button className="secondary-button" type="button" onClick={onClose}>Huỷ</button>
@@ -632,20 +632,12 @@ export default function OnlineEvalSetup() {
     );
 
   return (
-    <div className="page-shell ds-page-shell">
+    <div className="page-shell ds-page-shell runs-page">
       <PageHeader
-        eyebrow="Production / Online Eval Setup"
+        breadcrumbs={[{ label: 'Production' }, { label: 'Online Eval Setup' }]}
         title="Online Eval Setup"
-        description="Quản lý nguồn dữ liệu và các phiên đánh giá online: tạo, sửa, bật/tắt, chạy hoặc xoá."
-      />
-
-      {/* ---------- Phiên đánh giá online ---------- */}
-      <section className="workspace-panel ds-workbench-panel">
-        <div className="panel-toolbar ds-panel-toolbar">
-          <div>
-            <h2>Phiên đánh giá online</h2>
-            <p>Cấu hình chấm liên tục trên traffic thật. Lưu lại để chạy theo lịch và sửa bất cứ lúc nào.</p>
-          </div>
+        subtitle="Quản lý nguồn dữ liệu và các phiên đánh giá online: tạo, sửa, bật/tắt, chạy hoặc xoá."
+        actions={
           <button
             className="primary-button"
             type="button"
@@ -656,6 +648,16 @@ export default function OnlineEvalSetup() {
           >
             <PlusIcon /> Tạo phiên online
           </button>
+        }
+      />
+
+      {/* ---------- Phiên đánh giá online ---------- */}
+      <section className="workspace-panel ds-workbench-panel">
+        <div className="panel-toolbar ds-panel-toolbar">
+          <div>
+            <h2>Phiên đánh giá online</h2>
+            <p>Cấu hình chấm liên tục trên traffic thật. Lưu lại để chạy theo lịch và sửa bất cứ lúc nào.</p>
+          </div>
         </div>
         <div className="table-shell ds-table-frame">
           {/* min-width 950 = 790px của 5 cột chốt px + ~200px tối thiểu cho cột
@@ -702,7 +704,7 @@ export default function OnlineEvalSetup() {
                       <strong className="cell-clip" style={{ display: 'block' }}>{s.name}</strong>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
                         {statusPill(s)}
-                        <span className="mono-cell cell-clip" style={{ fontSize: '0.75rem', opacity: 0.6 }}>
+                        <span className="mono-cell cell-clip" style={{ fontSize: 12, fontWeight: 300, opacity: 0.8 }}>
                           chạy gần nhất: {s.last_run_at ? fmtRelative(s.last_run_at) : '—'}
                         </span>
                       </div>
@@ -715,13 +717,13 @@ export default function OnlineEvalSetup() {
                       màn hình và phải kéo ngang mới đọc hết. */}
                   <td className="cell-clip" title={`${s.judge_model} · ngưỡng ${Number(s.threshold).toFixed(2)}`}>
                     <div className="mono-cell cell-clip">{s.judge_model}</div>
-                    <div className="mono-cell cell-clip" style={{ fontSize: '0.75rem', opacity: 0.6 }}>
+                    <div className="mono-cell cell-clip" style={{ fontSize: 12, fontWeight: 300, opacity: 0.8 }}>
                       ngưỡng {Number(s.threshold).toFixed(2)}
                     </div>
                   </td>
                   <td className="cell-clip">
                     <div className="cell-clip">{STRATEGY_LABEL[s.sample_strategy] || s.sample_strategy}</div>
-                    <div className="mono-cell cell-clip" style={{ fontSize: '0.75rem', opacity: 0.6 }}>
+                    <div className="mono-cell cell-clip" style={{ fontSize: 12, fontWeight: 300, opacity: 0.8 }}>
                       {s.sample_limit} mẫu
                     </div>
                   </td>
@@ -749,7 +751,7 @@ export default function OnlineEvalSetup() {
                         aria-label={`Chạy phiên ${s.name}`}
                         className="link-button"
                         disabled={busy === s.id}
-                        style={{ color: 'var(--primary, #e7000b)', fontWeight: 700 }}
+                        style={{ fontWeight: 600 }}
                         type="button"
                         onClick={() => act(() => api.runOnlineSession(s.id), s.id, `Đã chạy phiên "${s.name}"`)}
                       >

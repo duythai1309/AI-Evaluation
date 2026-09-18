@@ -82,7 +82,7 @@ export default function GoldenSuiteModal({ open, onClose, onDone, suite }) {
       <section
         aria-labelledby="golden-suite-title"
         aria-modal="true"
-        className="prototype-modal"
+        className="prototype-modal runs-modal"
         role="dialog"
         style={{ maxWidth: 560 }}
       >
@@ -120,8 +120,8 @@ export default function GoldenSuiteModal({ open, onClose, onDone, suite }) {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 6,
-                border: '1px solid var(--border, #e5e7eb)',
-                borderRadius: 8,
+                border: '1px solid var(--input)',
+                borderRadius: 'var(--radius-btn)',
                 padding: 10,
                 maxHeight: 180,
                 overflowY: 'auto',
@@ -152,7 +152,7 @@ export default function GoldenSuiteModal({ open, onClose, onDone, suite }) {
             <input placeholder="vd: release, regression" value={tags} onChange={(e) => setTags(e.target.value)} />
           </label>
           {error && (
-            <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>
+            <p className="form-alert" role="alert" style={{ margin: 0 }}>
               {error}
             </p>
           )}

@@ -20,6 +20,7 @@ import { useProject } from '../context/ProjectContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { fmtNumber, fmtDateTime } from '../utils/format.js';
 import RowDetailModal from '../components/RowDetailModal.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 
 
 // Giá trị cell của cột động: object/array (vd turns[]) → JSON rút gọn
@@ -74,14 +75,14 @@ function AddRowModal({ code, columns, onClose, onSaved }) {
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section aria-modal="true" className="prototype-modal" role="dialog" style={{ maxWidth: 560 }}>
+      <section aria-modal="true" className="prototype-modal runs-modal" role="dialog" style={{ maxWidth: 560 }}>
         <form onSubmit={submit}>
           <div className="modal-header">
             <h2>Add row</h2>
             <p>Thêm 1 row vào cuối dataset — nhập giá trị theo từng cột.</p>
           </div>
           <div className="modal-body" style={{ display: 'grid', gap: 12, maxHeight: '55vh', overflowY: 'auto' }}>
-            {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>}
+            {error && <p className="form-alert" role="alert" style={{ margin: 0 }}>{error}</p>}
             {columns.length === 0 && (
               <p className="muted" style={{ margin: 0 }}>
                 Dataset chưa có cột nào — dùng Edit columns để khai báo cột trước.
@@ -150,14 +151,14 @@ function EditColumnsModal({ code, columns, onClose, onSaved }) {
 
   return (
     <div className="modal-backdrop" role="presentation" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <section aria-modal="true" className="prototype-modal" role="dialog" style={{ maxWidth: 480 }}>
+      <section aria-modal="true" className="prototype-modal runs-modal" role="dialog" style={{ maxWidth: 480 }}>
         <form onSubmit={submit}>
           <div className="modal-header">
             <h2>Edit columns</h2>
             <p>Đổi tên, xoá hoặc thêm cột — data trong rows được migrate theo.</p>
           </div>
           <div className="modal-body" style={{ display: 'grid', gap: 8, maxHeight: '55vh', overflowY: 'auto' }}>
-            {error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>{error}</p>}
+            {error && <p className="form-alert" role="alert" style={{ margin: 0 }}>{error}</p>}
             {entries.map((en, i) => (
               // eslint-disable-next-line react/no-array-index-key
               <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -342,8 +343,8 @@ export default function DatasetDetail() {
 
   if (q.error) {
     return (
-      <div className="page-shell">
-        <p role="alert" style={{ color: '#b91c1c', fontSize: 13 }}>{q.error.message}</p>
+      <div className="page-shell runs-page">
+        <p className="form-alert" role="alert">{q.error.message}</p>
         <Link className="secondary-button" to={`${BASE}/runs/datasets`}>
           ← Về Offline Datasets
         </Link>
@@ -352,18 +353,14 @@ export default function DatasetDetail() {
   }
 
   return (
-    <div className="page-shell ds-page-shell dataset-module ds-detail">
+    <div className="page-shell ds-page-shell dataset-module ds-detail runs-page">
       {/* ---- Header: tên + badge + meta, actions bên phải ---- */}
-      <header className="ds-detail-header">
-        <div>
-          <p className="eyebrow">
-            <Link to={`${BASE}/runs/datasets`}>Runs / Offline Datasets</Link>
-          </p>
-          <div className="ds-detail-title">
-            <h1>{ds?.name ?? code}</h1>
-            <span className="badge-raw">{ds?.latest_change === 'baseline · locked' ? 'LOCKED' : 'RAW'}</span>
-          </div>
-          <div className="ds-detail-meta">
+      <PageHeader
+        breadcrumbs={[{ label: 'Runs' }, { label: 'Offline Datasets', to: `${BASE}/runs/datasets` }]}
+        title={ds?.name ?? code}
+        meta={<span className="badge-raw">{ds?.latest_change === 'baseline · locked' ? 'LOCKED' : 'RAW'}</span>}
+        description={
+          <span className="page-meta">
             <span className="chip mono">{code}</span>
             <span className="dot" />
             <span>
@@ -382,28 +379,30 @@ export default function DatasetDetail() {
             </span>
             <span className="dot" />
             <span>{ds?.version ?? 'v1'} · live</span>
-          </div>
-        </div>
-        <div className="ds-detail-actions">
-          <button
-            className="secondary-button"
-            disabled={downloading || q.loading}
-            type="button"
-            onClick={downloadCsv}
-          >
-            <DownloadIcon />
-            {downloading ? 'Đang tải…' : 'Download CSV'}
-          </button>
-          <button
-            className="primary-button"
-            type="button"
-            onClick={() => navigate(`${BASE}/runs?new=1&dataset=${encodeURIComponent(code)}`)}
-          >
-            <PlayIcon />
-            Run Eval
-          </button>
-        </div>
-      </header>
+          </span>
+        }
+        actions={
+          <>
+            <button
+              className="secondary-button"
+              disabled={downloading || q.loading}
+              type="button"
+              onClick={downloadCsv}
+            >
+              <DownloadIcon />
+              {downloading ? 'Đang tải…' : 'Download CSV'}
+            </button>
+            <button
+              className="primary-button"
+              type="button"
+              onClick={() => navigate(`${BASE}/runs?new=1&dataset=${encodeURIComponent(code)}`)}
+            >
+              <PlayIcon />
+              Run Eval
+            </button>
+          </>
+        }
+      />
 
       {/* ---- Tabs Data / Versions ---- */}
       <div className="tabs" role="tablist" aria-label="Dataset tabs">
@@ -676,7 +675,7 @@ export default function DatasetDetail() {
 
       {tab === 'versions' && (
         <section aria-label="Dataset versions">
-          {vq.error && <p role="alert" style={{ color: '#b91c1c', fontSize: 13 }}>{vq.error.message}</p>}
+          {vq.error && <p className="form-alert" role="alert">{vq.error.message}</p>}
           {vq.loading && <p className="muted">Đang tải…</p>}
           {vq.data && (
             <div className="tbl-wrap">

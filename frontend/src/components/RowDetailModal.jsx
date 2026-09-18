@@ -105,7 +105,7 @@ export default function RowDetailModal({
       <section
         aria-labelledby="row-detail-title"
         aria-modal="true"
-        className="prototype-modal"
+        className="prototype-modal runs-modal"
         role="dialog"
         style={{ width: 'min(860px, 100% - 2rem)' }}
       >

@@ -104,7 +104,7 @@ export default function NewRunModal({ open, onClose, onDone }) {
       <section
         aria-labelledby="new-run-title"
         aria-modal="true"
-        className="prototype-modal"
+        className="prototype-modal runs-modal"
         role="dialog"
         style={{ maxWidth: 720 }}
       >
@@ -162,7 +162,7 @@ export default function NewRunModal({ open, onClose, onDone }) {
               />
             </label>
             {error && (
-              <p role="alert" style={{ color: '#b91c1c', fontSize: 13, margin: 0 }}>
+              <p className="form-alert" role="alert" style={{ margin: 0 }}>
                 {error}
               </p>
             )}
