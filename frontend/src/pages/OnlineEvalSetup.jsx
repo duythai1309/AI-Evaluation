@@ -8,6 +8,7 @@ import { toast } from '../components/Toaster.jsx';
 import { confirmDialog } from '../components/ConfirmDialog.jsx';
 import { useProject } from '../context/ProjectContext.jsx';
 import { fmtRelative } from '../utils/format.js';
+import { EmptyRow, ErrorRow, LoadingRow } from '../components/DataState.jsx';
 
 const SCHEDULE_LABEL = {
   'daily-0130': 'Hằng ngày · 01:30',
@@ -690,10 +691,13 @@ export default function OnlineEvalSetup() {
               </tr>
             </thead>
             <tbody>
-              {sessions.length === 0 && (
-                <tr><td className="muted" colSpan={6}>{q.loading ? 'Đang tải…' : 'Chưa có phiên nào — bấm Tạo phiên online.'}</td></tr>
-              )}
-              {sessions.map((s) => (
+              {q.loading ? (
+                <LoadingRow colSpan={6} />
+              ) : q.error ? (
+                <ErrorRow colSpan={6} error={q.error} />
+              ) : sessions.length === 0 ? (
+                <EmptyRow colSpan={6} label="Chưa có phiên nào — bấm Tạo phiên online." />
+              ) : sessions.map((s) => (
                 <tr key={s.id}>
                   {/* Cùng khuôn ô "Name / Code" của bảng LLM Models: <strong> ở
                       trên, dòng phụ mono nhỏ mờ ở dưới. min-width:0 bắt buộc cho cả
@@ -783,9 +787,7 @@ export default function OnlineEvalSetup() {
                       >
                         {s.status === 'active' ? 'Dừng' : 'Bật'}
                       </button>
-                      {/* Vạch ngăn tách hành động phá huỷ khỏi các hành động an toàn —
-                          giống LLM Models: --primary và --destructive cùng là #e40014
-                          nên màu không phân biệt được, khoảng cách phải làm việc đó. */}
+                      {/* Vạch ngăn tách hành động phá huỷ khỏi các hành động an toàn. */}
                       <span
                         aria-hidden="true"
                         style={{ width: 1, height: 12, background: 'var(--border)', margin: '0 2px' }}

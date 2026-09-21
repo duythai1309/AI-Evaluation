@@ -110,7 +110,11 @@ export default function UploadDataset() {
   return (
     <div className="page-shell ds-page-shell upload-dataset runs-page">
       <PageHeader
-        breadcrumbs={[{ label: 'Datasets', to: `${BASE}/runs/datasets` }, { label: 'Add · Upload' }]}
+        breadcrumbs={[
+          { label: 'Runs' },
+          { label: 'Datasets', to: `${BASE}/runs/datasets` },
+          { label: 'Add · Upload' },
+        ]}
         title={step === 1 ? 'Upload dataset' : step === 2 ? 'Preview & validate' : 'Confirm import'}
         subtitle={
           step === 1

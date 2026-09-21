@@ -50,7 +50,7 @@
 .data-sources-page .upload-dropzone.is-over { border-color: var(--primary); background: var(--info-bg); }
 .data-sources-page .ds-upload-warning { display: grid; background: var(--warning-bg); border-color: var(--warning-border); color: var(--base-content); }
 .data-sources-page .chip { border-radius: var(--radius-badge); }
-.assistant-panel { font-family: var(--font-sans); }
+.assistant-dock { font-family: var(--font-sans); }
 .assistant-welcome h2 { font-size: 18px; font-weight: 500; }
 .assistant-welcome p { font-size: 14px; font-weight: 300; }
 .assistant-approval-run.primary-button, .assistant-send.primary-button { background: var(--primary); border-color: var(--primary); color: var(--primary-content); }
@@ -132,8 +132,6 @@
 .builder-chat, .builder-files { border-radius: var(--radius-btn); box-shadow: none; }
 .builder-page .modal-tabs button { font-family: var(--font-sans); }
 .builder-page .chat-bubble { font-size: 14px; border-radius: var(--radius-btn); }
-.assistant-panel { border-radius: 24px; box-shadow: var(--shadow-md); }
-.assistant-panel.is-interacting { box-shadow: var(--shadow-md); }
 .assistant-header { padding: 16px; border: 0; align-items: flex-start; }
 .assistant-header strong { font-size: 18px; line-height: 28px; font-weight: 500; }
 .assistant-header span { font-size: 12px; }
@@ -154,7 +152,7 @@
 .assistant-composer > textarea { grid-column: 1 / -1; }
 .assistant-composer-tools { margin-top: 4px; }
 .assistant-session, .assistant-approval { border-radius: var(--radius-btn); }
-@media (max-width: 640px) { .login-card { padding: 32px 24px; } .assistant-panel { border-radius: 0; } .assistant-body { padding: 24px; } }
+@media (max-width: 640px) { .login-card { padding: 32px 24px; } .assistant-dock { border-radius: 0; } .assistant-body { padding: 24px; } }
 .assistant-welcome { align-content: start; padding-top: 92px; gap: 16px; }
 .assistant-welcome h2 { order: 1; }
 .assistant-suggestions { order: 2; }
@@ -167,6 +165,15 @@
 .data-sources-page .ds-table-frame { margin: 0; padding: 0; }
 .builder-input-row { gap: 8px; }
 .builder-input-right .primary-button { padding-inline: 12px; }
+
+/* Khi dock chiếm 380px ở desktop, breakpoint viewport không phản ánh chiều rộng
+   thực của card nội dung. Xếp workbench dọc để hai panel không bị cắt ngang. */
+@media (min-width: 1280px) {
+  .portal-shell:has(> .assistant-dock) .builder-split {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+}
 
 /* Shared table empty state: Kiln intro typography. */
 .ds-state.empty-intro { gap: 16px; font-size: 14px; font-weight: 300; }

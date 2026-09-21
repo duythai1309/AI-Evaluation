@@ -198,3 +198,33 @@
 .setup-page .catalog-toolbar { display: block; width: 100%; }
 .setup-page .catalog-toolbar-row { display: flex; width: 100%; }
 .setup-page .catalog-search { width: auto; max-width: none; flex: 1; }
+
+/* Đợt 2: modal cũ và viewport hẹp theo Kiln. */
+.setup-modal .modal-header { display: flex; align-items: center; justify-content: space-between; }
+.setup-modal .modal-header h2 { margin: 0; }
+.setup-modal .setup-modal-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; min-height: 32px; padding: 0;
+  border: 0; border-radius: 999px; color: var(--base-content);
+}
+.setup-modal .setup-field-label {
+  display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600;
+}
+.setup-modal .setup-color-tabs {
+  display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 10px;
+  border-radius: var(--radius-btn); background: var(--base-200);
+}
+.setup-modal .setup-color-tabs button {
+  padding: 6px 14px; border: 0; border-radius: var(--radius-btn);
+  background: transparent; color: var(--muted-foreground);
+  font: 600 13px/20px var(--font-sans); cursor: pointer;
+}
+.setup-modal .setup-color-tabs button.is-active {
+  color: var(--base-content); background: var(--base-100); box-shadow: var(--shadow-sm);
+}
+@media (max-width: 960px) {
+  .setup-page .table-shell,
+  .setup-page .ds-table-frame { overflow-x: auto; }
+  .setup-page .ds-panel-toolbar,
+  .setup-page .members-ds-toolbar { flex-wrap: wrap; }
+}

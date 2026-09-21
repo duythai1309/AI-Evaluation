@@ -142,7 +142,6 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
     }
   }
 
-  const fieldLabel = { display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 };
   const preview = tagChipStyle(color);
 
   return (
@@ -157,24 +156,13 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
         className="prototype-modal setup-modal"
         role="dialog"
       >
-        <div className="modal-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2 id="add-tag-title" style={{ margin: 0 }}>{editing ? 'Sửa nhãn' : 'Nhãn mới'}</h2>
+        <div className="modal-header">
+          <h2 id="add-tag-title">{editing ? 'Sửa nhãn' : 'Nhãn mới'}</h2>
           <button
             aria-label="Đóng"
+            className="ghost-button setup-modal-close"
             type="button"
             onClick={onClose}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 32,
-              height: 32,
-              border: '1px solid var(--border, #e5e5e5)',
-              borderRadius: '50%',
-              background: 'var(--card, #fff)',
-              cursor: 'pointer',
-              color: 'var(--foreground, #0a0a0a)',
-            }}
           >
             <svg fill="none" height="14" viewBox="0 0 24 24" width="14">
               <path d="M18 6 6 18M6 6l12 12" stroke="currentColor" strokeLinecap="round" strokeWidth="2.5" />
@@ -185,7 +173,7 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
         <div className="modal-body">
           <DraftRestoredNote show={draft.restored} onDiscard={discardDraft} />
           <label className="modal-field">
-            <span style={fieldLabel}>Danh mục</span>
+            <span className="setup-field-label">Danh mục</span>
             <select value={kind} onChange={(e) => setKind(e.target.value)}>
               {KIND_OPTIONS.map((k) => (
                 <option key={k.value} value={k.value}>
@@ -196,7 +184,7 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
           </label>
 
           <label className="modal-field">
-            <span style={fieldLabel}>
+            <span className="setup-field-label">
               Tên nhãn <span aria-hidden="true" style={{ color: 'var(--error)' }}>*</span>
             </span>
             <input
@@ -209,17 +197,10 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
           </label>
 
           <div className="modal-field">
-            <span style={fieldLabel}>Màu sắc</span>
+            <span className="setup-field-label">Màu sắc</span>
             <div
+              className="setup-color-tabs"
               role="tablist"
-              style={{
-                display: 'inline-flex',
-                gap: 2,
-                padding: 3,
-                marginBottom: 10,
-                borderRadius: 'var(--radius-btn)',
-                background: 'var(--muted, #f5f5f5)',
-              }}
             >
               {[
                 { id: 'palette', label: 'Bảng màu' },
@@ -231,17 +212,7 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
                   role="tab"
                   type="button"
                   onClick={() => setColorTab(t.id)}
-                  style={{
-                    padding: '6px 14px',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    border: 'none',
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                    background: colorTab === t.id ? 'var(--card, #fff)' : 'transparent',
-                    color: colorTab === t.id ? 'var(--foreground, #0a0a0a)' : 'var(--muted-foreground, #737373)',
-                    boxShadow: colorTab === t.id ? 'var(--shadow-sm)' : 'none',
-                  }}
+                  className={colorTab === t.id ? 'is-active' : ''}
                 >
                   {t.label}
                 </button>
@@ -284,7 +255,7 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
           </div>
 
           <label className="modal-field">
-            <span style={fieldLabel}>Mô tả</span>
+            <span className="setup-field-label">Mô tả</span>
             <textarea
               maxLength={256}
               placeholder="Tùy chọn. Hiển thị khi di chuột lên nhãn."
@@ -299,7 +270,7 @@ export default function AddTagModal({ open, tag = null, onClose, onDone }) {
           </label>
 
           <div className="modal-field">
-            <span style={fieldLabel}>Xem trước</span>
+            <span className="setup-field-label">Xem trước</span>
             <div
               style={{
                 ...preview,

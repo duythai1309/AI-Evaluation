@@ -161,7 +161,7 @@ export default function EvaluationSetDetail() {
   return (
     <div className="page-shell ds-page-shell setup-page evaluator-detail">
       <PageHeader
-        breadcrumbs={[{ label: 'SETUP', to: `${BASE}/setup/evaluators` }]}
+        breadcrumbs={[{ label: 'Setup', to: `${BASE}/setup/evaluators` }]}
         title={d?.name ?? (q.loading ? 'Đang tải…' : id)}
       />
 
