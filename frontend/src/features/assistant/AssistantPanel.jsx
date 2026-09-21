@@ -5,26 +5,6 @@ import { SUGGESTIONS } from './assistantContext.js';
 import AssistantModelSelect from './AssistantModelSelect.jsx';
 import { useAssistant } from './AssistantProvider.jsx';
 import MessageContent from './MessageContent.jsx';
-import {
-  clampFrame,
-  defaultFrame,
-  moveFrame,
-  resizeFrame,
-} from './floatingFrame.js';
-
-const FRAME_STORAGE_KEY = 'eval-platform:assistant-frame';
-
-const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
-
-function initialFrame() {
-  const fallback = clampFrame({ ...defaultFrame(viewport()), x: window.innerWidth - 380, y: 24, width: 364, height: window.innerHeight - 40 }, viewport());
-  try {
-    const saved = JSON.parse(localStorage.getItem(FRAME_STORAGE_KEY));
-    return saved ? clampFrame(saved, viewport()) : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 const HistoryIcon = () => (
   <Icon size={16}>
@@ -202,8 +182,6 @@ function SessionHistory({ sessions, activeId, onLoad, onDelete }) {
 export default function AssistantPanel() {
   const assistant = useAssistant();
   const [draft, setDraft] = useState('');
-  const [frame, setFrame] = useState(initialFrame);
-  const [interaction, setInteraction] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const bottomRef = useRef(null);
@@ -232,42 +210,6 @@ export default function AssistantPanel() {
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight}px`;
   }, [draft]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(FRAME_STORAGE_KEY, JSON.stringify(frame));
-    } catch {
-      // Storage có thể bị chặn ở chế độ riêng tư; panel vẫn hoạt động trong phiên.
-    }
-  }, [frame]);
-
-  useEffect(() => {
-    const keepInsideViewport = () => setFrame((current) => clampFrame(current, viewport()));
-    window.addEventListener('resize', keepInsideViewport);
-    return () => window.removeEventListener('resize', keepInsideViewport);
-  }, []);
-
-  useEffect(() => {
-    if (!interaction) return undefined;
-    const onMove = (event) => {
-      const dx = event.clientX - interaction.pointerX;
-      const dy = event.clientY - interaction.pointerY;
-      setFrame(
-        interaction.type === 'move'
-          ? moveFrame(interaction.frame, dx, dy, viewport())
-          : resizeFrame(interaction.frame, dx, dy, viewport(), interaction.edges)
-      );
-    };
-    const onEnd = () => setInteraction(null);
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onEnd);
-    window.addEventListener('pointercancel', onEnd);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onEnd);
-      window.removeEventListener('pointercancel', onEnd);
-    };
-  }, [interaction]);
 
   if (!assistant?.available || !assistant.open) return null;
 
@@ -306,33 +248,10 @@ export default function AssistantPanel() {
   return (
     <aside
       id="eval-platform-assistant-panel"
-      className={`assistant-panel${interaction ? ' is-interacting' : ''}`}
+      className="assistant-dock"
       aria-label="Evalain — Evaluation AI Navigator"
-      style={{
-        left: frame.x,
-        top: frame.y,
-        width: frame.width,
-        height: frame.height,
-      }}
     >
-      <header
-        className="assistant-header"
-        title="Kéo để di chuyển cửa sổ chat"
-        onPointerDown={(event) => {
-          if (
-            event.button !== 0 ||
-            event.target.closest('button, input, textarea, a') ||
-            window.matchMedia('(max-width: 640px)').matches
-          ) return;
-          event.preventDefault();
-          setInteraction({
-            type: 'move',
-            pointerX: event.clientX,
-            pointerY: event.clientY,
-            frame,
-          });
-        }}
-      >
+      <header className="assistant-header">
         <div>
           <strong>Assistant</strong>
           <span>{assistant.appContext.page?.replaceAll('_', ' ') || 'Eval Platform'}</span>
@@ -523,30 +442,6 @@ export default function AssistantPanel() {
         {uploadError && <div className="assistant-error">{uploadError}</div>}
       </form>
 
-      {['n', 'e', 's', 'w', 'ne', 'se', 'sw', 'nw'].map((edges) => (
-        <div
-          key={edges}
-          className={`assistant-resize-handle assistant-resize-${edges}`}
-          role="separator"
-          aria-label={`Kéo cạnh ${edges} để đổi kích thước cửa sổ chat`}
-          title="Kéo để đổi kích thước"
-          onPointerDown={(event) => {
-            if (
-              event.button !== 0 ||
-              window.matchMedia('(max-width: 640px)').matches
-            ) return;
-            event.preventDefault();
-            event.stopPropagation();
-            setInteraction({
-              type: 'resize',
-              edges,
-              pointerX: event.clientX,
-              pointerY: event.clientY,
-              frame,
-            });
-          }}
-        />
-      ))}
     </aside>
   );
 }

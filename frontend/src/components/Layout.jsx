@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import AssistantPanel from '../features/assistant/AssistantPanel.jsx';
+import { useAssistant } from '../features/assistant/AssistantProvider.jsx';
 import Sidebar from './Sidebar.jsx';
 
 export default function Layout({ children }) {
   const location = useLocation();
+  const assistant = useAssistant();
 
   // Scroll to top on route change, mirroring the original app behaviour.
   useEffect(() => {
@@ -19,6 +22,17 @@ export default function Layout({ children }) {
       <main className="portal-main">
         <div className="portal-content">{children}</div>
       </main>
+      {assistant?.available && assistant.open && (
+        <>
+          <button
+            aria-label="Đóng Assistant"
+            className="assistant-dock-scrim"
+            type="button"
+            onClick={() => assistant.setOpen(false)}
+          />
+          <AssistantPanel />
+        </>
+      )}
     </div>
   );
 }

@@ -2,7 +2,6 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { ProjectProvider } from '../context/ProjectContext.jsx';
 import { AssistantProvider } from '../features/assistant/AssistantProvider.jsx';
-import AssistantPanel from '../features/assistant/AssistantPanel.jsx';
 import '../features/assistant/assistant.css';
 
 // Layout route cho vùng đã đăng nhập. ProjectProvider nằm TRONG đây để trang
@@ -21,7 +20,6 @@ export default function ProtectedRoute() {
     <ProjectProvider>
       <AssistantProvider>
         <Outlet />
-        <AssistantPanel />
       </AssistantProvider>
     </ProjectProvider>
   );

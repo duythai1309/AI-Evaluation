@@ -25,26 +25,6 @@
   background: transparent;
 }
 
-.assistant-panel {
-  position: fixed;
-  /* Cao hơn mọi modal-backdrop/drawer-scrim trong design-system.css (cao nhất là
-     modal-backdrop:100) — Evalain là tiện ích luôn bấm được kể cả khi có modal/drawer
-     khác đang mở, người dùng tự kéo né đi nếu nó che mất nút cần bấm. */
-  z-index: 150;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-box);
-  background: var(--card);
-  overflow: hidden;
-  box-shadow: var(--shadow-xl);
-}
-
-.assistant-panel.is-interacting {
-  user-select: none;
-  box-shadow: var(--shadow-xl);
-}
-
 .assistant-header {
   display: flex;
   align-items: center;
@@ -52,11 +32,7 @@
   gap: 12px;
   padding: 14px 14px 14px 18px;
   border-bottom: 1px solid var(--border);
-  cursor: grab;
-  touch-action: none;
 }
-
-.assistant-panel.is-interacting .assistant-header { cursor: grabbing; }
 
 .assistant-header > div:first-child { display: grid; }
 .assistant-header strong { font-size: 14px; }
@@ -83,6 +59,8 @@
 .assistant-icon-button.active { background: var(--muted); color: var(--foreground); }
 
 .assistant-body {
+  flex: 1;
+  min-height: 0;
   padding: 18px;
   overflow: auto;
   overscroll-behavior: contain;
@@ -477,9 +455,7 @@
   z-index: 60;
   width: max-content;
   min-width: 200px;
-  /* Trần cứng — panel nhỏ nhất rộng 320px (MIN_PANEL_WIDTH, floatingFrame.js) trừ
-     padding/gap của composer, 260px đảm bảo không tràn ra ngoài kể cả ở kích thước
-     panel nhỏ nhất. */
+  /* Vừa trong dock 380px sau khi trừ padding/gap của composer. */
   max-width: 260px;
   max-height: 220px;
   overflow-y: auto;
@@ -539,70 +515,3 @@
 }
 .assistant-session-open small { color: var(--muted-foreground); font-size: 10px; }
 .assistant-session-delete { margin-right: 5px; }
-
-.assistant-resize-handle {
-  position: absolute;
-  z-index: 3;
-  touch-action: none;
-}
-
-.assistant-resize-n,
-.assistant-resize-s {
-  right: 14px;
-  left: 14px;
-  height: 8px;
-  cursor: ns-resize;
-}
-.assistant-resize-n { top: 0; }
-.assistant-resize-s { bottom: 0; }
-
-.assistant-resize-e,
-.assistant-resize-w {
-  top: 14px;
-  bottom: 14px;
-  width: 8px;
-  cursor: ew-resize;
-}
-.assistant-resize-e { right: 0; }
-.assistant-resize-w { left: 0; }
-
-.assistant-resize-ne,
-.assistant-resize-se,
-.assistant-resize-sw,
-.assistant-resize-nw {
-  width: 16px;
-  height: 16px;
-}
-.assistant-resize-ne { top: 0; right: 0; cursor: nesw-resize; }
-.assistant-resize-se { right: 0; bottom: 0; cursor: nwse-resize; }
-.assistant-resize-sw { bottom: 0; left: 0; cursor: nesw-resize; }
-.assistant-resize-nw { top: 0; left: 0; cursor: nwse-resize; }
-
-/* Vạch nhỏ ở góc phải dưới chỉ để người dùng nhận ra cửa sổ có thể resize;
-   bảy vùng còn lại trong suốt nhưng đổi con trỏ đúng hướng khi hover. */
-.assistant-resize-se::before,
-.assistant-resize-se::after {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 8px;
-  height: 1px;
-  background: var(--muted-foreground);
-  content: '';
-  opacity: .65;
-  transform: rotate(-45deg);
-  transform-origin: right center;
-}
-.assistant-resize-se::after { bottom: 7px; width: 4px; }
-
-@media (max-width: 640px) {
-  .assistant-panel {
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    border: 0;
-    border-radius: 0;
-  }
-  .assistant-header { cursor: default; }
-  .assistant-resize-handle { display: none; }
-}

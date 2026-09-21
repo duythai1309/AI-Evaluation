@@ -19,6 +19,7 @@ import {
   applyDataBuilderActionResult,
   attachDataBuilderContext,
 } from './dataBuilderContext.js';
+import { readAssistantOpen, writeAssistantOpen } from './assistantOpenState.js';
 
 const AssistantContext = createContext(null);
 
@@ -93,7 +94,14 @@ function applyAssistantActionResult(slug, result) {
 export function AssistantProvider({ children }) {
   const { slug } = useProject();
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(readAssistantOpen);
+  const setOpen = useCallback((next) => {
+    setOpenState((current) => {
+      const value = typeof next === 'function' ? next(current) : next;
+      writeAssistantOpen(value);
+      return value;
+    });
+  }, []);
   const [showHistory, setShowHistory] = useState(false);
   const [sessions, setSessions] = useState([]);
   const [sessionId, setSessionId] = useState(null);

@@ -150,6 +150,33 @@ a { color: var(--primary); }
   .portal-main-standalone { padding: 12px; }
 }
 
+/* Assistant dock (ChatBar kiểu Kiln) — cột phải, con của .portal-shell sau main.
+   Nội dung .portal-content tự co lại nhờ flex; dưới 1280px dock thành drawer phải. */
+.assistant-dock {
+  flex: 0 0 380px;
+  width: 380px;
+  height: calc(100dvh - 48px);
+  margin: 24px 24px 24px 0;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--base-100);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 1279px) {
+  .assistant-dock {
+    position: fixed; inset: 0 0 0 auto; z-index: 120;
+    width: min(420px, 100vw); height: 100dvh; margin: 0;
+    border-radius: 24px 0 0 24px;
+    box-shadow: var(--shadow-xl);
+  }
+  .assistant-dock-scrim { position: fixed; inset: 0; z-index: 119; background: rgb(0 0 0 / 0.4); border: 0; padding: 0; }
+}
+@media (min-width: 1280px) { .assistant-dock-scrim { display: none; } }
+
 /* ── Sidebar ─────────────────────────────────────────────────────── */
 .sidebar-drawer-panel { padding: 12px; }
 .sidebar-brand {
