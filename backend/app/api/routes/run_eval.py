@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse
 
 from ...services import run_eval as runEvalController
 from ...services.judging import judge_compare as judgeCompareController
+from ...services.run_eval import compare as runCompareController
 from ...schemas.offline_eval import RunEvalRequest
 
 router = APIRouter()
@@ -70,6 +71,19 @@ def judge_disagreements(
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+@router.get("/api/projects/{slug}/offline-evals/compare", tags=["Runs"])
+def compare_runs(
+    slug: str,
+    runs: str = Query(..., description="2–8 run id cách nhau bằng dấu phẩy"),
+):
+    """Bảng radar so nhiều run: mỗi evaluator một trục, điểm = trung bình các row.
+
+    Không gọi LLM. Không ép cùng dataset/set như compare-judges — trục run này
+    thiếu thì để null, UI bỏ đỉnh đó. Route tĩnh phải đứng TRƯỚC `/{run_id}`.
+    """
+    return runCompareController.compare_runs(slug, _run_ids(runs))
 
 
 @router.get("/api/projects/{slug}/offline-evals/{run_id}", tags=["Runs"])

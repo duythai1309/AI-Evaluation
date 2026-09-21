@@ -29,6 +29,7 @@ import DatasetDetail from './pages/DatasetDetail.jsx';
 import GoldenDataset from './pages/GoldenDataset.jsx';
 import OfflineEval from './pages/OfflineEval.jsx';
 import JudgeCompare from './pages/JudgeCompare.jsx';
+import RunCompare from './pages/RunCompare.jsx';
 import OnlineEvalSetup from './pages/OnlineEvalSetup.jsx';
 import OnlineEval from './pages/OnlineEval.jsx';
 import EvaluatorsBuilder from './pages/EvaluatorsBuilder.jsx';
@@ -56,6 +57,8 @@ const ROUTES = [
   { path: `${BASE}/runs/golden`, element: <GoldenDataset /> },
   { path: `${BASE}/runs`, element: <OfflineEval /> },
   { path: `${BASE}/runs/compare-judges`, element: <JudgeCompare /> },
+  // Route tĩnh phải đứng TRƯỚC `runs/:runId`, nếu không 'compare' bị coi là run id
+  { path: `${BASE}/runs/compare`, element: <RunCompare /> },
   { path: `${BASE}/runs/:runId`, element: <RunDetail /> },
   { path: `${BASE}/production/setup`, element: <OnlineEvalSetup /> },
   { path: `${BASE}/production/evals`, element: <OnlineEval /> },

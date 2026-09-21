@@ -239,6 +239,9 @@ export const api = {
   // So sánh các run chỉ khác nhau LLM judge. Không gọi LLM: đọc lại điểm đã lưu.
   compareJudges: (runIds) =>
     request(p(`/offline-evals/compare-judges?runs=${encodeURIComponent(runIds.join(','))}`)),
+  // Bảng radar so nhiều run (mỗi evaluator một trục) — không gọi LLM, 2–8 run.
+  compareRuns: (runIds) =>
+    request(p(`/offline-evals/compare?runs=${encodeURIComponent(runIds.join(','))}`)),
   // CSV các trace hai judge bất đồng nhất, chừa cột trống cho người chấm tay —
   // trả blob vì <a href> thẳng tới endpoint không mang được Bearer token.
   judgeDisagreementsFile: (runIds, limit = 30) =>

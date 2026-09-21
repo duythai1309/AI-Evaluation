@@ -283,6 +283,14 @@ export default function RunDetail() {
         description={`📦 ${d?.dataset ?? '—'} · ⚖ ${d?.evaluator_set ?? '—'}`}
         actions={
           <>
+            <button
+              className="secondary-button"
+              title="Mở bảng radar so sánh, run này đã được chọn sẵn"
+              type="button"
+              onClick={() => navigate(`${BASE}/runs/compare?runs=${runId}&pick=1`)}
+            >
+              So sánh với run khác
+            </button>
             {!active && errorRows.length > 0 && (
               <button
                 className="secondary-button"

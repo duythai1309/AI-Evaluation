@@ -120,13 +120,23 @@ export default function OfflineEval() {
         actions={
           <>
           {picked.length >= 2 && (
-            <button
-              className="secondary-button"
-              type="button"
-              onClick={() => navigate(`${BASE}/runs/compare-judges?runs=${picked.join(',')}`)}
-            >
-              ⚖ So sánh judge ({picked.length})
-            </button>
+            <>
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => navigate(`${BASE}/runs/compare-judges?runs=${picked.join(',')}`)}
+              >
+                ⚖ So sánh judge ({picked.length})
+              </button>
+              <button
+                className="primary-button"
+                title="Bảng radar: mỗi evaluator một trục — tối đa 8 run"
+                type="button"
+                onClick={() => navigate(`${BASE}/runs/compare?runs=${picked.slice(0, 8).join(',')}`)}
+              >
+                So sánh ({picked.length})
+              </button>
+            </>
           )}
           {/* Mở từ nút này là bắt đầu lại từ đầu — xoá preset của lần "Run Eval"
               trước, nếu không thì nó cứ ép mãi dataset cũ. */}
