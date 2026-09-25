@@ -26,6 +26,7 @@ def execute_run(
         for clip in clips:
             response = adapter.transcribe(clip["stored_path"], config)
             expected_wake = wake_expected(clip.get("reference"), config["wake_words"])
+            reference = clip.get("reference")
             if response.get("ok"):
                 hypothesis = response.get("transcript") or ""
                 score = score_transcript(clip.get("reference"), hypothesis)
@@ -61,6 +62,7 @@ def execute_run(
                     "error": response.get("error") or "recognition_failed",
                     "latency_ms": None,
                 }
+            result["reference"] = reference  # snapshot: sửa nhãn sau này không làm lệch kết quả cũ
             voice_repo.save_result(f"vresult-{uuid.uuid4().hex[:10]}", run_id, clip["id"], result)
             score_rows.append(result)
             done_count += 1

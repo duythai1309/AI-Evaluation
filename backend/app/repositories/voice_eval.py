@@ -17,7 +17,7 @@ RUN_COLUMNS = """
     wer, cer, wake_accuracy, error, created_at, finished_at
 """
 RESULT_COLUMNS = """
-    r.clip_id, c.filename, c.reference, r.hypothesis, r.command, r.wake_detected,
+    r.clip_id, c.filename, COALESCE(r.reference, c.reference) AS reference, r.hypothesis, r.command, r.wake_detected,
     r.wake_expected, r.ref_words, r.subs, r.dels, r.ins, r.wer, r.cer,
     r.alignment, r.engine_meta, r.error, r.latency_ms
 """
@@ -96,6 +96,8 @@ def ensure_voice_tables() -> None:
             )
             """
         )
+        # Reference tại thời điểm chạy; bảng tạo trước bản này chưa có cột.
+        conn.execute("ALTER TABLE voice_results ADD COLUMN IF NOT EXISTS reference TEXT")
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_voice_sets_project ON voice_sets(project_slug, created_at DESC)"
         )
@@ -316,14 +318,14 @@ def save_result(result_id: str, run_id: str, clip_id: str, result: dict[str, Any
         conn.execute(
             """
             INSERT INTO voice_results (
-                id, run_id, clip_id, hypothesis, command, wake_detected, wake_expected,
+                id, run_id, clip_id, reference, hypothesis, command, wake_detected, wake_expected,
                 ref_words, subs, dels, ins, wer, cer, alignment, engine_meta, error, latency_ms
             ) VALUES (
-                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                 %s::jsonb, %s::jsonb, %s, %s
             )
             ON CONFLICT (run_id, clip_id) DO UPDATE SET
-                hypothesis = EXCLUDED.hypothesis, command = EXCLUDED.command,
+                reference = EXCLUDED.reference, hypothesis = EXCLUDED.hypothesis, command = EXCLUDED.command,
                 wake_detected = EXCLUDED.wake_detected, wake_expected = EXCLUDED.wake_expected,
                 ref_words = EXCLUDED.ref_words, subs = EXCLUDED.subs, dels = EXCLUDED.dels,
                 ins = EXCLUDED.ins, wer = EXCLUDED.wer, cer = EXCLUDED.cer,
@@ -334,6 +336,7 @@ def save_result(result_id: str, run_id: str, clip_id: str, result: dict[str, Any
                 result_id,
                 run_id,
                 clip_id,
+                result.get("reference"),
                 result.get("hypothesis"),
                 result.get("command"),
                 result.get("wake_detected"),
