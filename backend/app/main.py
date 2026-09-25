@@ -45,6 +45,7 @@ from .services.metrics.s3_sync import pull_metrics_safe
 from .repositories import auth as authModel
 from .repositories import assistant as assistantModel
 from .repositories import offline_eval as offlineEvalModel
+from .repositories import voice_eval as voiceEvalModel
 from .api.main import all_routers, auth_router
 
 LOG_LEVEL = setup_logging(os.environ.get("LOG_LEVEL", "INFO"))
@@ -56,6 +57,7 @@ async def lifespan(app: FastAPI):
     logger.info("Starting Eval Platform API env=%s log_level=%s", APP_ENV, LOG_LEVEL)
     pull_metrics_safe()  # best-effort: kéo backend/metrics/ từ S3 (bỏ qua nếu chưa cấu hình)
     offlineEvalModel.ensure_results_table()
+    voiceEvalModel.ensure_voice_tables()
     authModel.ensure_auth_tables()  # bảng users/auth_*, cột members.user_id
     assistantModel.ensure_assistant_tables()
     yield
