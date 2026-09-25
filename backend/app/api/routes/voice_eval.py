@@ -43,7 +43,7 @@ def delete_set(slug: str, set_id: str):
 
 
 @router.post("/sets/{set_id}/clips", status_code=201)
-def upload_clips(slug: str, set_id: str, files: list[UploadFile] = File(..., alias="files[]")):
+def upload_clips(slug: str, set_id: str, files: list[UploadFile] = File(...)):
     return handlers.upload_clips(slug, set_id, files)
 
 

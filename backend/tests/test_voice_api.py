@@ -239,8 +239,8 @@ def test_voice_api_workflow_with_fake_jarvis_runner(monkeypatch, tmp_path):
     uploaded = client.post(
         f"/api/projects/demo/voice/sets/{set_id}/clips",
         files=[
-            ("files[]", ("command.wav", b"RIFF fake audio", "audio/wav")),
-            ("files[]", ("notes.txt", b"no", "text/plain")),
+            ("files", ("command.wav", b"RIFF fake audio", "audio/wav")),
+            ("files", ("notes.txt", b"no", "text/plain")),
         ],
     )
     assert uploaded.status_code == 201
@@ -285,3 +285,25 @@ def test_voice_api_workflow_with_fake_jarvis_runner(monkeypatch, tmp_path):
     assert deleted.json() == {"ok": True}
     assert not stored_path.exists()
     assert any(call[1]["timeout"] == 90 for call in calls if "engine-probe-missing" not in call[0][2])
+
+
+def test_run_result_keeps_reference_snapshot(monkeypatch):
+    saved = []
+
+    class Repo:
+        def update_run(self, run_id, **fields):
+            pass
+
+        def save_result(self, result_id, run_id, clip_id, result):
+            saved.append(result)
+
+    class Adapter:
+        def transcribe(self, path, config):
+            return {"ok": True, "transcript": "jarvis open safari", "wake_detected": True}
+
+    monkeypatch.setattr(engine, "voice_repo", Repo())
+    clip = {"id": "c1", "stored_path": "/tmp/x.m4a", "reference": "Jarvis, open Safari"}
+    engine.execute_run("travel", "r1", [clip], {"wake_words": ["jarvis"]}, Adapter())
+    clip["reference"] = "edited later"
+
+    assert saved[0]["reference"] == "Jarvis, open Safari"

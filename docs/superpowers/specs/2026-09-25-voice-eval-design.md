@@ -136,7 +136,7 @@ Ngày giờ theo ISO 8601.
 | `GET /voice/sets/{set_id}` | – | `{id, name, created_at, clips: [Clip]}` |
 | `PATCH /voice/sets/{set_id}` | `{name}` | set |
 | `DELETE /voice/sets/{set_id}` | – | `{ok: true}` |
-| `POST /voice/sets/{set_id}/clips` | multipart `files[]` | `{clips: [Clip], rejected: [{filename, reason}]}` (201). Chỉ nhận `.mp3 .mp4 .m4a .wav`, mỗi file tối đa 25 MB |
+| `POST /voice/sets/{set_id}/clips` | multipart, field `files` lặp lại cho mỗi file | `{clips: [Clip], rejected: [{filename, reason}]}` (201). Chỉ nhận `.mp3 .mp4 .m4a .wav`, mỗi file tối đa 25 MB |
 | `PATCH /voice/clips/{clip_id}` | `{reference: str\|null}` | Clip (đặt `annotated_at` khi reference khác rỗng) |
 | `DELETE /voice/clips/{clip_id}` | – | `{ok: true}` |
 | `GET /voice/clips/{clip_id}/audio` | – | nội dung file (FileResponse, đúng mime) |
