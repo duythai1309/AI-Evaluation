@@ -24,6 +24,7 @@ from .routes import (
     runs,
     setup,
     workspace,
+    voice_eval,
 )
 
 # Router auth include RIÊNG trong main.py, KHÔNG gắn dependency phân quyền —
@@ -47,4 +48,5 @@ all_routers = [
     golden.router,
     llm_score.router,
     admin.router,
+    voice_eval.router,
 ]
