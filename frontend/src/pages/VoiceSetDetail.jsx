@@ -147,8 +147,8 @@ export default function VoiceSetDetail() {
       />
 
       <div className="tabs voice-tabs" role="tablist">
-        <button className={`tab ${tab === 'clips' ? 'active' : ''}`} role="tab" type="button" onClick={() => setTab('clips')}>Clips / Annotate</button>
-        <button className={`tab ${tab === 'runs' ? 'active' : ''}`} role="tab" type="button" onClick={() => setTab('runs')}>Runs <span className="voice-tab-count">{runs.data?.length ?? 0}</span></button>
+        <button aria-selected={tab === 'clips'} className={`tab ${tab === 'clips' ? 'tab-active' : ''}`} role="tab" type="button" onClick={() => setTab('clips')}>Clips / Annotate</button>
+        <button aria-selected={tab === 'runs'} className={`tab ${tab === 'runs' ? 'tab-active' : ''}`} role="tab" type="button" onClick={() => setTab('runs')}>Runs <span className="voice-tab-count">{runs.data?.length ?? 0}</span></button>
       </div>
 
       {tab === 'clips' ? (
