@@ -41,6 +41,40 @@ _TENS = {
     90: "ninety",
 }
 _INTEGER = re.compile(r"\b\d{1,4}\b")
+# Only unambiguous "'s" forms expand; possessives such as "john's" stay as-is.
+_CONTRACTIONS = {
+    "what's": "what is",
+    "that's": "that is",
+    "there's": "there is",
+    "it's": "it is",
+    "he's": "he is",
+    "she's": "she is",
+    "where's": "where is",
+    "who's": "who is",
+    "how's": "how is",
+    "let's": "let us",
+    "cannot": "can not",
+    "can't": "can not",
+    "won't": "will not",
+    "shan't": "shall not",
+}
+_SUFFIXES = (
+    ("n't", " not"),
+    ("'m", " am"),
+    ("'re", " are"),
+    ("'ve", " have"),
+    ("'ll", " will"),
+    ("'d", " would"),
+)
+
+
+def _expand_contraction(word: str) -> str:
+    if word in _CONTRACTIONS:
+        return _CONTRACTIONS[word]
+    for suffix, expansion in _SUFFIXES:
+        if word.endswith(suffix) and len(word) > len(suffix):
+            return word[: -len(suffix)] + expansion
+    return word
 
 
 def _integer_words(value: int) -> str:
@@ -74,7 +108,7 @@ def normalize_english(text: str | None) -> str:
             cleaned.append(char)
         else:
             cleaned.append(" ")
-    value = "".join(cleaned)
+    value = " ".join(_expand_contraction(word) for word in "".join(cleaned).split())
     value = _INTEGER.sub(lambda match: _integer_words(int(match.group())), value)
     value = re.sub(r"\bokay\b", "ok", value)
     return " ".join(value.split())

@@ -11,17 +11,43 @@ from app.services.voice_eval.scoring import (
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
-        ("Hello, DON'T stop! It's 40% okay.", "hello don't stop it's forty percent ok"),
+        ("Hello, DON'T stop! It's 40% okay.", "hello do not stop it is forty percent ok"),
         ("  Multiple\tspaces\nand punctuation... ", "multiple spaces and punctuation"),
         ("0 9 10 19 20 40", "zero nine ten nineteen twenty forty"),
         ("105 999 1000 1001", "one hundred five nine hundred ninety nine one thousand one thousand one"),
         ("2026 9999", "two thousand twenty six nine thousand nine hundred ninety nine"),
-        ("That’s OKAY", "that's ok"),
+        ("That’s OKAY", "that is ok"),
         ("10000", "10000"),
     ],
 )
 def test_normalize_english(source, expected):
     assert normalize_english(source) == expected
+
+
+@pytest.mark.parametrize(
+    ("reference", "hypothesis"),
+    [
+        ("What is the weather", "What's the weather"),
+        ("it is late", "it's late"),
+        ("do not stop", "don't stop"),
+        ("I am here", "I'm here"),
+        ("I can not go", "I can't go"),
+        ("I cannot go", "I can not go"),
+        ("let us go", "let's go"),
+        ("they will not say they are sure", "they won't say they're sure"),
+        ("we have seen you would go and I will", "we've seen you'd go and I'll"),
+    ],
+)
+def test_contractions_expand_on_both_sides(reference, hypothesis):
+    result = score_transcript(reference, hypothesis)
+
+    assert result["wer"] == 0
+    assert result["cer"] == 0
+    assert result["normalized_reference"] == result["normalized_hypothesis"]
+
+
+def test_possessive_s_is_not_expanded():
+    assert normalize_english("John's car") == "john's car"
 
 
 def test_word_error_rate_and_alignment():

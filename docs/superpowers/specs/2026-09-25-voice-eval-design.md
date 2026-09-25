@@ -111,7 +111,11 @@ Xoá set → xoá clip, run, result và file audio.
 ### 4.4 Chấm điểm (`scoring.py`)
 
 - Chuẩn hoá tiếng Anh (áp dụng cho cả reference lẫn hypothesis): Unicode NFKC → lowercase →
-  `%` → ` percent` → bỏ dấu câu (giữ apostrophe nằm giữa từ, ví dụ `don't`) → số nguyên
+  `%` → ` percent` → bỏ dấu câu (giữ apostrophe nằm giữa từ, ví dụ `don't`) → mở rộng viết tắt
+  theo bảng cố định: `what's, that's, there's, it's, he's, she's, where's, who's, how's` → `… is`,
+  `let's` → `let us`, `can't`/`cannot` → `can not`, `won't` → `will not`, `shan't` → `shall not`, còn lại
+  hậu tố `n't` → ` not`, `'m` → ` am`, `'re` → ` are`, `'ve` → ` have`, `'ll` → ` will`, `'d` → ` would`
+  (không mở rộng `'s` sở hữu như `john's`) → số nguyên
   0–9999 thành chữ (`40` → `forty`, `2026` → `two thousand twenty six`; tự viết, không thêm dependency)
   → `okay` → `ok` → gộp khoảng trắng.
 - WER: Levenshtein theo từ, trả về `subs, dels, ins, ref_words, wer` và `alignment` là danh sách
