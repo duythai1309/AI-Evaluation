@@ -257,6 +257,29 @@ export const api = {
   // Chấm lại CHỈ các ô lỗi (điểm null do timeout/rớt kết nối) — không đụng ô đã chấm được
   retryFailedRun: (id) => request(p(`/offline-evals/${id}/retry-failed`), { method: 'POST' }),
   deleteRun: (id) => request(p(`/offline-evals/${id}`), { method: 'DELETE' }),
+  // Voice Eval — upload audio, gán reference và chạy đúng pipeline Jarvis Ear.
+  voiceEngine: () => request(p('/voice/engine')),
+  voiceSets: () => request(p('/voice/sets')),
+  createVoiceSet: (payload) => request(p('/voice/sets'), json('POST', payload)),
+  voiceSet: (id) => request(p(`/voice/sets/${id}`)),
+  updateVoiceSet: (id, payload) => request(p(`/voice/sets/${id}`), json('PATCH', payload)),
+  deleteVoiceSet: (id) => request(p(`/voice/sets/${id}`), { method: 'DELETE' }),
+  uploadVoiceClips: (setId, files) => {
+    const fd = new FormData();
+    Array.from(files).forEach((file) => fd.append('files', file));
+    return request(p(`/voice/sets/${setId}/clips`), { method: 'POST', body: fd });
+  },
+  updateVoiceClip: (id, payload) => request(p(`/voice/clips/${id}`), json('PATCH', payload)),
+  deleteVoiceClip: (id) => request(p(`/voice/clips/${id}`), { method: 'DELETE' }),
+  voiceClipAudio: (id) => requestFile(p(`/voice/clips/${id}/audio`)).then(({ blob }) => blob),
+  createVoiceRun: (setId, payload = {}) =>
+    request(p(`/voice/sets/${setId}/runs`), json('POST', payload)),
+  voiceRuns: (setId) =>
+    request(p(`/voice/runs${setId ? `?set_id=${encodeURIComponent(setId)}` : ''}`)),
+  voiceRun: (id) => request(p(`/voice/runs/${id}`)),
+  deleteVoiceRun: (id) => request(p(`/voice/runs/${id}`), { method: 'DELETE' }),
+  compareVoiceRuns: (runIds) =>
+    request(p(`/voice/compare?runs=${encodeURIComponent(runIds.join(','))}`)),
   // Golden Dataset (MongoDB) — ground-truth items đã được người review
   goldenDatasets: () => request(p('/golden-datasets')),
   createGoldenDataset: (payload) => request(p('/golden-datasets'), json('POST', payload)),
