@@ -112,6 +112,12 @@ const icons = {
     </>
   ),
   activity: <path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" />,
+  waveform: (
+    <>
+      <path d="M2 12h2l2-7 4 14 4-14 2 7h6" />
+      <path d="M18 8v8" />
+    </>
+  ),
   sparkles: (
     <>
       <path d="m12 3-1.6 4.4L6 9l4.4 1.6L12 15l1.6-4.4L18 9l-4.4-1.6Z" />
@@ -233,6 +239,7 @@ const sections = (base) => [
       { label: 'Datasets', to: `${base}/runs/datasets`, icon: 'database' },
       { label: 'Golden Dataset', to: `${base}/runs/golden`, icon: 'clipboardCheck' },
       { label: 'Offline Eval', to: `${base}/runs`, icon: 'chart', end: true },
+      { label: 'Voice Eval', to: `${base}/voice`, icon: 'waveform' },
     ],
   },
   {

@@ -36,6 +36,10 @@ import EvaluatorsBuilder from './pages/EvaluatorsBuilder.jsx';
 import DataBuilder from './pages/DataBuilder.jsx';
 import EvalainEval from './pages/EvalainEval.jsx';
 import DataSources from './pages/DataSources.jsx';
+import VoiceEval from './pages/VoiceEval.jsx';
+import VoiceSetDetail from './pages/VoiceSetDetail.jsx';
+import VoiceRunDetail from './pages/VoiceRunDetail.jsx';
+import VoiceCompare from './pages/VoiceCompare.jsx';
 
 // Route theo project đang mở: /projects/:slug/... (slug đọc trong ProjectProvider)
 const BASE = '/projects/:slug';
@@ -60,6 +64,11 @@ const ROUTES = [
   // Route tĩnh phải đứng TRƯỚC `runs/:runId`, nếu không 'compare' bị coi là run id
   { path: `${BASE}/runs/compare`, element: <RunCompare /> },
   { path: `${BASE}/runs/:runId`, element: <RunDetail /> },
+  // Voice route tĩnh phải đứng trước các route có tham số.
+  { path: `${BASE}/voice`, element: <VoiceEval /> },
+  { path: `${BASE}/voice/compare`, element: <VoiceCompare /> },
+  { path: `${BASE}/voice/sets/:setId`, element: <VoiceSetDetail /> },
+  { path: `${BASE}/voice/runs/:runId`, element: <VoiceRunDetail /> },
   { path: `${BASE}/production/setup`, element: <OnlineEvalSetup /> },
   { path: `${BASE}/production/evals`, element: <OnlineEval /> },
   { path: `${BASE}/production/evals/:evalId`, element: <OnlineEvalDetail /> },
